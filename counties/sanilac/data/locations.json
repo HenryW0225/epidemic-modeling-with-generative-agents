@@ -1,0 +1,186 @@
+{
+ "workplace_bands": [
+  {
+   "count": 469,
+   "lo": 1,
+   "hi": 4
+  },
+  {
+   "count": 160,
+   "lo": 5,
+   "hi": 9
+  },
+  {
+   "count": 82,
+   "lo": 10,
+   "hi": 19
+  },
+  {
+   "count": 61,
+   "lo": 20,
+   "hi": 49
+  },
+  {
+   "count": 13,
+   "lo": 50,
+   "hi": 99
+  },
+  {
+   "count": 7,
+   "lo": 100,
+   "hi": 249
+  },
+  {
+   "count": 4,
+   "lo": 250,
+   "hi": 499
+  }
+ ],
+ "workplace_total_est": 797,
+ "workplace_total_emp": 8651,
+ "shop_establishments": 198,
+ "source": "County Business Patterns 2020, Sanilac County MI (FIPS 26151): all industries; shops = retail (NAICS 44-45, 141) + food services and drinking places (722, 57)",
+ "schools": [
+  {
+   "name": "Brown City Alternative HS",
+   "district": "Brown City Community Schools",
+   "lo": 7,
+   "hi": 12,
+   "enrollment": 10
+  },
+  {
+   "name": "Brown City High School",
+   "district": "Brown City Community Schools",
+   "lo": 7,
+   "hi": 12,
+   "enrollment": 368
+  },
+  {
+   "name": "Brown City Elementary School",
+   "district": "Brown City Community Schools",
+   "lo": -1,
+   "hi": 6,
+   "enrollment": 383
+  },
+  {
+   "name": "CarsonvillePort Sanilac Learning Center",
+   "district": "Carsonville-Port Sanilac School District",
+   "lo": 6,
+   "hi": 12,
+   "enrollment": 25
+  },
+  {
+   "name": "CarsonvillePort Sanilac Elementary School",
+   "district": "Carsonville-Port Sanilac School District",
+   "lo": -1,
+   "hi": 5,
+   "enrollment": 157
+  },
+  {
+   "name": "CarsonvillePort Sanilac HS",
+   "district": "Carsonville-Port Sanilac School District",
+   "lo": 6,
+   "hi": 12,
+   "enrollment": 170
+  },
+  {
+   "name": "CroswellLexington High School",
+   "district": "Croswell-Lexington Community Schools",
+   "lo": 9,
+   "hi": 12,
+   "enrollment": 681
+  },
+  {
+   "name": "Frostick School",
+   "district": "Croswell-Lexington Community Schools",
+   "lo": -1,
+   "hi": 4,
+   "enrollment": 370
+  },
+  {
+   "name": "Meyer Elementary School",
+   "district": "Croswell-Lexington Community Schools",
+   "lo": -1,
+   "hi": 4,
+   "enrollment": 303
+  },
+  {
+   "name": "CroswellLexington Middle School",
+   "district": "Croswell-Lexington Community Schools",
+   "lo": 5,
+   "hi": 8,
+   "enrollment": 654
+  },
+  {
+   "name": "Pioneer High School",
+   "district": "Croswell-Lexington Community Schools",
+   "lo": 6,
+   "hi": 12,
+   "enrollment": 45
+  },
+  {
+   "name": "Deckerville Elementary School",
+   "district": "Deckerville Community School District",
+   "lo": -1,
+   "hi": 6,
+   "enrollment": 308
+  },
+  {
+   "name": "Deckerville Community High School",
+   "district": "Deckerville Community School District",
+   "lo": 7,
+   "hi": 12,
+   "enrollment": 276
+  },
+  {
+   "name": "Marlette Elementary",
+   "district": "Marlette Community Schools",
+   "lo": -1,
+   "hi": 6,
+   "enrollment": 417
+  },
+  {
+   "name": "Marlette JrSr High School",
+   "district": "Marlette Community Schools",
+   "lo": 7,
+   "hi": 12,
+   "enrollment": 368
+  },
+  {
+   "name": "Peck JrSr High School",
+   "district": "Peck Community School District",
+   "lo": 6,
+   "hi": 12,
+   "enrollment": 187
+  },
+  {
+   "name": "Peck Community Elem School",
+   "district": "Peck Community School District",
+   "lo": -1,
+   "hi": 5,
+   "enrollment": 136
+  },
+  {
+   "name": "Sandusky JuniorSenior High School",
+   "district": "Sandusky Community School District",
+   "lo": 7,
+   "hi": 12,
+   "enrollment": 451
+  },
+  {
+   "name": "Sandusky Elementary School",
+   "district": "Sandusky Community School District",
+   "lo": -1,
+   "hi": 6,
+   "enrollment": 579
+  },
+  {
+   "name": "Sanilac ISD Special Education Services",
+   "district": "Sanilac ISD",
+   "lo": -1,
+   "hi": 12,
+   "enrollment": 53
+  }
+ ],
+ "school_source": "NCES Common Core of Data 2019-20 school directory (Urban Institute Education Data Portal), Sanilac County public schools; grade -1 = pre-K, 0 = kindergarten"
+}

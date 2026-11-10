@@ -1,0 +1,89 @@
+[19:37] vLLM and model ready
+[19:37] start (2 GPUs)
+[19:37] gate: 400 people, fall 2020 (GPU 0) and Nov 18 (GPU 1)
+==============================================================
+GATE  baseline   (400 people, 100.0% parsed)
+  employed with no weekday work    0.6%   need < 8%
+  correlation with ACS hours       0.85   need > 0.70
+  error per person                 0.40 h/day
+  share with the same day          8.2%   need < 15%
+  students at school, school day  98.2%   need > 70%  (6.9 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   30.5%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          0.43 h  need < 1.8 h  (ATUS ~1.2 h)
+  out Sun 08-13, churchgoers      80.2%   need > 60%
+  out Sun 08-13, everyone else    21.5%   need < 30%
+  work while sick (reported only) in-person 23%  other 26%
+  VERDICT: PASS
+==============================================================
+[19:47] gate passed; waiting up to 45 min for a review (touch /root/GO to start, /root/STOP to stop)
+[19:51] stopped after review
+[19:53] added a 4-hour limit on single shop/errand stretches; rerunning the gate
+[19:53] start (2 GPUs)
+[19:53] gate: 400 people, fall 2020 (GPU 0) and Nov 18 (GPU 1)
+==============================================================
+GATE  baseline   (400 people, 100.0% parsed)
+  employed with no weekday work    0.0%   need < 8%
+  correlation with ACS hours       0.92   need > 0.70
+  error per person                 0.24 h/day
+  share with the same day          9.2%   need < 15%
+  students at school, school day  98.2%   need > 70%  (6.8 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   29.3%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          0.37 h  need < 1.8 h  (ATUS ~1.2 h)
+  out Sun 08-13, churchgoers      85.4%   need > 60%
+  out Sun 08-13, everyone else    19.5%   need < 30%
+  work while sick (reported only) in-person 20%  other 30%
+  VERDICT: PASS
+==============================================================
+[20:01] gate passed; waiting up to 45 min for a review (touch /root/GO to start, /root/STOP to stop)
+[20:06] stopped after review
+[20:09] fixed shifts that run past midnight (wrap to the start of the day); rerunning the gate
+[20:09] start (2 GPUs)
+[20:09] gate: 400 people, fall 2020 (GPU 0) and Nov 18 (GPU 1)
+==============================================================
+GATE  baseline   (400 people, 100.0% parsed)
+  employed with no weekday work    0.0%   need < 8%
+  correlation with ACS hours       1.00   need > 0.70
+  error per person                 0.07 h/day
+  share with the same day          7.8%   need < 15%
+  students at school, school day  98.2%   need > 70%  (6.9 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   31.4%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          0.44 h  need < 1.8 h  (ATUS ~1.2 h)
+  out Sun 08-13, churchgoers      82.3%   need > 60%
+  out Sun 08-13, everyone else    20.2%   need < 30%
+  work while sick (reported only) in-person 38%  other 38%
+  VERDICT: PASS
+==============================================================
+[20:17] gate passed; waiting up to 45 min for a review (touch /root/GO to start, /root/STOP to stop)
+[20:20] stopped after review
+[20:33] night shifts: stretch lengths in order + no-work rule (tested on 120 night workers); children worded as children; colleges teach many classes online. Rerunning the gate
+[20:33] start (2 GPUs)
+[20:33] gate: 400 people, fall 2020 (GPU 0) and Nov 18 (GPU 1)
+==============================================================
+GATE  baseline   (400 people, 100.0% parsed)
+  employed with no weekday work    0.0%   need < 8%
+  correlation with ACS hours       1.00   need > 0.70
+  error per person                 0.06 h/day
+  share with the same day          7.5%   need < 15%
+  students at school, school day  98.2%   need > 70%  (6.8 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   30.2%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          0.43 h  need < 1.8 h  (ATUS ~1.2 h)
+  out Sun 08-13, churchgoers      79.2%   need > 60%
+  out Sun 08-13, everyone else    17.2%   need < 30%
+  work while sick (reported only) in-person 23%  other 29%
+  VERDICT: PASS
+==============================================================
+[20:41] gate passed; waiting up to 45 min for a review (touch /root/GO to start, /root/STOP to stop)
+[20:42] full runs: fall 2020 (GPU 0) and Nov 18 (GPU 1), 40611 people each
+[08:15] checking both runs used the identical population
+populations identical: True
+[08:15] DONE
+[08:16] re-sampling unparsed people
+data/sched_base.npy: nothing to retry
+data/sched_pol.npy: re-sampled 3 of 3 ({11132: 1, 12929: 1, 25416: 1}); still unparsed: []
+data/sched_base.npy.meta.json unparsed left: 0
+data/sched_pol.npy.meta.json unparsed left: 0
+[08:17] ALL DONE

@@ -1,123 +1,65 @@
-# epidemic-modeling-with-generative-agents
+# Epidemic modeling with LLM-written daily schedules
 
-Prototype for the *Infectious Disease Transmission Modeling with Generative AI Agents*
-project (El Khateeb & Kottegoda). Implements the proposal's Workflow figure and the
-two experimental scenarios, and compares both against the classical compartmental
-baseline.
+Can an agent model whose residents' days are written by a large language model forecast what
+happened after a real COVID-19 order? One agent per resident of Sanilac County, Michigan (40,611
+people), with Huron County (31,407) as a replication. An LLM wrote each resident's days for fall 2020
+and again after reading Michigan's November 18, 2020 order. Every model is fitted to the 9 weeks
+before the order and forecasts the 5 weeks after it, against SEIR, XGBoost and two reference rows.
 
-## What is here
+- The method, every choice and why: [METHODS.md](METHODS.md)
+- Every result: [results/RESULTS.md](results/RESULTS.md), written by the run
+
+## Layout
 
 ```
-src/sir.py              deterministic + stochastic SEIR (the Objective 2 baseline)
-src/run_sir_baseline.py figures 1-3: calibration, fade-out, conditioning
-src/abm.py              schedule-driven agent-based model
-src/run_scenarios.py    figures 4-5: Scenario 1 and Scenario 2 vs SIR
-data/schedule_bank.json 45 LLM-authored day plans, one per (role, health, prevalence)
+run_all.sh                   runs every experiment for both counties (about 13 hours on this laptop)
+src/                         the code (below)
+src/schedules/               how the schedules were made, on a GPU box (not needed to run the experiments)
+data/                        Michigan-wide inputs: NYT cases, county populations, ACS PUMS for the 3-county area
+counties/<county>/
+    county.json              name and population
+    data/                    the county's places (County Business Patterns, NCES) and the two situation texts
+    schedules/               the LLM-written schedules (never edited), the population they were written for,
+                             the 400-person test runs (gate/) and the log of the GPU run
+    results/                 everything the run writes for the county, with each step's log
+results/                     both counties: RESULTS.md, the figures, table1.csv, run_all.log
 ```
 
-```bash
-python3 src/run_sir_baseline.py   # ~3 s
-python3 src/run_scenarios.py      # ~3 min, single core
+`data/`, `counties/*/data` and `counties/*/schedules` are inputs; nothing the run does writes there.
+
+## Run
+
+```
+./run_all.sh
 ```
 
-Requires numpy, scipy, matplotlib. No API key, no GPU, no network.
+It runs each step below for both counties (the main run takes about 45 minutes; the checks take the rest,
+mostly `check_place_split.py`, whose high-transmission grid points simulate slowly), stops at the first failure, and records in
+`results/run_all.log` when it ran, the code's checksums and the inputs' checksums. One step for one
+county: `COUNTY=sanilac python3 src/run_experiment.py`.
 
-## Honest description of the LLM component
+Python 3.11 with NumPy, SciPy and Matplotlib. XGBoost runs in `.venv-xgb`, a native (Apple silicon)
+Python 3.9 with xgboost 2.1.4, because this Mac's main Python runs under Rosetta; its OpenMP library
+is scikit-learn's copy, linked with `install_name_tool`. On another machine, `pip install xgboost`
+and run_all.sh uses the usual python3.
 
-The proposal calls one LLM per agent per day to write a 48-slot schedule. That is
-not affordable at the stated replicate count (see below), so this prototype uses an
-**offline decision bank**: schedules were authored once by an LLM for each
-(role, observable health, perceived prevalence) state and are looked up at runtime.
+## The code
 
-This is the strategy used by arXiv 2606.06360 (decision banks) and GenWorld
-(arXiv 2606.27650, policy compilation), and is what the proposal's Problem 2 calls a
-surrogate. It is **not** live per-agent reasoning. What that costs us:
-
-- one model instead of the four an architecture comparison would need
-- no per-agent prompt variation, so between-agent behavioural diversity is
-  bounded by the size of the bank
-- no prompt-sensitivity analysis
-
-What it preserves: genuinely LLM-written schedules, the full 48-slot structure,
-and a faithful implementation of the three Scenario 1 feedback conditions.
-
-## Design notes
-
-**The three Scenario 1 conditions differ only in which parts of the lookup key the
-agent may read.** That is the entire implementation:
-
-| condition | key |
+| file | what it does |
 |---|---|
-| no feedback | `(role, well, low)` regardless of true state |
-| own symptoms | `(role, actual_health, low)` |
-| local cases | `(role, actual_health, actual_prevalence_band)` |
-
-**Agents never see their compartment.** Exposed, presymptomatic and asymptomatic
-agents all look `well` to themselves, which is what drives silent spread. Only
-`IS` agents read as `mild` or `ill`.
-
-**Mandatory lockdown constrains the world, not the agent**: closed location types
-are rewritten to `HOME` in the resolved schedule, matching how the proposal
-describes it. Voluntary distancing instead lets each agent drop its own
-discretionary blocks with a personal propensity.
-
-**Calibration.** `measure_R0` seeds a single index case in a naive population and
-counts unique secondary infections over its infectious period; `calibrate_kappa`
-bisects the global transmission scale until that matches the target. Common random
-numbers are used during the search, otherwise the bisection chases Monte Carlo
-noise (the standard error on R0 at 400 trials is ~0.08).
-
-## Results
-
-Seasonal influenza parameters from the proposal's Table: R0 = 1.28, latent 1 day,
-infectious 6 days, N = 500, 100 replicates, 10 seeds, conditioned on take-off.
-
-### Baseline (figures 1-3)
-
-Deterministic final size 40.3%. Stochastic fade-out probability:
-
-| seeds | 1 | 2 | 5 | 10 | 20 |
-|---|---|---|---|---|---|
-| P(fizzle) | 0.77 | 0.56 | 0.25 | 0.02 | 0.00 |
-
-Theory (`1/R0` for a Markovian SEIR) gives 0.78 at one seed. **Seeding a single
-infective and averaging 400 replicates gives a mean peak of 2.9; averaging only
-the runs that took off gives 12.7.** Replicates must be conditioned on take-off.
-
-### Scenario 1 (figure 4)
-
-| condition | major | final size | peak | peak day |
-|---|---|---|---|---|
-| no feedback | 96/100 | 37.5% | 35.8 | 27 |
-| own symptoms | 68/100 | 18.0% | 19.2 | 24 |
-| local cases | 48/100 | 13.1% | 15.0 | 15 |
-
-No-feedback final size (37.5%) sits against the deterministic SIR value (40.3%),
-which is the internal validation check the proposal specifies.
-
-### Scenario 2 (figure 5)
-
-Novel virus, measured R0 = 2.52, behavioural baseline held at symptom-driven
-isolation so that only policy varies.
-
-| condition | major | final size | peak |
-|---|---|---|---|
-| no policy | 99/100 | 53.6% | 66.2 |
-| mandatory lockdown | 94/100 | 18.4% | 24.1 |
-| voluntary distancing | 97/100 | 41.3% | 47.9 |
-| lockdown + voluntary | 89/100 | 19.5% | 25.2 |
-
-## Known caveats
-
-1. **Lockdown fires early.** With 10 seeds the 2%-symptomatic trigger is reached
-   around day 4, so the lockdown arm is close to preemptive and its absolute
-   effect is flattering. Raise `lockdown_trigger` or seed a growing outbreak.
-2. **The ABM peaks higher and earlier than the matched SEIR** despite equal R0 and
-   equal final size. Expected: contact rates are heterogeneous across roles, so
-   early spread runs through high-contact agents faster than a mean-field model
-   with the same average R0 predicts.
-3. **Behavioural diversity is bounded by the bank.** 45 entries cannot express the
-   within-role variation a live per-agent LLM would produce.
-4. **N = 500 is small.** Run-to-run spread is several times any plausible
-   behavioural effect, which is why 100 replicates and take-off conditioning are
-   both necessary.
+| `county.py` | which county a run is for (the COUNTY variable) and where its files are |
+| `data.py` | weekly infections from the data (cases / detection rate), the dates, the reporting delay |
+| `locations.py` | puts every resident in specific places |
+| `sim.py` | the agent simulation |
+| `sir.py` | SEIR |
+| `calibrate_risk.py` | each kind of place's risk, from its measured secondary attack rate |
+| `run_experiment.py` | the main run: fits the agent model and SEIR, forecasts, the reference rows |
+| `xgb.py` | XGBoost |
+| `diagnose.py` | where and who gets infected, and what the AI agents changed |
+| `check_start.py` | check: how many and who are infected at the start |
+| `check_seir_params.py` | check: SEIR with all four of its numbers fitted |
+| `check_place_split.py` | check: separate risks for homes and everywhere else |
+| `check_sar.py` | check: each place's attack rate at the fitted multiplier |
+| `check_fit_scale.py` | check: fitting on a log scale |
+| `figures.py`, `summarize.py` | the figures, table1.csv and RESULTS.md, from both counties' results |
+| `schedules/` | `run_on_gpu.sh` runs `generate.py` (the LLM), `gate.py` and `retry_bad.py`; `profiles.py` and `pums.py` turn census records into prompts |

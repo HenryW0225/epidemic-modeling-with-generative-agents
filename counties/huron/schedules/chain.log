@@ -1,0 +1,29 @@
+[06:54] waiting for the Sanilac runs to finish
+[08:17] start (2 GPUs)
+[08:17] gate: 400 people, fall 2020 (GPU 0) and Nov 18 (GPU 1)
+==============================================================
+GATE  baseline   (400 people, 100.0% parsed)
+  employed with no weekday work    0.0%   need < 8%
+  correlation with ACS hours       1.00   need > 0.70
+  error per person                 0.07 h/day
+  share with the same day          7.2%   need < 15%
+  students at school, school day  98.2%   need > 70%  (6.9 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   30.2%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          0.46 h  need < 1.8 h  (ATUS ~1.2 h)
+  out Sun 08-13, churchgoers      84.4%   need > 60%
+  out Sun 08-13, everyone else    25.9%   need < 30%
+  work while sick (reported only) in-person 16%  other 29%
+  VERDICT: PASS
+==============================================================
+[08:26] gate passed; waiting up to 45 min for a review (touch /root/hu/GO to start, /root/hu/STOP to stop)
+[08:26] full runs: fall 2020 (GPU 0) and Nov 18 (GPU 1), 31407 people each
+[17:22] checking both runs used the identical population
+populations identical: True
+[17:22] DONE
+[17:22] re-sampling unparsed people
+data/sched_base.npy: re-sampled 1 of 1 ({11746: 1}); still unparsed: []
+data/sched_pol.npy: nothing to retry
+data/sched_base.npy.meta.json unparsed left: 0
+data/sched_pol.npy.meta.json unparsed left: 0
+[17:24] ALL DONE

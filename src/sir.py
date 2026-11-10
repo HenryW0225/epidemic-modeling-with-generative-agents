@@ -1,171 +1,47 @@
+"""Classical SEIR model, the standard compartmental baseline.
+
+Same disease as the agent model: latent 3 days, then infectious for the agent model's average
+infectious time (each stage weighted by how infectious it is; sim.mean_infectious_days). Solved
+as the usual differential equations, accurately rather than in day-long steps.
+
+Starts like the agent model: the share of residents already immune and the number infected at the
+start come from the data, and the people infected at the start are split between the latent and
+infectious stages in proportion to how long each lasts. One number is fitted, as for the agent
+model: the transmission rate, by least squares on the fitted weeks (solved directly).
 """
-Classical compartmental baseline for the generative-agent epidemic project.
-
-This is the Objective 2 comparison arm: deterministic and stochastic SEIR models
-parameterised for seasonal influenza, against which the agent-based model is
-meant to be compared.
-
-Disease parameters follow the grant proposal (Table: Influenza-specific settings):
-    R0                  ~ 1.28   (Biggerstaff et al. 2014, median seasonal flu)
-    latent period       ~ 2 days (CDC Yellow Book)
-    infectious period   ~ 6 days (1 day pre-symptomatic + ~5 days symptomatic)
-"""
-
-from dataclasses import dataclass
-
 import numpy as np
 from scipy.integrate import solve_ivp
-from scipy.optimize import brentq
+from scipy.optimize import least_squares
 
+LATENT = 3.0                        # days, as in the agent model
+BETA_MAX = 3.0
+STARTS = (0.15, 0.3, 0.6)           # starting points of the least squares (rate per day)
 
-@dataclass(frozen=True)
-class FluParams:
-    """Seasonal influenza parameters from the proposal."""
+def run(beta, pop, days, init_immune, seeds, infectious, latent=LATENT, cut=0.0, cut_day=None):
+    """New infections on each day. cut: share of transmission removed from day cut_day on
+    (how a policy enters an SEIR model)."""
+    def f(t, y, b):
+        S, E, I, C = y
+        new = b * S * I / pop
+        return [-new, new - E / latent, E / latent - I / infectious, new]
+    e0 = seeds * latent / (latent + infectious)
+    y = [pop * (1 - init_immune) - seeds, e0, seeds - e0, 0.0]
+    cum, t0 = [0.0], 0
+    for t1, b in (((cut_day, beta), (days, beta * (1 - cut))) if cut_day is not None and cut_day < days
+                  else ((days, beta),)):
+        sol = solve_ivp(f, (t0, t1), y, args=(b,), t_eval=np.arange(t0, t1 + 1), rtol=1e-9, atol=1e-9)
+        cum += list(sol.y[3][1:]); y, t0 = sol.y[:, -1], t1
+    return np.diff(cum)
 
-    R0: float = 1.28
-    latent_days: float = 2.0
-    infectious_days: float = 6.0
-    N: int = 500
+def weekly(daily, nw):
+    return daily[:nw * 7].reshape(nw, 7).sum(1)
 
-    @property
-    def sigma(self) -> float:
-        """Rate of leaving the exposed class (1 / latent period)."""
-        return 1.0 / self.latent_days
-
-    @property
-    def gamma(self) -> float:
-        """Recovery rate (1 / infectious period)."""
-        return 1.0 / self.infectious_days
-
-    @property
-    def beta(self) -> float:
-        """Transmission rate implied by R0 = beta / gamma."""
-        return self.R0 * self.gamma
-
-
-# ----------------------------------------------------------------------------
-# Deterministic SEIR
-# ----------------------------------------------------------------------------
-
-
-def seir_ode(p: FluParams, days: float = 365.0, seed_infectious: int = 5):
-    """Integrate the deterministic SEIR system.
-
-    Returns (t, S, E, I, R) as fractions of the population multiplied by N.
-    """
-
-    def rhs(_t, y):
-        S, E, I, R = y
-        new_exposed = p.beta * S * I / p.N
-        return [
-            -new_exposed,
-            new_exposed - p.sigma * E,
-            p.sigma * E - p.gamma * I,
-            p.gamma * I,
-        ]
-
-    y0 = [p.N - seed_infectious, 0.0, float(seed_infectious), 0.0]
-    sol = solve_ivp(
-        rhs,
-        (0.0, days),
-        y0,
-        t_eval=np.linspace(0.0, days, int(days) + 1),
-        rtol=1e-9,
-        atol=1e-9,
-    )
-    return sol.t, sol.y[0], sol.y[1], sol.y[2], sol.y[3]
-
-
-def final_size(R0: float) -> float:
-    """Attack rate from the final-size relation  1 - z = exp(-R0 z)."""
-    if R0 <= 1.0:
-        return 0.0
-    return brentq(lambda z: 1.0 - z - np.exp(-R0 * z), 1e-12, 1.0 - 1e-12)
-
-
-# ----------------------------------------------------------------------------
-# Stochastic SEIR (Gillespie)
-# ----------------------------------------------------------------------------
-
-
-def seir_gillespie(p: FluParams, seed_infectious: int = 5, rng=None, max_days: float = 400.0):
-    """Exact stochastic simulation of the SEIR model.
-
-    Returns a dict with the daily incidence/prevalence series and the final size.
-    """
-    rng = np.random.default_rng() if rng is None else rng
-
-    S = p.N - seed_infectious
-    E = 0
-    I = seed_infectious
-    R = 0
-    t = 0.0
-
-    ts, Ss, Es, Is, Rs = [0.0], [S], [E], [I], [R]
-
-    while (E + I) > 0 and t < max_days:
-        a_inf = p.beta * S * I / p.N
-        a_prog = p.sigma * E
-        a_rec = p.gamma * I
-        a_tot = a_inf + a_prog + a_rec
-        if a_tot <= 0:
-            break
-
-        t += rng.exponential(1.0 / a_tot)
-        u = rng.random() * a_tot
-        if u < a_inf:
-            S -= 1
-            E += 1
-        elif u < a_inf + a_prog:
-            E -= 1
-            I += 1
-        else:
-            I -= 1
-            R += 1
-
-        ts.append(t)
-        Ss.append(S)
-        Es.append(E)
-        Is.append(I)
-        Rs.append(R)
-
-    ts = np.array(ts)
-    grid = np.arange(0.0, max_days + 1.0)
-    # Step interpolation onto a daily grid.
-    idx = np.searchsorted(ts, grid, side="right") - 1
-    idx = np.clip(idx, 0, len(ts) - 1)
-
-    return {
-        "t": grid,
-        "S": np.array(Ss)[idx],
-        "E": np.array(Es)[idx],
-        "I": np.array(Is)[idx],
-        "R": np.array(Rs)[idx],
-        "final_size": R + I + E,
-        "peak_I": max(Is),
-        "duration": ts[-1],
-    }
-
-
-def extinction_probability(R0: float, seeds: int = 1, offspring: str = "geometric") -> float:
-    """Branching-process extinction probability.
-
-    The offspring distribution depends on how the infectious period is modelled:
-
-    ``geometric``
-        Exponentially distributed infectious period, i.e. the Markovian SEIR
-        implemented in :func:`seir_gillespie`. Extinction probability is 1 / R0.
-    ``poisson``
-        Fixed infectious duration. Solves s = exp(-R0 (1 - s)).
-
-    The result is raised to the number of independent introductions.
-    """
-    if R0 <= 1.0:
-        return 1.0
-    if offspring == "geometric":
-        s = 1.0 / R0
-    elif offspring == "poisson":
-        s = brentq(lambda x: np.exp(-R0 * (1.0 - x)) - x, 1e-12, 1.0 - 1e-9)
-    else:
-        raise ValueError(f"unknown offspring distribution: {offspring!r}")
-    return s**seeds
+def fit(target, weeks, pop, days, init_immune, infectious, seeds, scale=lambda x: x):
+    """Transmission rate by least squares on the first `weeks` weekly values, with `seeds` infected
+    at the start, from each of STARTS; the best is kept. scale: applied to model and data before
+    the error (check_fit_scale.py fits on a log scale). Returns (beta, on_edge)."""
+    nw = days // 7
+    resid = lambda x: scale(weekly(run(x[0], pop, days, init_immune, seeds, infectious), nw)[:weeks]) - scale(target[:weeks])
+    best = min((least_squares(resid, [b0], bounds=([0.0], [BETA_MAX])) for b0 in STARTS), key=lambda r: r.cost)
+    beta = float(best.x[0])
+    return beta, not (1e-3 < beta < BETA_MAX * 0.999)

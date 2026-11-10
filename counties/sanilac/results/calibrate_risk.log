@@ -1,0 +1,10 @@
+home        SAR 21.1% -> risk  0.3163 per day together   (17,047 contact pairs)
+work        SAR  1.9% -> risk  0.1754 per day together   (12,727 contact pairs)
+healthcare  SAR  3.6% -> risk  0.3710 per day together   (2,149 contact pairs)
+school      SAR  0.7% -> risk  0.3993 per day together   (29,624 contact pairs)
+shop        SAR  1.2% -> risk  2.8458 per day together   (152,122 contact pairs)
+gathering   SAR  5.9% -> risk 19.7970 per day together   (36,712 contact pairs)
+church      SAR  1.2% -> risk  7.3748 per day together   (14,111 contact pairs)
+car         SAR  5.0% -> risk 10.4349 per day together   (533 contact pairs)
+care home   same as home -> risk  0.3163
+-> /Users/henryw/Documents/Wael/epidemic-modeling-with-generative-agents/counties/sanilac/results/risk_values.json

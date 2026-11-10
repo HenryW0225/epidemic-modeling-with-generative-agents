@@ -1,0 +1,19 @@
+Huron: number infected at the start (main run: 36, from the data); only the transmission level refitted
+agent model                   start  multiplier    fit   forecast, no change  forecast, Nov 18  order effect   runs
+start 2                           2       2.000     64                   696               441        -19.2%     62
+start 4                           4       2.000     49                   981               677        -17.6%     78
+start 8                           8       1.834     45                   600               368        -18.6%     92
+start 16                         16       1.677     49                   431               254        -18.0%    100
+start 32                         32       1.538     63                   289               167        -17.6%    100
+from the data (main run)         36       1.538     69                   311               177        -17.4%    100
+start 64                         64       1.410     85                   173               165        -17.4%    100
+young adults (20-29)             36       1.538     73                   316               176        -17.3%    100
+
+SEIR                          start    rate/day    fit              forecast
+start 2                           2      0.3365     45                  1712
+start 4                           4      0.3141     42                  1248
+start 8                           8      0.2921     42                   839
+start 16                         16      0.2704     50                   496
+start 32                         32      0.2488     65                   250
+from the data (main run)         36      0.2451     69                   224
+start 64                         64      0.2267     89                   216

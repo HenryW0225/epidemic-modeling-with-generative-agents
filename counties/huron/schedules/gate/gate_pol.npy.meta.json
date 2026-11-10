@@ -1,0 +1,1 @@
+{"n": 400, "bad": [], "n_bad": 0, "model": "Qwen/Qwen2.5-32B-Instruct-AWQ", "hours": 0.1182088052564197, "population_file": "gate_pol.pop.npz"}

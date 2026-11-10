@@ -1,0 +1,2 @@
+Huron: SEIR, one number fitted (start 36 from the data, periods fixed at 3 and 5.7 days): fit 68.8, forecast 224
+Huron: SEIR, all four fitted: fit 40.3 (41% better), latent 1.0 d, infectious 2.0 d, start 2.1, R0 1.26, forecast 586   <- periods at the edge of the allowed range

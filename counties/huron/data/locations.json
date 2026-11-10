@@ -1,0 +1,221 @@
+{
+ "workplace_bands": [
+  {
+   "count": 480,
+   "lo": 1,
+   "hi": 4
+  },
+  {
+   "count": 209,
+   "lo": 5,
+   "hi": 9
+  },
+  {
+   "count": 130,
+   "lo": 10,
+   "hi": 19
+  },
+  {
+   "count": 54,
+   "lo": 20,
+   "hi": 49
+  },
+  {
+   "count": 9,
+   "lo": 50,
+   "hi": 99
+  },
+  {
+   "count": 11,
+   "lo": 100,
+   "hi": 249
+  },
+  {
+   "count": 9,
+   "lo": 250,
+   "hi": 499
+  }
+ ],
+ "workplace_total_est": 902,
+ "workplace_total_emp": 10716,
+ "shop_establishments": 217,
+ "source": "County Business Patterns 2020, Huron County MI (FIPS 26063): all industries; shops = retail (NAICS 44-45, 138) + food services and drinking places (722, 79)",
+ "schools": [
+  {
+   "name": "Harbor Beach Middle School",
+   "district": "Harbor Beach Community Schools",
+   "lo": 6,
+   "hi": 8,
+   "enrollment": 94
+  },
+  {
+   "name": "Harbor Beach Community High School",
+   "district": "Harbor Beach Community Schools",
+   "lo": 9,
+   "hi": 12,
+   "enrollment": 210
+  },
+  {
+   "name": "Harbor Beach Elementary School",
+   "district": "Harbor Beach Community Schools",
+   "lo": 0,
+   "hi": 5,
+   "enrollment": 181
+  },
+  {
+   "name": "Adams Elementary School",
+   "district": "Sigel Township S/D #3F",
+   "lo": 0,
+   "hi": 8,
+   "enrollment": 17
+  },
+  {
+   "name": "Eccles School",
+   "district": "Sigel Township S/D #4F",
+   "lo": 0,
+   "hi": 8,
+   "enrollment": 26
+  },
+  {
+   "name": "Bad Axe High School",
+   "district": "Bad Axe Public Schools",
+   "lo": 7,
+   "hi": 12,
+   "enrollment": 411
+  },
+  {
+   "name": "Bad Axe Middle School",
+   "district": "Bad Axe Public Schools",
+   "lo": 3,
+   "hi": 6,
+   "enrollment": 238
+  },
+  {
+   "name": "Bad Axe Elementary School",
+   "district": "Bad Axe Public Schools",
+   "lo": 0,
+   "hi": 2,
+   "enrollment": 187
+  },
+  {
+   "name": "Ascent High School",
+   "district": "Bad Axe Public Schools",
+   "lo": 9,
+   "hi": 12,
+   "enrollment": 56
+  },
+  {
+   "name": "Caseville School K12",
+   "district": "Caseville Public Schools",
+   "lo": -1,
+   "hi": 12,
+   "enrollment": 262
+  },
+  {
+   "name": "Church School",
+   "district": "Church School District",
+   "lo": 0,
+   "hi": 8,
+   "enrollment": 16
+  },
+  {
+   "name": "Big Burning School",
+   "district": "Colfax Township S/D #1F",
+   "lo": 0,
+   "hi": 8,
+   "enrollment": 22
+  },
+  {
+   "name": "Laker Elementary",
+   "district": "Elkton-Pigeon-Bay Port Laker Schools",
+   "lo": 0,
+   "hi": 5,
+   "enrollment": 422
+  },
+  {
+   "name": "Laker High School",
+   "district": "Elkton-Pigeon-Bay Port Laker Schools",
+   "lo": 9,
+   "hi": 12,
+   "enrollment": 288
+  },
+  {
+   "name": "Laker Junior High School",
+   "district": "Elkton-Pigeon-Bay Port Laker Schools",
+   "lo": 6,
+   "hi": 8,
+   "enrollment": 214
+  },
+  {
+   "name": "North Huron School",
+   "district": "North Huron School District",
+   "lo": 0,
+   "hi": 12,
+   "enrollment": 355
+  },
+  {
+   "name": "OwendaleGagetown Elementary School",
+   "district": "Owendale-Gagetown Area School District",
+   "lo": -1,
+   "hi": 5,
+   "enrollment": 67
+  },
+  {
+   "name": "OwendaleGagetown JrSr High School",
+   "district": "Owendale-Gagetown Area School District",
+   "lo": 6,
+   "hi": 12,
+   "enrollment": 86
+  },
+  {
+   "name": "Ubly Community Elementary School",
+   "district": "Ubly Community Schools",
+   "lo": 0,
+   "hi": 8,
+   "enrollment": 434
+  },
+  {
+   "name": "Ubly Community High School",
+   "district": "Ubly Community Schools",
+   "lo": 9,
+   "hi": 12,
+   "enrollment": 186
+  },
+  {
+   "name": "UnionvilleSebewaing Middle School",
+   "district": "Unionville-Sebewaing Area S.D.",
+   "lo": 6,
+   "hi": 8,
+   "enrollment": 147
+  },
+  {
+   "name": "UnionvilleSebewaing High School",
+   "district": "Unionville-Sebewaing Area S.D.",
+   "lo": 9,
+   "hi": 12,
+   "enrollment": 253
+  },
+  {
+   "name": "UnionvilleSebewaing Elem School",
+   "district": "Unionville-Sebewaing Area S.D.",
+   "lo": -1,
+   "hi": 5,
+   "enrollment": 311
+  },
+  {
+   "name": "Verona Mills School",
+   "district": "Verona Township S/D #1F",
+   "lo": 0,
+   "hi": 8,
+   "enrollment": 20
+  },
+  {
+   "name": "Huron Learning Center",
+   "district": "Huron ISD",
+   "lo": -1,
+   "hi": 12,
+   "enrollment": 34
+  }
+ ],
+ "school_source": "NCES Common Core of Data 2019-20 school directory (Urban Institute Education Data Portal), Huron County public schools; grade -1 = pre-K, 0 = kindergarten"
+}

@@ -1,0 +1,19 @@
+Sanilac: number infected at the start (main run: 36, from the data); only the transmission level refitted
+agent model                   start  multiplier    fit   forecast, no change  forecast, Nov 18  order effect   runs
+start 2                           2       1.677     60                  1121               908        -11.8%     51
+start 4                           4       1.677     80                  1366              1100        -12.6%     78
+start 8                           8       1.538     63                  1097               868        -12.8%     91
+start 16                         16       1.410     52                   673               510        -13.0%     98
+start 32                         32       1.297     60                   495               373        -12.4%    100
+from the data (main run)         36       1.297     65                   544               408        -12.6%    100
+start 64                         64       1.189     78                   331               244        -13.5%    100
+young adults (20-29)             36       1.189     69                   300               254        -13.1%    100
+
+SEIR                          start    rate/day    fit              forecast
+start 2                           2      0.3342     65                  2194
+start 4                           4      0.3121     58                  1621
+start 8                           8      0.2905     54                  1127
+start 16                         16      0.2692     55                   721
+start 32                         32      0.2480     67                   411
+from the data (main run)         36      0.2444     70                   371
+start 64                         64      0.2265     89                   257

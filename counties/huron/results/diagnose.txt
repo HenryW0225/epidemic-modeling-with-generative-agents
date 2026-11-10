@@ -1,0 +1,70 @@
+Agent model, 100 runs per version (the main run's runs, same seeds). kappa 1.5376, start 36
+risk per day together, before kappa: home 0.3158, care home 0.3158, work 0.1834, healthcare 0.3753, school 0.3918, shop 2.201, gathering 16.7641, church 5.9178, car 6.8325
+
+1. WHERE PEOPLE ARE INFECTED (share of infections in the window)
+                      home  care home       work healthcare     school       shop  gathering     church        car
+   baseline          32.6%       1.6%       2.4%       0.7%       1.9%      23.5%      35.3%       1.6%       0.3%
+   policy            34.1%       1.8%       2.5%       0.7%       1.6%      26.3%      30.8%       1.7%       0.4%
+   by week reported, no change (infections per week):
+          09-16         15          1          1          0          1          6         11          1          0
+          09-23         14          1          1          0          1         10         18          0          0
+          09-30         21          3          1          0          1         16         27          1          0
+          10-07         29          4          2          1          2         24         33          1          0
+          10-14         40          4          3          1          2         33         44          2          1
+          10-21         53          5          4          1          3         47         57          3          1
+          10-28         71          5          5          2          4         60         76          3          1
+          11-04         95          5          7          2          6         79        104          5          2
+          11-11        128          6          9          3          7        101        138          6          2
+          11-18        159          7         12          3          9        127        170          8          2
+          11-25        200          8         15          5         12        152        204          9          3
+          12-02        256         10         16          4          6        173        383         12          2
+          12-09        320         13         26          7         24        207        305         17          3
+          12-16        350         15         28          8         25        225        325         18          2
+   Nov 18 schedules minus no change, the 5 predicted weeks: home -152 care home -1 work -12 healthcare -4 school -27 shop -27 gathering -447 church -5 car -0
+
+2. WHO GETS INFECTED (share of the group infected in the window)
+                           people  no change   Nov 18   where (no change)
+   care-home resident         316      22.6%    22.7%   care home 96%, gathering 4%
+   group-home resident        199      49.7%    43.1%   gathering 65%, home 27%, shop 4%
+   student                  5,992      14.7%    13.4%   gathering 40%, home 36%, shop 12%
+   works from home            539      13.0%    11.5%   home 57%, gathering 22%, shop 18%
+   care-home staff            200      17.9%    16.5%   care home 47%, home 31%, gathering 13%
+   healthcare worker        1,271      12.5%    10.7%   home 44%, healthcare 23%, gathering 19%
+   shop or restaurant worker   1,578      38.7%    37.0%   shop 79%, home 15%, gathering 5%
+   education worker           435      14.4%    11.7%   home 38%, gathering 25%, school 21%
+   other worker             8,584      12.2%    10.6%   home 48%, gathering 22%, shop 15%
+   under 5                  1,285      11.6%    10.0%   home 49%, gathering 42%, shop 8%
+   65+, not working         5,677      17.3%    15.5%   gathering 47%, home 28%, shop 23%
+   adult, not working       5,331      22.5%    17.9%   gathering 52%, home 27%, shop 19%
+   age 0-4                  1,545      11.8%    10.2%
+   age 5-17                 5,228      14.2%    12.9%
+   age 18-24                2,220      19.6%    17.2%
+   age 25-44                6,372      18.2%    15.9%
+   age 45-64                9,250      17.9%    15.1%
+   age 65-79                5,096      18.6%    16.5%
+   age 80-120               1,696      14.4%    13.8%
+   churchgoers              6,356      19.6%    17.6%
+   not churchgoers         25,051      16.4%    14.3%
+   household of 1           3,833       9.5%     7.9%
+   household of 2          10,382      17.7%    15.3%
+   household of 3-4        11,116      18.0%    16.0%
+   household of 5-99        5,561      17.7%    15.6%
+
+3. TIME, CROWDING AND RISK (no change, fine health state, real calendar)
+               hours/day  share of time  share of infections  others there   infections per 10k person-hours
+   home            19.90          82.9%                32.6%           1.8                              0.29
+   care home        0.28           1.2%                 1.6%         111.6                              1.00
+   work             1.73           7.2%                 2.4%           3.8                              0.24
+   healthcare       0.24           1.0%                 0.7%           3.9                              0.50
+   school           0.91           3.8%                 1.9%          15.7                              0.37
+   shop             0.64           2.7%                23.5%           7.9                              6.35
+   gathering        0.26           1.1%                35.3%           3.9                             23.66
+   church           0.03           0.1%                 1.6%           9.4                              9.77
+   car              0.00           0.0%                 0.3%           0.0                              0.00
+
+4. WHAT THE AI AGENTS CHANGED (hours per day, healthy residents, average day of the week)
+                         fall 2020   Nov 18   change
+   work                       2.55     2.58      +1%
+   school                     0.88     0.63     -28%
+   shops and errands          0.35     0.38      +9%
+   out with others            0.28     0.21     -24%

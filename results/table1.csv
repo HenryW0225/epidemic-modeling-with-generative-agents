@@ -1,0 +1,7 @@
+model,Sanilac fitted 9 weeks,Sanilac predicted 5 weeks,Huron fitted 9 weeks,Huron predicted 5 weeks
+SEIR,70,371,69,224
+XGBoost,,234,,316
+agent,65,544,69,311
+agent + order,65,408,69,177
+reference: SEIR told the order (18% cut),70,197,69,198
+reference: flat line,267,276,287,247

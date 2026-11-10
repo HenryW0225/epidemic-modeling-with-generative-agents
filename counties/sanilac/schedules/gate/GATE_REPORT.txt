@@ -1,0 +1,45 @@
+==============================================================
+GATE  baseline   (400 people, 100.0% parsed)
+  employed with no weekday work    0.0%   need < 8%
+  correlation with ACS hours       0.92   need > 0.70
+  error per person                 0.24 h/day
+  share with the same day          9.2%   need < 15%
+  students at school, school day  98.2%   need > 70%  (6.8 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   29.3%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          0.37 h  need < 1.8 h  (ATUS ~1.2 h)
+  out Sun 08-13, churchgoers      85.4%   need > 60%
+  out Sun 08-13, everyone else    19.5%   need < 30%
+  work while sick (reported only) in-person 20%  other 30%
+  VERDICT: PASS
+==============================================================
+==============================================================
+GATE  baseline   (400 people, 100.0% parsed)
+  employed with no weekday work    0.0%   need < 8%
+  correlation with ACS hours       1.00   need > 0.70
+  error per person                 0.07 h/day
+  share with the same day          7.8%   need < 15%
+  students at school, school day  98.2%   need > 70%  (6.9 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   31.4%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          0.44 h  need < 1.8 h  (ATUS ~1.2 h)
+  out Sun 08-13, churchgoers      82.3%   need > 60%
+  out Sun 08-13, everyone else    20.2%   need < 30%
+  work while sick (reported only) in-person 38%  other 38%
+  VERDICT: PASS
+==============================================================
+==============================================================
+GATE  baseline   (400 people, 100.0% parsed)
+  employed with no weekday work    0.0%   need < 8%
+  correlation with ACS hours       1.00   need > 0.70
+  error per person                 0.06 h/day
+  share with the same day          7.5%   need < 15%
+  students at school, school day  98.2%   need > 70%  (6.8 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   30.2%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          0.43 h  need < 1.8 h  (ATUS ~1.2 h)
+  out Sun 08-13, churchgoers      79.2%   need > 60%
+  out Sun 08-13, everyone else    17.2%   need < 30%
+  work while sick (reported only) in-person 23%  other 29%
+  VERDICT: PASS
+==============================================================

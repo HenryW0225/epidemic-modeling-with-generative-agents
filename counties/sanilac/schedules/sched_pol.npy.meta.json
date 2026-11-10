@@ -1,0 +1,1 @@
+{"n": 40611, "bad": [], "n_bad": 0, "model": "Qwen/Qwen2.5-32B-Instruct-AWQ", "hours": 11.53839654273457, "population_file": "sched_pol.pop.npz", "resampled": {"11132": 1, "12929": 1, "25416": 1}}
