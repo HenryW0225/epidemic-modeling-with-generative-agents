@@ -1,0 +1,2434 @@
+{
+ "Sanilac": {
+  "population": 40611,
+  "dates": [
+   "2020-09-16",
+   "2020-09-23",
+   "2020-09-30",
+   "2020-10-07",
+   "2020-10-14",
+   "2020-10-21",
+   "2020-10-28",
+   "2020-11-04",
+   "2020-11-11",
+   "2020-11-18",
+   "2020-11-25",
+   "2020-12-02",
+   "2020-12-09",
+   "2020-12-16"
+  ],
+  "fit_weeks": 9,
+  "predicted_weeks": 5,
+  "reported": [
+   12,
+   3,
+   6,
+   5,
+   11,
+   29,
+   65,
+   89,
+   94,
+   172,
+   243,
+   278,
+   135,
+   107
+  ],
+  "detection": [
+   0.333,
+   0.365,
+   0.398,
+   0.431,
+   0.422,
+   0.357,
+   0.292,
+   0.228,
+   0.268,
+   0.306,
+   0.333,
+   0.353,
+   0.339,
+   0.325
+  ],
+  "real": [
+   36,
+   8,
+   15,
+   12,
+   26,
+   81,
+   222,
+   391,
+   351,
+   562,
+   731,
+   787,
+   398,
+   329
+  ],
+  "forecast": {
+   "seir": [
+    41,
+    54,
+    71,
+    95,
+    125,
+    165,
+    217,
+    283,
+    366,
+    469,
+    593,
+    737,
+    898,
+    1067
+   ],
+   "xgb": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    482,
+    599,
+    471,
+    399,
+    365
+   ],
+   "agent": [
+    38,
+    51,
+    76,
+    104,
+    130,
+    164,
+    202,
+    252,
+    312,
+    386,
+    463,
+    555,
+    663,
+    758
+   ],
+   "agent_order": [
+    38,
+    51,
+    76,
+    104,
+    130,
+    164,
+    202,
+    252,
+    312,
+    386,
+    374,
+    363,
+    370,
+    370
+   ],
+   "seir_order": [
+    41,
+    54,
+    71,
+    95,
+    125,
+    165,
+    217,
+    283,
+    366,
+    469,
+    523,
+    533,
+    561,
+    583
+   ],
+   "seir_order_lo": [
+    41,
+    54,
+    71,
+    95,
+    125,
+    165,
+    217,
+    283,
+    366,
+    469,
+    625,
+    841,
+    1087,
+    1361
+   ],
+   "seir_order_hi": [
+    41,
+    54,
+    71,
+    95,
+    125,
+    165,
+    217,
+    283,
+    366,
+    469,
+    441,
+    331,
+    285,
+    242
+   ]
+  },
+  "rmse": {
+   "seir": {
+    "fit": 68,
+    "pred": 406
+   },
+   "xgb": {
+    "fit": null,
+    "pred": 158
+   },
+   "agent": {
+    "fit": 77,
+    "pred": 286
+   },
+   "agent_order": {
+    "fit": 77,
+    "pred": 261
+   },
+   "seir_order": {
+    "fit": 68,
+    "pred": 203
+   },
+   "seir_order_lo": {
+    "fit": 68,
+    "pred": 559
+   },
+   "seir_order_hi": {
+    "fit": 68,
+    "pred": 253
+   }
+  },
+  "resampled": {
+   "agent": [
+    280,
+    295
+   ],
+   "agent_order": [
+    241,
+    281
+   ],
+   "effect": [
+    -35.1,
+    -33.0
+   ]
+  },
+  "band": {
+   "lo": [
+    17,
+    20,
+    27,
+    35,
+    45,
+    62,
+    76,
+    100,
+    119,
+    146,
+    164,
+    138,
+    174,
+    143
+   ],
+   "hi": [
+    64,
+    100,
+    135,
+    177,
+    226,
+    293,
+    386,
+    512,
+    645,
+    772,
+    691,
+    676,
+    645,
+    614
+   ]
+  },
+  "immune": 0.99,
+  "start": 36,
+  "beta": 0.2186,
+  "R0": 1.45,
+  "infectious_days": 6.61,
+  "kappa": 1.0,
+  "runs": 100,
+  "runs_started": 100,
+  "order_effect": -34.0,
+  "runs_lower": 100,
+  "seir_order_effect": -29.1,
+  "order_cut": 0.18,
+  "xgb": {
+   "depth": 4,
+   "trees": 100,
+   "counties": 83,
+   "first_week": "2020-04-01",
+   "population": 40612
+  },
+  "peak": {
+   "date": "2020-12-02",
+   "value": 787
+  },
+  "inside_band": 3,
+  "attack": {
+   "real": 9.7,
+   "agent": 10.2,
+   "agent_order": 7.9
+  },
+  "where_share": {
+   "home": 23.4,
+   "care home": 0.5,
+   "work": 2.4,
+   "healthcare": 0.8,
+   "school": 1.3,
+   "shop": 5.3,
+   "gathering": 65.8,
+   "church": 0.1,
+   "car": 0.2
+  },
+  "where_groups": {
+   "home": {
+    "share": 24.0,
+    "change": -141
+   },
+   "gatherings": {
+    "share": 65.9,
+    "change": -747
+   },
+   "shops": {
+    "share": 5.3,
+    "change": -33
+   },
+   "work, school, other": {
+    "share": 4.8,
+    "change": -41
+   }
+  },
+  "where_total_change": -961,
+  "where_change": {
+   "home": -143,
+   "care home": 2,
+   "work": -19,
+   "healthcare": -5,
+   "school": -15,
+   "shop": -33,
+   "gathering": -746,
+   "church": -1,
+   "car": -2
+  },
+  "hours": {
+   "work": {
+    "fall": 2.51,
+    "nov18": 2.49,
+    "change": -1
+   },
+   "school": {
+    "fall": 0.99,
+    "nov18": 0.69,
+    "change": -30
+   },
+   "shops and errands": {
+    "fall": 0.34,
+    "nov18": 0.33,
+    "change": -3
+   },
+   "out with others": {
+    "fall": 0.88,
+    "nov18": 0.55,
+    "change": -37
+   }
+  },
+  "who": {
+   "care-home resident, 65+": {
+    "people": 215,
+    "no_change": 8.2,
+    "order": 8.9,
+    "where": "care home 100%"
+   },
+   "other institution resident": {
+    "people": 193,
+    "no_change": 0.7,
+    "order": 0.5,
+    "where": "care home 60%, gathering 40%"
+   },
+   "group-home resident": {
+    "people": 257,
+    "no_change": 19.5,
+    "order": 13.5,
+    "where": "gathering 72%, home 24%, car 2%"
+   },
+   "student": {
+    "people": 7670,
+    "no_change": 7.9,
+    "order": 5.7,
+    "where": "gathering 60%, home 28%, school 8%"
+   },
+   "works from home": {
+    "people": 703,
+    "no_change": 11.1,
+    "order": 8.2,
+    "where": "gathering 71%, home 26%, shop 3%"
+   },
+   "care-home staff": {
+    "people": 130,
+    "no_change": 11.7,
+    "order": 10.0,
+    "where": "gathering 50%, care home 25%, home 23%"
+   },
+   "healthcare worker": {
+    "people": 1792,
+    "no_change": 10.8,
+    "order": 8.4,
+    "where": "gathering 57%, home 23%, healthcare 17%"
+   },
+   "shop or restaurant worker": {
+    "people": 1992,
+    "no_change": 14.9,
+    "order": 11.8,
+    "where": "gathering 46%, shop 36%, home 18%"
+   },
+   "education worker": {
+    "people": 593,
+    "no_change": 12.0,
+    "order": 9.1,
+    "where": "gathering 65%, home 22%, school 9%"
+   },
+   "other worker": {
+    "people": 10859,
+    "no_change": 11.0,
+    "order": 8.4,
+    "where": "gathering 67%, home 22%, work 8%"
+   },
+   "under 5": {
+    "people": 1708,
+    "no_change": 5.6,
+    "order": 4.6,
+    "where": "gathering 50%, home 48%, shop 1%"
+   },
+   "65+, not working": {
+    "people": 7497,
+    "no_change": 9.1,
+    "order": 7.3,
+    "where": "gathering 73%, home 23%, shop 4%"
+   },
+   "adult, not working": {
+    "people": 7002,
+    "no_change": 12.1,
+    "order": 9.4,
+    "where": "gathering 74%, home 22%, shop 3%"
+   },
+   "age 0-4": {
+    "people": 2018,
+    "no_change": 5.7,
+    "order": 4.6,
+    "where": null
+   },
+   "age 5-17": {
+    "people": 6678,
+    "no_change": 7.4,
+    "order": 5.4,
+    "where": null
+   },
+   "age 18-24": {
+    "people": 3019,
+    "no_change": 11.7,
+    "order": 8.9,
+    "where": null
+   },
+   "age 25-44": {
+    "people": 8153,
+    "no_change": 12.2,
+    "order": 9.3,
+    "where": null
+   },
+   "age 45-64": {
+    "people": 11860,
+    "no_change": 11.5,
+    "order": 8.8,
+    "where": null
+   },
+   "age 65-79": {
+    "people": 6713,
+    "no_change": 9.7,
+    "order": 7.7,
+    "where": null
+   },
+   "age 80-120": {
+    "people": 2170,
+    "no_change": 8.1,
+    "order": 6.4,
+    "where": null
+   },
+   "churchgoers": {
+    "people": 4633,
+    "no_change": 9.3,
+    "order": 7.2,
+    "where": null
+   },
+   "not churchgoers": {
+    "people": 35978,
+    "no_change": 10.3,
+    "order": 7.9,
+    "where": null
+   },
+   "household of 1": {
+    "people": 4693,
+    "no_change": 8.7,
+    "order": 6.5,
+    "where": null
+   },
+   "household of 2": {
+    "people": 13306,
+    "no_change": 10.6,
+    "order": 8.3,
+    "where": null
+   },
+   "household of 3-4": {
+    "people": 14114,
+    "no_change": 10.6,
+    "order": 8.1,
+    "where": null
+   },
+   "household of 5-99": {
+    "people": 7833,
+    "no_change": 9.7,
+    "order": 7.4,
+    "where": null
+   }
+  },
+  "out_with_others": {
+   "group_home": 0.96,
+   "other_adults": 0.88,
+   "group_home_median_age": 63
+  },
+  "schedules": {
+   "base": {
+    "hours": 14.9,
+    "resampled": 243,
+    "most_tries": 3,
+    "unparsed": 0,
+    "model": "Qwen/Qwen3.8-27B-FP8",
+    "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+    "vllm": "0.32.0",
+    "gate": {
+     "parsed": 1.0,
+     "zero": 0.00077,
+     "corr": 0.922812,
+     "err": 0.735495,
+     "diff": 0.642157,
+     "same_all": 0.20526,
+     "same": 0.053211,
+     "school": 0.992664,
+     "noschool": 0.0,
+     "school_hours": 7.715399,
+     "mild_in_person": 0.927455,
+     "mild_other": 0.97594,
+     "sick_in_person": 0.00277,
+     "sick_other": 0.004742,
+     "weekend": 0.350358,
+     "leisure": 1.136034,
+     "church_yes": 0.993093,
+     "church_no": 0.121174
+    }
+   },
+   "pol": {
+    "hours": 18.0,
+    "resampled": 241,
+    "most_tries": 5,
+    "unparsed": 0,
+    "model": "Qwen/Qwen3.8-27B-FP8",
+    "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+    "vllm": "0.32.0",
+    "gate": {
+     "parsed": 1.0,
+     "zero": 0.001658,
+     "corr": 0.915093,
+     "err": 0.758574,
+     "diff": 0.639918,
+     "same_all": 0.224629,
+     "same": 0.060133,
+     "school": 0.948263,
+     "noschool": 0.0,
+     "school_hours": 7.280413,
+     "mild_in_person": 0.906727,
+     "mild_other": 0.972076,
+     "sick_in_person": 0.002144,
+     "sick_other": 0.007201,
+     "weekend": 0.35853,
+     "leisure": 0.83183,
+     "church_yes": 0.989208,
+     "church_no": 0.091354
+    }
+   }
+  },
+  "check_start": {
+   "agent": [
+    {
+     "name": "start 2",
+     "start": 2,
+     "rate": 1.41,
+     "fit": 58,
+     "forecast": 1249,
+     "order": 544,
+     "effect": -36.2,
+     "runs": 68
+    },
+    {
+     "name": "start 4",
+     "start": 4,
+     "rate": 1.331,
+     "fit": 53,
+     "forecast": 997,
+     "order": 413,
+     "effect": -35.8,
+     "runs": 74
+    },
+    {
+     "name": "start 8",
+     "start": 8,
+     "rate": 1.256,
+     "fit": 56,
+     "forecast": 863,
+     "order": 336,
+     "effect": -36.1,
+     "runs": 93
+    },
+    {
+     "name": "start 16",
+     "start": 16,
+     "rate": 1.155,
+     "fit": 60,
+     "forecast": 565,
+     "order": 219,
+     "effect": -35.3,
+     "runs": 100
+    },
+    {
+     "name": "start 32",
+     "start": 32,
+     "rate": 1.029,
+     "fit": 72,
+     "forecast": 307,
+     "order": 234,
+     "effect": -34.2,
+     "runs": 100
+    },
+    {
+     "name": "from the data (main run)",
+     "start": 36,
+     "rate": 1.0,
+     "fit": 77,
+     "forecast": 286,
+     "order": 261,
+     "effect": -34.0,
+     "runs": 100
+    },
+    {
+     "name": "start 64",
+     "start": 64,
+     "rate": 0.917,
+     "fit": 94,
+     "forecast": 271,
+     "order": 327,
+     "effect": -32.2,
+     "runs": 100
+    },
+    {
+     "name": "young adults (20-29)",
+     "start": 36,
+     "rate": 1.0,
+     "fit": 82,
+     "forecast": 288,
+     "order": 233,
+     "effect": -33.0,
+     "runs": 100
+    }
+   ],
+   "seir": [
+    {
+     "name": "start 2",
+     "start": 2,
+     "rate": 0.3045,
+     "fit": 66,
+     "forecast": 2295
+    },
+    {
+     "name": "start 4",
+     "start": 4,
+     "rate": 0.2833,
+     "fit": 59,
+     "forecast": 1705
+    },
+    {
+     "name": "start 8",
+     "start": 8,
+     "rate": 0.2626,
+     "fit": 54,
+     "forecast": 1196
+    },
+    {
+     "name": "start 16",
+     "start": 16,
+     "rate": 0.2422,
+     "fit": 55,
+     "forecast": 775
+    },
+    {
+     "name": "start 32",
+     "start": 32,
+     "rate": 0.222,
+     "fit": 65,
+     "forecast": 450
+    },
+    {
+     "name": "from the data (main run)",
+     "start": 36,
+     "rate": 0.2186,
+     "fit": 68,
+     "forecast": 406
+    },
+    {
+     "name": "start 64",
+     "start": 64,
+     "rate": 0.2016,
+     "fit": 86,
+     "forecast": 266
+    }
+   ]
+  },
+  "check_seir_params": {
+   "one_fit": 67.5,
+   "one_forecast": 406,
+   "four_fit": 52.2,
+   "better": 23,
+   "latent": 1.0,
+   "infectious": 2.0,
+   "start": 4.0,
+   "R0": 1.21,
+   "four_forecast": 620,
+   "at_edge": true
+  },
+  "check_place_split": {
+   "K": [
+    0.5,
+    0.71,
+    1.0,
+    1.41,
+    2.0
+   ],
+   "grid": [
+    [
+     189,
+     176,
+     116,
+     399,
+     2513
+    ],
+    [
+     187,
+     171,
+     98,
+     537,
+     2720
+    ],
+    [
+     185,
+     165,
+     77,
+     766,
+     3009
+    ],
+    [
+     180,
+     148,
+     94,
+     1052,
+     3265
+    ],
+    [
+     171,
+     123,
+     209,
+     1501,
+     3590
+    ]
+   ],
+   "best": 77,
+   "near": [
+    {
+     "home": 1.0,
+     "other": 1.0,
+     "fit": 77,
+     "forecast": 261
+    },
+    {
+     "home": 1.41,
+     "other": 1.0,
+     "fit": 94,
+     "forecast": 183
+    }
+   ]
+  },
+  "check_sar": [
+   {
+    "place": "home",
+    "measured": 21.1,
+    "lo": 17.4,
+    "hi": 24.8,
+    "fitted": 21.1,
+    "verdict": "inside"
+   },
+   {
+    "place": "work",
+    "measured": 1.9,
+    "lo": 0.0,
+    "hi": 3.9,
+    "fitted": 1.9,
+    "verdict": "inside"
+   },
+   {
+    "place": "healthcare",
+    "measured": 3.6,
+    "lo": 1.0,
+    "hi": 6.9,
+    "fitted": 3.6,
+    "verdict": "inside"
+   },
+   {
+    "place": "gathering",
+    "measured": 5.9,
+    "lo": 3.8,
+    "hi": 8.1,
+    "fitted": 5.9,
+    "verdict": "inside"
+   },
+   {
+    "place": "shop",
+    "measured": 1.2,
+    "lo": 0.3,
+    "hi": 2.1,
+    "fitted": 1.2,
+    "verdict": "inside"
+   },
+   {
+    "place": "church",
+    "measured": 1.2,
+    "lo": 0.3,
+    "hi": 2.1,
+    "fitted": 1.2,
+    "verdict": "inside"
+   },
+   {
+    "place": "car",
+    "measured": 5.0,
+    "lo": 0.3,
+    "hi": 9.8,
+    "fitted": 5.0,
+    "verdict": "inside"
+   },
+   {
+    "place": "school",
+    "measured": 0.7,
+    "lo": 0.3,
+    "hi": 1.6,
+    "fitted": 0.7,
+    "verdict": "inside"
+   }
+  ],
+  "check_fit_scale": {
+   "least squares": {
+    "SEIR": {
+     "fitted": 0.2186,
+     "fit": 68,
+     "forecast": 406
+    },
+    "SEIR told the order": {
+     "fitted": 0.2186,
+     "fit": 68,
+     "forecast": 203
+    },
+    "agent model": {
+     "fitted": 1.0,
+     "fit": 77,
+     "forecast": 286,
+     "order": 261,
+     "effect": -34.0
+    }
+   },
+   "log scale": {
+    "SEIR": {
+     "fitted": 0.1962,
+     "fit": 118,
+     "forecast": 369
+    },
+    "SEIR told the order": {
+     "fitted": 0.1962,
+     "fit": 118,
+     "forecast": 410
+    },
+    "agent model": {
+     "fitted": 0.8909,
+     "fit": 123,
+     "forecast": 405,
+     "order": 451,
+     "effect": -31.2
+    }
+   }
+  },
+  "people": {
+   "model": {
+    "households": 16797,
+    "under18": 0.214129,
+    "age65": 0.218734,
+    "with_children": 0.254212,
+    "alone65": 0.139846
+   },
+   "census": {
+    "under18": 0.214,
+    "age65": 0.22,
+    "households": 16781,
+    "with_children": 0.255,
+    "alone65": 0.144
+   },
+   "median_age": 46.0,
+   "vote": {
+    "trump": 16194,
+    "biden": 5966
+   },
+   "caution_mix": [
+    0.057186,
+    0.219473,
+    0.294049,
+    0.175425,
+    0.253866
+   ],
+   "caution_drawn": [
+    0.05706,
+    0.22073,
+    0.293063,
+    0.173097,
+    0.256051
+   ],
+   "caution_words": [
+    "completely isolated",
+    "mostly isolated",
+    "partially isolated",
+    "isolated a little",
+    "made no attempt to isolate"
+   ],
+   "caution_answer": [
+    "completely isolated, having no in-person contact with people outside their household",
+    "mostly isolated, having very little in-person contact with people outside their household",
+    "partially isolated, having some in-person contact with people outside their household",
+    "isolated a little, still having a fair amount of in-person contact with people outside their household",
+    "not made any attempt to isolate from people outside their household"
+   ],
+   "church": 0.115982,
+   "weekend_work": 0.514123,
+   "no_car": 0.049917,
+   "errands": 0.073756,
+   "college_mode": [
+    0.436508,
+    0.295238,
+    0.268254
+   ],
+   "care_home": 215,
+   "care_buildings": 5,
+   "other_institution": 193,
+   "group_home": 257,
+   "nursing_staff": 143,
+   "employers": 797,
+   "employees": 8651,
+   "work_teams": 1755,
+   "health_teams": 188,
+   "shops": 198,
+   "schools": 20,
+   "enrolment": 5941,
+   "pupils": 7055,
+   "college": 630,
+   "classrooms": 397,
+   "college_classes": 24,
+   "workers": 16926,
+   "works_from_home": 719
+  },
+  "spread": {
+   "no_outing": 0.189678,
+   "days_out": 2.03,
+   "days_by_caution": [
+    0.11,
+    0.64,
+    2.16,
+    2.84,
+    2.95
+   ],
+   "none_by_caution": [
+    0.894295,
+    0.520261,
+    0.044204,
+    0.020337,
+    0.030063
+   ],
+   "college_hours": [
+    0.72,
+    2.71,
+    4.27
+   ]
+  }
+ },
+ "Huron": {
+  "population": 31407,
+  "dates": [
+   "2020-09-16",
+   "2020-09-23",
+   "2020-09-30",
+   "2020-10-07",
+   "2020-10-14",
+   "2020-10-21",
+   "2020-10-28",
+   "2020-11-04",
+   "2020-11-11",
+   "2020-11-18",
+   "2020-11-25",
+   "2020-12-02",
+   "2020-12-09",
+   "2020-12-16"
+  ],
+  "fit_weeks": 9,
+  "predicted_weeks": 5,
+  "reported": [
+   12,
+   7,
+   6,
+   16,
+   11,
+   14,
+   48,
+   79,
+   99,
+   170,
+   158,
+   255,
+   250,
+   116
+  ],
+  "detection": [
+   0.333,
+   0.365,
+   0.398,
+   0.431,
+   0.422,
+   0.357,
+   0.292,
+   0.228,
+   0.268,
+   0.306,
+   0.333,
+   0.353,
+   0.339,
+   0.325
+  ],
+  "real": [
+   36,
+   19,
+   15,
+   37,
+   26,
+   39,
+   164,
+   347,
+   370,
+   555,
+   475,
+   722,
+   737,
+   357
+  ],
+  "forecast": {
+   "seir": [
+    40,
+    52,
+    69,
+    91,
+    120,
+    157,
+    204,
+    263,
+    337,
+    426,
+    530,
+    647,
+    772,
+    896
+   ],
+   "xgb": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    496,
+    458,
+    324,
+    357,
+    196
+   ],
+   "agent": [
+    40,
+    55,
+    82,
+    112,
+    144,
+    176,
+    220,
+    274,
+    335,
+    405,
+    490,
+    580,
+    668,
+    747
+   ],
+   "agent_order": [
+    40,
+    55,
+    82,
+    112,
+    144,
+    176,
+    220,
+    274,
+    335,
+    405,
+    396,
+    381,
+    377,
+    371
+   ],
+   "seir_order": [
+    40,
+    52,
+    69,
+    91,
+    120,
+    157,
+    204,
+    263,
+    337,
+    426,
+    468,
+    470,
+    487,
+    497
+   ],
+   "seir_order_lo": [
+    40,
+    52,
+    69,
+    91,
+    120,
+    157,
+    204,
+    263,
+    337,
+    426,
+    558,
+    736,
+    930,
+    1134
+   ],
+   "seir_order_hi": [
+    40,
+    52,
+    69,
+    91,
+    120,
+    157,
+    204,
+    263,
+    337,
+    426,
+    395,
+    294,
+    250,
+    211
+   ]
+  },
+  "rmse": {
+   "seir": {
+    "fit": 66,
+    "pred": 252
+   },
+   "xgb": {
+    "fit": null,
+    "pred": 258
+   },
+   "agent": {
+    "fit": 77,
+    "pred": 200
+   },
+   "agent_order": {
+    "fit": 77,
+    "pred": 234
+   },
+   "seir_order": {
+    "fit": 66,
+    "pred": 180
+   },
+   "seir_order_lo": {
+    "fit": 66,
+    "pred": 364
+   },
+   "seir_order_hi": {
+    "fit": 66,
+    "pred": 305
+   }
+  },
+  "resampled": {
+   "agent": [
+    195,
+    208
+   ],
+   "agent_order": [
+    216,
+    255
+   ],
+   "effect": [
+    -34.4,
+    -32.1
+   ]
+  },
+  "band": {
+   "lo": [
+    19,
+    19,
+    29,
+    29,
+    41,
+    60,
+    61,
+    81,
+    101,
+    127,
+    138,
+    149,
+    162,
+    174
+   ],
+   "hi": [
+    68,
+    104,
+    146,
+    210,
+    247,
+    308,
+    377,
+    496,
+    591,
+    699,
+    656,
+    611,
+    585,
+    562
+   ]
+  },
+  "immune": 1.98,
+  "start": 36,
+  "beta": 0.2158,
+  "R0": 1.46,
+  "infectious_days": 6.76,
+  "kappa": 1.1892,
+  "runs": 100,
+  "runs_started": 100,
+  "order_effect": -33.2,
+  "runs_lower": 100,
+  "seir_order_effect": -28.2,
+  "order_cut": 0.18,
+  "xgb": {
+   "depth": 4,
+   "trees": 100,
+   "counties": 83,
+   "first_week": "2020-04-01",
+   "population": 31398
+  },
+  "peak": {
+   "date": "2020-12-09",
+   "value": 737
+  },
+  "inside_band": 3,
+  "attack": {
+   "real": 12.4,
+   "agent": 13.8,
+   "agent_order": 10.7
+  },
+  "where_share": {
+   "home": 22.2,
+   "care home": 0.6,
+   "work": 2.8,
+   "healthcare": 0.9,
+   "school": 1.3,
+   "shop": 5.7,
+   "gathering": 66.2,
+   "church": 0.1,
+   "car": 0.2
+  },
+  "where_groups": {
+   "home": {
+    "share": 22.8,
+    "change": -135
+   },
+   "gatherings": {
+    "share": 66.3,
+    "change": -746
+   },
+   "shops": {
+    "share": 5.7,
+    "change": -37
+   },
+   "work, school, other": {
+    "share": 5.2,
+    "change": -42
+   }
+  },
+  "where_total_change": -960,
+  "where_change": {
+   "home": -133,
+   "care home": -2,
+   "work": -21,
+   "healthcare": -5,
+   "school": -15,
+   "shop": -37,
+   "gathering": -746,
+   "church": -1,
+   "car": -1
+  },
+  "hours": {
+   "work": {
+    "fall": 2.47,
+    "nov18": 2.45,
+    "change": -1
+   },
+   "school": {
+    "fall": 0.86,
+    "nov18": 0.59,
+    "change": -32
+   },
+   "shops and errands": {
+    "fall": 0.34,
+    "nov18": 0.33,
+    "change": -3
+   },
+   "out with others": {
+    "fall": 0.89,
+    "nov18": 0.56,
+    "change": -37
+   }
+  },
+  "who": {
+   "care-home resident, 65+": {
+    "people": 176,
+    "no_change": 11.6,
+    "order": 10.8,
+    "where": "care home 100%"
+   },
+   "other institution resident": {
+    "people": 140,
+    "no_change": 1.8,
+    "order": 1.5,
+    "where": "care home 75%, gathering 25%"
+   },
+   "group-home resident": {
+    "people": 199,
+    "no_change": 25.4,
+    "order": 20.1,
+    "where": "gathering 70%, home 25%, car 4%"
+   },
+   "student": {
+    "people": 5200,
+    "no_change": 10.7,
+    "order": 7.8,
+    "where": "gathering 60%, home 28%, school 9%"
+   },
+   "works from home": {
+    "people": 498,
+    "no_change": 14.7,
+    "order": 11.1,
+    "where": "gathering 73%, home 24%, shop 3%"
+   },
+   "care-home staff": {
+    "people": 116,
+    "no_change": 16.4,
+    "order": 13.3,
+    "where": "gathering 53%, care home 25%, home 18%"
+   },
+   "healthcare worker": {
+    "people": 1236,
+    "no_change": 15.0,
+    "order": 11.6,
+    "where": "gathering 56%, home 21%, healthcare 20%"
+   },
+   "shop or restaurant worker": {
+    "people": 1559,
+    "no_change": 20.1,
+    "order": 16.1,
+    "where": "gathering 46%, shop 38%, home 16%"
+   },
+   "education worker": {
+    "people": 468,
+    "no_change": 15.8,
+    "order": 11.8,
+    "where": "gathering 67%, home 21%, school 9%"
+   },
+   "other worker": {
+    "people": 8389,
+    "no_change": 15.0,
+    "order": 11.5,
+    "where": "gathering 66%, home 20%, work 10%"
+   },
+   "under 5": {
+    "people": 1136,
+    "no_change": 7.4,
+    "order": 6.0,
+    "where": "home 49%, gathering 49%, shop 2%"
+   },
+   "65+, not working": {
+    "people": 7087,
+    "no_change": 12.3,
+    "order": 9.9,
+    "where": "gathering 74%, home 22%, shop 4%"
+   },
+   "adult, not working": {
+    "people": 5203,
+    "no_change": 15.8,
+    "order": 12.5,
+    "where": "gathering 75%, home 22%, shop 3%"
+   },
+   "age 0-4": {
+    "people": 1350,
+    "no_change": 7.5,
+    "order": 5.9,
+    "where": null
+   },
+   "age 5-17": {
+    "people": 4502,
+    "no_change": 10.2,
+    "order": 7.6,
+    "where": null
+   },
+   "age 18-24": {
+    "people": 2036,
+    "no_change": 15.8,
+    "order": 12.1,
+    "where": null
+   },
+   "age 25-44": {
+    "people": 5982,
+    "no_change": 16.3,
+    "order": 12.6,
+    "where": null
+   },
+   "age 45-64": {
+    "people": 9179,
+    "no_change": 15.4,
+    "order": 12.0,
+    "where": null
+   },
+   "age 65-79": {
+    "people": 6288,
+    "no_change": 13.1,
+    "order": 10.6,
+    "where": null
+   },
+   "age 80-120": {
+    "people": 2070,
+    "no_change": 11.1,
+    "order": 8.8,
+    "where": null
+   },
+   "churchgoers": {
+    "people": 3597,
+    "no_change": 12.5,
+    "order": 9.9,
+    "where": null
+   },
+   "not churchgoers": {
+    "people": 27810,
+    "no_change": 13.9,
+    "order": 10.8,
+    "where": null
+   },
+   "household of 1": {
+    "people": 4544,
+    "no_change": 11.5,
+    "order": 8.9,
+    "where": null
+   },
+   "household of 2": {
+    "people": 11434,
+    "no_change": 14.4,
+    "order": 11.3,
+    "where": null
+   },
+   "household of 3-4": {
+    "people": 10313,
+    "no_change": 14.4,
+    "order": 11.1,
+    "where": null
+   },
+   "household of 5-99": {
+    "people": 4601,
+    "no_change": 13.2,
+    "order": 10.1,
+    "where": null
+   }
+  },
+  "out_with_others": {
+   "group_home": 0.87,
+   "other_adults": 0.89,
+   "group_home_median_age": 69
+  },
+  "schedules": {
+   "base": {
+    "hours": 8.1,
+    "resampled": 152,
+    "most_tries": 5,
+    "unparsed": 0,
+    "model": "Qwen/Qwen3.8-27B-FP8",
+    "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+    "vllm": "0.32.0",
+    "gate": {
+     "parsed": 1.0,
+     "zero": 0.000856,
+     "corr": 0.929315,
+     "err": 0.711707,
+     "diff": 0.616796,
+     "same_all": 0.218856,
+     "same": 0.045351,
+     "school": 0.98979,
+     "noschool": 0.0,
+     "school_hours": 7.664287,
+     "mild_in_person": 0.926812,
+     "mild_other": 0.975488,
+     "sick_in_person": 0.002487,
+     "sick_other": 0.004993,
+     "weekend": 0.35,
+     "leisure": 1.148291,
+     "church_yes": 0.995552,
+     "church_no": 0.123686
+    }
+   },
+   "pol": {
+    "hours": 13.9,
+    "resampled": 172,
+    "most_tries": 12,
+    "unparsed": 0,
+    "model": "Qwen/Qwen3.8-27B-FP8",
+    "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+    "vllm": "0.32.0",
+    "gate": {
+     "parsed": 1.0,
+     "zero": 0.001479,
+     "corr": 0.922152,
+     "err": 0.735383,
+     "diff": 0.62454,
+     "same_all": 0.241513,
+     "same": 0.048083,
+     "school": 0.944,
+     "noschool": 0.0,
+     "school_hours": 7.19105,
+     "mild_in_person": 0.910114,
+     "mild_other": 0.971176,
+     "sick_in_person": 0.002842,
+     "sick_other": 0.007717,
+     "weekend": 0.353658,
+     "leisure": 0.843141,
+     "church_yes": 0.984987,
+     "church_no": 0.094303
+    }
+   }
+  },
+  "check_start": {
+   "agent": [
+    {
+     "name": "start 2",
+     "start": 2,
+     "rate": 1.583,
+     "fit": 42,
+     "forecast": 693,
+     "order": 231,
+     "effect": -36.4,
+     "runs": 56
+    },
+    {
+     "name": "start 4",
+     "start": 4,
+     "rate": 1.583,
+     "fit": 42,
+     "forecast": 658,
+     "order": 224,
+     "effect": -34.8,
+     "runs": 87
+    },
+    {
+     "name": "start 8",
+     "start": 8,
+     "rate": 1.494,
+     "fit": 47,
+     "forecast": 625,
+     "order": 200,
+     "effect": -35.5,
+     "runs": 95
+    },
+    {
+     "name": "start 16",
+     "start": 16,
+     "rate": 1.331,
+     "fit": 56,
+     "forecast": 321,
+     "order": 171,
+     "effect": -34.9,
+     "runs": 98
+    },
+    {
+     "name": "start 32",
+     "start": 32,
+     "rate": 1.189,
+     "fit": 72,
+     "forecast": 196,
+     "order": 260,
+     "effect": -33.6,
+     "runs": 100
+    },
+    {
+     "name": "from the data (main run)",
+     "start": 36,
+     "rate": 1.189,
+     "fit": 77,
+     "forecast": 200,
+     "order": 234,
+     "effect": -33.2,
+     "runs": 100
+    },
+    {
+     "name": "start 64",
+     "start": 64,
+     "rate": 1.06,
+     "fit": 95,
+     "forecast": 247,
+     "order": 349,
+     "effect": -33.0,
+     "runs": 100
+    },
+    {
+     "name": "young adults (20-29)",
+     "start": 36,
+     "rate": 1.155,
+     "fit": 82,
+     "forecast": 191,
+     "order": 267,
+     "effect": -32.8,
+     "runs": 100
+    }
+   ],
+   "seir": [
+    {
+     "name": "start 2",
+     "start": 2,
+     "rate": 0.3028,
+     "fit": 46,
+     "forecast": 1814
+    },
+    {
+     "name": "start 4",
+     "start": 4,
+     "rate": 0.2814,
+     "fit": 42,
+     "forecast": 1334
+    },
+    {
+     "name": "start 8",
+     "start": 8,
+     "rate": 0.2604,
+     "fit": 42,
+     "forecast": 910
+    },
+    {
+     "name": "start 16",
+     "start": 16,
+     "rate": 0.2398,
+     "fit": 48,
+     "forecast": 552
+    },
+    {
+     "name": "start 32",
+     "start": 32,
+     "rate": 0.2193,
+     "fit": 63,
+     "forecast": 284
+    },
+    {
+     "name": "from the data (main run)",
+     "start": 36,
+     "rate": 0.2158,
+     "fit": 66,
+     "forecast": 252
+    },
+    {
+     "name": "start 64",
+     "start": 64,
+     "rate": 0.1986,
+     "fit": 85,
+     "forecast": 204
+    }
+   ]
+  },
+  "check_seir_params": {
+   "one_fit": 66.1,
+   "one_forecast": 252,
+   "four_fit": 40.3,
+   "better": 39,
+   "latent": 1.0,
+   "infectious": 2.0,
+   "start": 2.1,
+   "R0": 1.26,
+   "four_forecast": 586,
+   "at_edge": true
+  },
+  "check_place_split": {
+   "K": [
+    0.5,
+    0.71,
+    1.0,
+    1.41,
+    2.0
+   ],
+   "grid": [
+    [
+     175,
+     164,
+     100,
+     471,
+     2160
+    ],
+    [
+     174,
+     159,
+     83,
+     623,
+     2295
+    ],
+    [
+     171,
+     150,
+     77,
+     779,
+     2471
+    ],
+    [
+     168,
+     134,
+     125,
+     1038,
+     2654
+    ],
+    [
+     161,
+     115,
+     219,
+     1359,
+     2862
+    ]
+   ],
+   "best": 77,
+   "near": [
+    {
+     "home": 1.0,
+     "other": 1.0,
+     "fit": 77,
+     "forecast": 234
+    },
+    {
+     "home": 0.71,
+     "other": 1.0,
+     "fit": 83,
+     "forecast": 347
+    }
+   ]
+  },
+  "check_sar": [
+   {
+    "place": "home",
+    "measured": 21.1,
+    "lo": 17.4,
+    "hi": 24.8,
+    "fitted": 23.9,
+    "verdict": "inside"
+   },
+   {
+    "place": "work",
+    "measured": 1.9,
+    "lo": 0.0,
+    "hi": 3.9,
+    "fitted": 2.3,
+    "verdict": "inside"
+   },
+   {
+    "place": "healthcare",
+    "measured": 3.6,
+    "lo": 1.0,
+    "hi": 6.9,
+    "fitted": 4.3,
+    "verdict": "inside"
+   },
+   {
+    "place": "gathering",
+    "measured": 5.9,
+    "lo": 3.8,
+    "hi": 8.1,
+    "fitted": 6.9,
+    "verdict": "inside"
+   },
+   {
+    "place": "shop",
+    "measured": 1.2,
+    "lo": 0.3,
+    "hi": 2.1,
+    "fitted": 1.4,
+    "verdict": "inside"
+   },
+   {
+    "place": "church",
+    "measured": 1.2,
+    "lo": 0.3,
+    "hi": 2.1,
+    "fitted": 1.4,
+    "verdict": "inside"
+   },
+   {
+    "place": "car",
+    "measured": 5.0,
+    "lo": 0.3,
+    "hi": 9.8,
+    "fitted": 5.7,
+    "verdict": "inside"
+   },
+   {
+    "place": "school",
+    "measured": 0.7,
+    "lo": 0.3,
+    "hi": 1.6,
+    "fitted": 0.8,
+    "verdict": "inside"
+   }
+  ],
+  "check_fit_scale": {
+   "least squares": {
+    "SEIR": {
+     "fitted": 0.2158,
+     "fit": 66,
+     "forecast": 252
+    },
+    "SEIR told the order": {
+     "fitted": 0.2158,
+     "fit": 66,
+     "forecast": 180
+    },
+    "agent model": {
+     "fitted": 1.1892,
+     "fit": 77,
+     "forecast": 200,
+     "order": 234,
+     "effect": -33.2
+    }
+   },
+   "log scale": {
+    "SEIR": {
+     "fitted": 0.1949,
+     "fit": 107,
+     "forecast": 352
+    },
+    "SEIR told the order": {
+     "fitted": 0.1949,
+     "fit": 107,
+     "forecast": 410
+    },
+    "agent model": {
+     "fitted": 1.0,
+     "fit": 121,
+     "forecast": 437,
+     "order": 485,
+     "effect": -32.1
+    }
+   }
+  },
+  "people": {
+   "model": {
+    "households": 14097,
+    "under18": 0.186328,
+    "age65": 0.266119,
+    "with_children": 0.218486,
+    "alone65": 0.168263
+   },
+   "census": {
+    "under18": 0.19,
+    "age65": 0.262,
+    "households": 14048,
+    "with_children": 0.22,
+    "alone65": 0.172
+   },
+   "median_age": 49.0,
+   "vote": {
+    "trump": 12731,
+    "biden": 5490
+   },
+   "caution_mix": [
+    0.06037,
+    0.225129,
+    0.294182,
+    0.174668,
+    0.245651
+   ],
+   "caution_drawn": [
+    0.060435,
+    0.227108,
+    0.293332,
+    0.173491,
+    0.245634
+   ],
+   "caution_words": [
+    "completely isolated",
+    "mostly isolated",
+    "partially isolated",
+    "isolated a little",
+    "made no attempt to isolate"
+   ],
+   "caution_answer": [
+    "completely isolated, having no in-person contact with people outside their household",
+    "mostly isolated, having very little in-person contact with people outside their household",
+    "partially isolated, having some in-person contact with people outside their household",
+    "isolated a little, still having a fair amount of in-person contact with people outside their household",
+    "not made any attempt to isolate from people outside their household"
+   ],
+   "church": 0.116438,
+   "weekend_work": 0.508093,
+   "no_car": 0.047941,
+   "errands": 0.079864,
+   "college_mode": [
+    0.462203,
+    0.24622,
+    0.291577
+   ],
+   "care_home": 176,
+   "care_buildings": 4,
+   "other_institution": 140,
+   "group_home": 199,
+   "nursing_staff": 117,
+   "employers": 902,
+   "employees": 10716,
+   "work_teams": 1255,
+   "health_teams": 130,
+   "shops": 217,
+   "schools": 25,
+   "enrolment": 4537,
+   "pupils": 4741,
+   "college": 463,
+   "classrooms": 320,
+   "college_classes": 18,
+   "workers": 12879,
+   "works_from_home": 509
+  },
+  "spread": {
+   "no_outing": 0.191964,
+   "days_out": 2.05,
+   "days_by_caution": [
+    0.11,
+    0.69,
+    2.2,
+    2.87,
+    3.02
+   ],
+   "none_by_caution": [
+    0.889554,
+    0.505727,
+    0.043905,
+    0.017963,
+    0.033668
+   ],
+   "college_hours": [
+    0.79,
+    2.66,
+    4.21
+   ]
+  }
+ },
+ "run": {
+  "started": "2026-11-17 04:45 UTC, counties: sanilac huron",
+  "versions": "python3 3.11.17 numpy 2.4.6 scipy 1.17.1; xgboost 2.1.4",
+  "schedules": {
+   "counties/sanilac/schedules/sched_base.npy": "7430ffe7aecf2fc6fe40543d02119fdc",
+   "counties/sanilac/schedules/sched_pol.npy": "0d19de2912b5f1f3423c1da284421848",
+   "counties/huron/schedules/sched_base.npy": "3d64725f1fb3a2e6a4eda23d197947cb",
+   "counties/huron/schedules/sched_pol.npy": "bff611cca0cbe67499a355b63685880d"
+  },
+  "minutes": 508,
+  "steps": [
+   {
+    "county": "sanilac",
+    "step": "calibrate_risk",
+    "minutes": 1
+   },
+   {
+    "county": "sanilac",
+    "step": "run_experiment",
+    "minutes": 21
+   },
+   {
+    "county": "sanilac",
+    "step": "xgb",
+    "minutes": 0
+   },
+   {
+    "county": "sanilac",
+    "step": "diagnose",
+    "minutes": 5
+   },
+   {
+    "county": "huron",
+    "step": "calibrate_risk",
+    "minutes": 1
+   },
+   {
+    "county": "huron",
+    "step": "run_experiment",
+    "minutes": 20
+   },
+   {
+    "county": "huron",
+    "step": "xgb",
+    "minutes": 0
+   },
+   {
+    "county": "huron",
+    "step": "diagnose",
+    "minutes": 4
+   },
+   {
+    "county": "sanilac",
+    "step": "check_sar",
+    "minutes": 1
+   },
+   {
+    "county": "sanilac",
+    "step": "check_seir_params",
+    "minutes": 7
+   },
+   {
+    "county": "sanilac",
+    "step": "check_start",
+    "minutes": 157
+   },
+   {
+    "county": "sanilac",
+    "step": "check_place_split",
+    "minutes": 49
+   },
+   {
+    "county": "sanilac",
+    "step": "check_fit_scale",
+    "minutes": 24
+   },
+   {
+    "county": "huron",
+    "step": "check_sar",
+    "minutes": 1
+   },
+   {
+    "county": "huron",
+    "step": "check_seir_params",
+    "minutes": 8
+   },
+   {
+    "county": "huron",
+    "step": "check_start",
+    "minutes": 148
+   },
+   {
+    "county": "huron",
+    "step": "check_place_split",
+    "minutes": 43
+   },
+   {
+    "county": "huron",
+    "step": "check_fit_scale",
+    "minutes": 18
+   }
+  ]
+ },
+ "prompts": {
+  "system": "Write a person's days. Each day is an ordered list of stretches starting at midnight; each stretch is {\"l\": place, \"until\": \"HH:MM\"}: where they are, and the time that stretch ends. Times are in half hours, each later than the one before, and the last stretch of every day ends at \"24:00\".\nPlaces: H=home  W=workplace  R=working from home  S=school  C=shop or errand  O=with other people away from home (visiting another home, church, a gathering, a restaurant or bar, a club, group recreation or sport)  N=inside the care facility\nA walk or exercise on your own or with your household near home counts as H, not O.\nExample of a day for someone who works from 07:00 to 15:00:\n  [{\"l\":\"H\",\"until\":\"07:00\"},{\"l\":\"W\",\"until\":\"15:00\"},{\"l\":\"H\",\"until\":\"24:00\"}]\nTHE DAYS\n    monday ... sunday   an ordinary week when they are well. Their days can differ from one another, the way this person's days really differ.\n    weekday_no_school   (students only) a weekday when school does not meet in person: remote learning or a school holiday. Work is unaffected.\n    weekday_mild, weekend_mild               slightly unwell, on a weekday and at the weekend.\n    weekday_sick, weekend_sick               feverish and clearly ill.\n    weekday_recovering, weekend_recovering   getting better.\n  Decide realistically what THIS person would do on each day, given their job, household and circumstances.\nRULES\n- EVERY employed person works on their working days, at the times the description gives: a W stretch at the workplace, or an R stretch on days they work from home.\n- The first stretch is H (asleep at home), unless they work nights.\n- School meets Monday to Friday, about 7 hours from around 08:00. Nobody attends school at the weekend.\n- Weekend work: only people whose description says they work weekends work on Saturday or Sunday.\n- Church: only people whose description says they attend church go, for about 90 minutes on Sunday morning, starting between 08:00 and 10:30.\n- Shops and errands happen during normal opening hours, roughly 08:00 to 21:00; one shop or errand stretch lasts at most 4 hours.\n- Make each day realistic for THIS person in this situation: whether they go out at all, where, with whom, for how long and at what time of day.",
+  "fall": "The situation: it is autumn 2020 in Sanilac County, Michigan, during the COVID-19 pandemic. Michigan's rules at this time: masks are required in indoor public places, and gatherings in homes are limited to 10 people indoors and 100 outdoors. Restaurants and bars are open for indoor dining with distanced tables. Stores, workplaces, gyms, churches and schools are open, and colleges teach many of their classes online. Employers must have people work from home whenever their work can be done remotely.\nHow people in rural areas and small towns across the US really spent their days this autumn: on about a third of days a person spent time with other people away from home, mostly at someone else's home and sometimes at a restaurant, bar or church. This was as common on weekdays as at weekends: on an ordinary weekday about one person in five spent time at someone else's home and about one in five went to a restaurant or bar, including lunch out on a workday. It lasted under an hour about a third of the time, one to three hours a third of the time, and longer the rest of the time, at any time from late morning to late evening, often in the late afternoon or evening. On about a quarter of days they went shopping or ran an errand, usually for an hour or less, mostly between late morning and late afternoon. More than a quarter of days were spent entirely at home. About one working day in seven was worked entirely from home, by people whose work can be done remotely.\nDescribe this person's ordinary days in this situation.",
+  "nov18": "The situation: it is autumn 2020 in Sanilac County, Michigan, during the COVID-19 pandemic. Michigan's rules at this time: masks are required in indoor public places, and gatherings in homes are limited to 10 people indoors and 100 outdoors. Restaurants and bars are open for indoor dining with distanced tables. Stores, workplaces, gyms, churches and schools are open, and colleges teach many of their classes online. Employers must have people work from home whenever their work can be done remotely.\nHow people in rural areas and small towns across the US really spent their days this autumn: on about a third of days a person spent time with other people away from home, mostly at someone else's home and sometimes at a restaurant, bar or church. This was as common on weekdays as at weekends: on an ordinary weekday about one person in five spent time at someone else's home and about one in five went to a restaurant or bar, including lunch out on a workday. It lasted under an hour about a third of the time, one to three hours a third of the time, and longer the rest of the time, at any time from late morning to late evening, often in the late afternoon or evening. On about a quarter of days they went shopping or ran an errand, usually for an hour or less, mostly between late morning and late afternoon. More than a quarter of days were spent entirely at home. About one working day in seven was worked entirely from home, by people whose work can be done remotely.\nIMPORTANT - the situation has changed. It is now 18 November 2020. COVID-19 cases in Michigan are at a record high and hospitals are filling up; it is the main story in the news. A new state order took effect today, for three weeks:\n- Gatherings in homes are limited to 10 people from no more than two households indoors, and 25 people from no more than three households outdoors. Masks are required at gatherings of more than one household.\n- Restaurants and bars may not serve customers indoors. Outdoor dining, takeout and delivery are allowed.\n- High schools and colleges must stop in-person classes and teach remotely. Pre-school to 8th grade and childcare may continue in person.\n- Organized sports, including high school sports, are suspended.\n- Movie theaters, casinos, bowling alleys and banquet halls are closed. Gyms stay open for individual exercise at 25% capacity; group fitness classes are banned.\n- Stores stay open at 30% capacity. Religious worship is not restricted. Work that cannot be done from home continues.\nDescribe how THIS person's days change, if at all.",
+  "examples": [
+   "Age 49, female, lives in Sanilac County, Michigan with 3 other people (ages 26, 52, 22). Works as a factory or production worker, 40 hours a week. ON MONDAY TO FRIDAY THIS PERSON WORKS (W) FROM ABOUT 15:00 TO ABOUT 23:00. Drives a car or truck to work, about 10 minutes each way. This job has to be done in person; it cannot be done from home. Does not normally work at weekends. Attends church in person on Sunday mornings. Outside work and school, this autumn this person has completely isolated, having no in-person contact with people outside their household.",
+   "Age 72, male, lives in Sanilac County, Michigan with 1 other person (ages 68). Is retired and does not work. Does not attend church in person. Outside work and school, this autumn this person has not made any attempt to isolate from people outside their household.",
+   "Age 17, male, lives in Sanilac County, Michigan with 2 other people (ages 38, 29). Is a student in grade 11. Attends church in person on Sunday mornings. Outside work and school, this autumn this person has completely isolated, having no in-person contact with people outside their household."
+  ]
+ },
+ "diaries": {
+  "Sanilac": {
+   "marks": [
+    {
+     "name": "weekday: share with any with others",
+     "ok": true,
+     "value": "27% vs 33%"
+    },
+    {
+     "name": "weekday: hours with others",
+     "ok": true,
+     "value": "0.86 vs 0.97"
+    },
+    {
+     "name": "weekday: share with any shops, errands",
+     "ok": true,
+     "value": "27% vs 27%"
+    },
+    {
+     "name": "weekday: hours shops, errands",
+     "ok": true,
+     "value": "0.34 vs 0.27"
+    },
+    {
+     "name": "weekday: when people are away (correlation)",
+     "ok": true,
+     "value": "0.93"
+    },
+    {
+     "name": "weekend: share with any with others",
+     "ok": true,
+     "value": "33% vs 34%"
+    },
+    {
+     "name": "weekend: hours with others",
+     "ok": true,
+     "value": "1.01 vs 1.09"
+    },
+    {
+     "name": "weekend: share with any shops, errands",
+     "ok": true,
+     "value": "31% vs 30%"
+    },
+    {
+     "name": "weekend: hours shops, errands",
+     "ok": true,
+     "value": "0.43 vs 0.41"
+    },
+    {
+     "name": "weekend: when people are away (correlation)",
+     "ok": false,
+     "value": "0.80"
+    },
+    {
+     "name": "weekend: top tenth with others 3 h or more",
+     "ok": true,
+     "value": "3.5 h"
+    },
+    {
+     "name": "work from home, share of weekday work time",
+     "ok": false,
+     "value": "6% vs 13%"
+    },
+    {
+     "name": "most common weekday schedule",
+     "ok": false,
+     "value": "20.6% of people"
+    }
+   ],
+   "work_at_home": {
+    "schedules": 0.05805514440880154,
+    "diaries": 0.12541847787041935,
+    "lo": 0.03988849995912972,
+    "hi": 0.24174149067784947,
+    "n": 48
+   },
+   "weekday": {
+    "at_home": [
+     0.22756944022366743,
+     0.28483113124290566
+    ],
+    "with_others_15": [
+     0.2734941955874309,
+     0.28088734264189785
+    ],
+    "with_others_any": [
+     0.2734941955874309,
+     0.32838703379261264
+    ],
+    "with_others_hours": [
+     0.8588676837050994,
+     0.9716520486324506
+    ],
+    "shop_any": [
+     0.26966510666747706,
+     0.2704391314220046
+    ],
+    "shop_hours": [
+     0.34254847140339145,
+     0.2690384188336668
+    ],
+    "away_corr": 0.9288892879272618
+   },
+   "weekend": {
+    "at_home": [
+     0.3700692882756944,
+     0.2950005760598827
+    ],
+    "with_others_15": [
+     0.3346958001580259,
+     0.2899593053927128
+    ],
+    "with_others_any": [
+     0.3346958001580259,
+     0.338877423960637
+    ],
+    "with_others_hours": [
+     1.0081672035495046,
+     1.0855533405920865
+    ],
+    "shop_any": [
+     0.3127545128547985,
+     0.29920221327236995
+    ],
+    "shop_hours": [
+     0.4296784780891023,
+     0.40708223810040206
+    ],
+    "away_corr": 0.7976374839732916
+   },
+   "church": [
+    0.1158451346259041,
+    0.1224778921726965
+   ],
+   "common_away_weekday": 0.05299941391849056
+  },
+  "Huron": {
+   "marks": [
+    {
+     "name": "weekday: share with any with others",
+     "ok": true,
+     "value": "28% vs 33%"
+    },
+    {
+     "name": "weekday: hours with others",
+     "ok": true,
+     "value": "0.87 vs 0.97"
+    },
+    {
+     "name": "weekday: share with any shops, errands",
+     "ok": true,
+     "value": "27% vs 27%"
+    },
+    {
+     "name": "weekday: hours shops, errands",
+     "ok": true,
+     "value": "0.34 vs 0.27"
+    },
+    {
+     "name": "weekday: when people are away (correlation)",
+     "ok": true,
+     "value": "0.93"
+    },
+    {
+     "name": "weekend: share with any with others",
+     "ok": true,
+     "value": "34% vs 34%"
+    },
+    {
+     "name": "weekend: hours with others",
+     "ok": true,
+     "value": "1.02 vs 1.09"
+    },
+    {
+     "name": "weekend: share with any shops, errands",
+     "ok": true,
+     "value": "31% vs 30%"
+    },
+    {
+     "name": "weekend: hours shops, errands",
+     "ok": true,
+     "value": "0.42 vs 0.41"
+    },
+    {
+     "name": "weekend: when people are away (correlation)",
+     "ok": false,
+     "value": "0.80"
+    },
+    {
+     "name": "weekend: top tenth with others 3 h or more",
+     "ok": true,
+     "value": "3.0 h"
+    },
+    {
+     "name": "work from home, share of weekday work time",
+     "ok": false,
+     "value": "6% vs 13%"
+    },
+    {
+     "name": "most common weekday schedule",
+     "ok": false,
+     "value": "21.9% of people"
+    }
+   ],
+   "work_at_home": {
+    "schedules": 0.05728476821192053,
+    "diaries": 0.12541847787041935,
+    "lo": 0.03988849995912972,
+    "hi": 0.24174149067784947,
+    "n": 48
+   },
+   "weekday": {
+    "at_home": [
+     0.24123970722781335,
+     0.28483113124290566
+    ],
+    "with_others_15": [
+     0.2768298261665142,
+     0.28088734264189785
+    ],
+    "with_others_any": [
+     0.2768298261665142,
+     0.32838703379261264
+    ],
+    "with_others_hours": [
+     0.8677836230558097,
+     0.9716520486324506
+    ],
+    "shop_any": [
+     0.26975449832265935,
+     0.2704391314220046
+    ],
+    "shop_hours": [
+     0.3407479414455627,
+     0.2690384188336668
+    ],
+    "away_corr": 0.9335822508367735
+   },
+   "weekend": {
+    "at_home": [
+     0.3755718206770357,
+     0.2950005760598827
+    ],
+    "with_others_15": [
+     0.3392612076852699,
+     0.2899593053927128
+    ],
+    "with_others_any": [
+     0.3392612076852699,
+     0.338877423960637
+    ],
+    "with_others_hours": [
+     1.0168305885940836,
+     1.0855533405920865
+    ],
+    "shop_any": [
+     0.3074107959743824,
+     0.29920221327236995
+    ],
+    "shop_hours": [
+     0.41941140591643794,
+     0.40708223810040206
+    ],
+    "away_corr": 0.804414621198655
+   },
+   "church": [
+    0.11592711192436718,
+    0.1224778921726965
+   ],
+   "common_away_weekday": 0.04525704809286899
+  },
+  "no_facts": {
+   "weekday": {
+    "at_home": [
+     0.24852216748768474,
+     0.28483113124290566
+    ],
+    "with_others_15": [
+     0.11724137931034483,
+     0.28088734264189785
+    ],
+    "with_others_any": [
+     0.11724137931034483,
+     0.32838703379261264
+    ],
+    "with_others_hours": [
+     0.391871921182266,
+     0.9716520486324506
+    ],
+    "shop_any": [
+     0.27610837438423647,
+     0.2704391314220046
+    ],
+    "shop_hours": [
+     0.5486453201970444,
+     0.2690384188336668
+    ],
+    "away_corr": 0.8729191037436859
+   },
+   "weekend": {
+    "at_home": [
+     0.4211822660098522,
+     0.2950005760598827
+    ],
+    "with_others_15": [
+     0.21120689655172414,
+     0.2899593053927128
+    ],
+    "with_others_any": [
+     0.21120689655172414,
+     0.338877423960637
+    ],
+    "with_others_hours": [
+     0.4802955665024631,
+     1.0855533405920865
+    ],
+    "shop_any": [
+     0.33004926108374383,
+     0.29920221327236995
+    ],
+    "shop_hours": [
+     0.7423029556650246,
+     0.40708223810040206
+    ],
+    "away_corr": 0.5441274950600518
+   },
+   "church": [
+    0.25738916256157635,
+    0.1224778921726965
+   ],
+   "work_at_home": {
+    "schedules": 0.048419094854308745,
+    "diaries": 0.12541847787041935,
+    "lo": 0.03988849995912972,
+    "hi": 0.24174149067784947,
+    "n": 48
+   },
+   "marks_passed": 2,
+   "marks": 13
+  }
+ }
+}

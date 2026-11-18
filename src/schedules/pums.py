@@ -1,13 +1,16 @@
 """The county's population from real ACS 2015-19 PUMS microdata.
 
 Each simulated person is an actual anonymised Census record: age, sex, occupation,
-employment status, hours, commute mode and time, income, school enrolment. We sample
+employment status, hours, commute mode and time, school enrolment, difficulty doing errands
+alone, and whether the household has a car. We sample
 whole HOUSEHOLDS so that who-lives-with-whom stays realistic, which matters because
-household transmission is the largest single setting.
+household transmission is the largest single setting. The PUMS area is three counties (Tuscola,
+Sanilac, Huron), so the household weights are first adjusted to the county's own 2020 Census
+profile (census_weights).
 """
 import csv, collections
 import numpy as np
-from county import POP, SHARED as DATA      # 2020 Census population; the PUMS files are Michigan-wide inputs
+from county import POP, VOTE, CENSUS, SHARED as DATA   # 2020 Census population and profile; the PUMS files are Michigan-wide inputs
 PUMAS = {"01600"}        # Michigan PUMA 26-01600: Tuscola, Sanilac & Huron Counties
 TARGET = POP
 H_FILE, P_FILE = "pums_mi01600_h.csv", "pums_mi01600_p.csv"   # that PUMA's records only
@@ -60,11 +63,12 @@ def load(seed=0, target=TARGET):
     """
     rng = np.random.default_rng(seed)
     # household type + weight
-    htype, hwt = {}, {}
+    htype, hwt, hveh = {}, {}, {}
     for row in csv.DictReader(open(DATA / H_FILE)):
         if row["PUMA"] in PUMAS:
             htype[row["SERIALNO"]] = row["TYPE"]
             hwt[row["SERIALNO"]] = float(row["WGTP"] or 0)
+            hveh[row["SERIALNO"]] = (row["VEH"] or "").strip()      # vehicles available
 
     hh = collections.defaultdict(list); gq = {"2": [], "3": []}
     for r in csv.DictReader(open(DATA / P_FILE)):
@@ -83,7 +87,11 @@ def load(seed=0, target=TARGET):
 
     people, hcount = [], 0
     serials = [s for s in hh if hwt.get(s, 0) > 0]
-    w = np.array([hwt[s] for s in serials]); w = w / w.sum()
+    # expected group-quarters residents under 18 and 65+ in the county, left out of the household targets
+    gq_young = sum(POP * wt_gq[k] / total * _share(gq[k], lambda a: a < 18) for k in gq if gq[k])
+    gq_old = sum(POP * wt_gq[k] / total * _share(gq[k], lambda a: a >= 65) for k in gq if gq[k])
+    w = census_weights([hh[s] for s in serials], np.array([hwt[s] for s in serials]), POP * wt_hu / total, gq_young, gq_old)
+    w = w / w.sum()
     while len(people) < n_hu:
         for i in rng.choice(len(serials), size=4000, p=w):
             for m in hh[serials[i]]:
@@ -103,14 +111,49 @@ def load(seed=0, target=TARGET):
             if j % size == 0: hcount += 1
             people.append((hcount, gq[t][idx], kind))
     rng.shuffle(people)
-    pop = _materialise(people, rng)
+    pop = _materialise(people, rng, hveh)
     return _add_habits(pop)
 
+def _share(records, test):
+    """Person-weighted share of PUMS records whose age passes test."""
+    wt = np.array([float(m["PWGTP"] or 0) for m in records]); age = np.array([int(float(m["AGEP"] or 0)) for m in records])
+    return float(wt[test(age)].sum() / wt.sum())
+
+def census_weights(households, w, n_people, gq_young, gq_old):
+    """The PUMS household weights tilted so the expected households match the county's 2020 Census (county.json
+    census_2020): the number of households, residents under 18 and 65+, households with children under 18, and
+    households of one person aged 65+. Exponential tilting, the raking form of calibration weighting (Deville and
+    Sarndal 1992), solved by Newton's method: each weight is multiplied by exp(x . lambda), so a household's weight
+    changes only through these five things about it."""
+    ages = [np.array([int(float(m["AGEP"] or 0)) for m in h]) for h in households]
+    X = np.array([[1.0, len(a), (a < 18).sum(), (a >= 65).sum(), float((a < 18).any()), float(len(a) == 1 and a[0] >= 65)]
+                  for a in ages])
+    T = CENSUS
+    target = np.array([T["households"], n_people, T["under18"] * POP - gq_young, T["age65"] * POP - gq_old,
+                       T["with_children"] * T["households"], T["alone65"] * T["households"]])
+    w = w * target[0] / w.sum(); lam = np.zeros(X.shape[1])
+    for _ in range(100):
+        wt = w * np.exp(X @ lam); f = wt @ X - target
+        if np.max(np.abs(f / target)) < 1e-10: return wt
+        lam -= np.linalg.solve(X.T @ (X * wt[:, None]), f)
+    raise RuntimeError("census weights did not converge")
+
 # Real-world rates for two habits the model otherwise gets badly wrong.
-CHURCH_RATE = 0.21       # Michigan weekly attendance 33% (Pew Religious Landscape Study 2014)
-                         # x 63% attending in person in Sept 2020 (Lifeway Research)
-WEEKEND_IN_PERSON = 0.45 # chosen so ~31% of workers work an average weekend day (BLS ATUS 2018)
-WEEKEND_OTHER = 0.15
+# changed on 2026-11-12 from 0.21 (Michigan weekly attendance 33%, Pew Religious Landscape Study 2014, x 63% attending
+# in person in Sept 2020, Lifeway Research): the time-use diaries of the same autumn put people at a place of worship
+# on 12% of Sundays in non-metropolitan areas (ATUS Sep 1 - Nov 17 2020, 84 Sundays, 95% range 6-19%), and asking
+# people how often they attend gives well above what diaries record
+CHURCH_RATE = 0.12
+# regular weekend work: chosen so about 35% of workers work on an average weekend day, as in the fall 2020 diaries
+# (ATUS Sep 1-Nov 17 2020, non-metropolitan: 35%, 95% range 24-47%), given how the schedules spread a 6-day week
+# (99% of weekend workers work Saturday, 38% Sunday); the earlier 0.45 and 0.15 gave 24% (2026-11-14)
+WEEKEND_IN_PERSON = 0.66
+WEEKEND_OTHER = 0.22
+# how college students took their classes in fall 2020 (IPEDS Fall Enrollment 2020, all degree-granting
+# institutions: 46% exclusively distance education, 28% some, 26% none)
+COLLEGE_MODE = ["takes all their classes online", "takes some classes online and some in person",
+                "takes their classes in person"]
+COLLEGE_SHARE = [0.46, 0.28, 0.26]
 
 def _add_habits(pop, seed=20201118):
     """Church attendance (by household: families go together) and regular weekend work.
@@ -121,9 +164,40 @@ def _add_habits(pop, seed=20201118):
     pop["church"] = church_hh[hid] & (pop["lives"] == "home")
     p_we = np.where(pop["essential"], WEEKEND_IN_PERSON, WEEKEND_OTHER)
     pop["weekend_work"] = pop["employed"] & (r.random(len(hid)) < p_we)
+    pop["caution"] = _caution(hid, pop["lives"])
+    college = pop["student"] & (pop["grade"] >= 15)
+    mode = np.random.default_rng(20201015).choice(len(COLLEGE_MODE), size=len(hid), p=COLLEGE_SHARE)   # own stream
+    pop["college_mode"] = np.where(college, mode, -1).astype(np.int8)
     return pop
 
-def _materialise(raw, rng):
+# How much people kept away from others this autumn. Gallup Panel, Oct 19 - Nov 1 2020 (2,985 US adults): "thinking
+# about everything you've done in the past 24 hours, which of the following comes closest to describing your in-person
+# contact with people outside your household?" Gallup reports it by party, the largest difference between Americans
+# that autumn, so the county's mix weights the Republican and Democratic answers by its 2020 presidential vote.
+CAUTION = ["completely isolated", "mostly isolated", "partially isolated", "isolated a little",
+           "made no attempt to isolate"]
+# the answers as Gallup worded them (Gallup, "Americans Rapidly Answering the Call to Isolate", March 2020)
+CAUTION_ANSWER = ["completely isolated, having no in-person contact with people outside their household",
+                  "mostly isolated, having very little in-person contact with people outside their household",
+                  "partially isolated, having some in-person contact with people outside their household",
+                  "isolated a little, still having a fair amount of in-person contact with people outside their household",
+                  "not made any attempt to isolate from people outside their household"]
+GALLUP = {"rep": [3, 17, 29, 18, 32], "dem": [13, 35, 30, 16, 7]}     # percent, in CAUTION order
+
+def caution_mix():
+    r = VOTE["trump"] / (VOTE["trump"] + VOTE["biden"])
+    m = r * np.array(GALLUP["rep"], float) + (1 - r) * np.array(GALLUP["dem"], float)
+    return m / m.sum()
+
+def _caution(hid, lives):
+    """Each household's caution (index into CAUTION), shared by its members as church going is; group-home
+    residents, who are not a household, each their own; -1 in institutions. Own random streams, so everything
+    drawn before is unchanged."""
+    draw = np.random.default_rng(20201019).choice(len(CAUTION), size=int(hid.max()) + 1, p=caution_mix())
+    own = np.random.default_rng(20201020).choice(len(CAUTION), size=len(hid), p=caution_mix())
+    return np.select([lives == "home", lives == "dorm"], [draw[hid], own], -1).astype(np.int8)
+
+def _materialise(raw, rng, hveh):
     n = len(raw)
     hid = np.empty(n, np.int64)
     age = np.empty(n, np.int16); sex = np.empty(n, np.int8)
@@ -131,9 +205,14 @@ def _materialise(raw, rng):
     student = np.zeros(n, bool); employed = np.zeros(n, bool); essential = np.zeros(n, bool)
     grade = np.zeros(n, np.int8)            # ACS SCHG: 1 preschool, 2 kindergarten, 3-14 grades 1-12, 15 college, 16 graduate
     arrive = np.full(n, -1.0); depart = np.full(n, -1.0)   # minutes after midnight
+    # ACS DOUT: "because of a physical, mental, or emotional condition, does this person have difficulty doing
+    # errands alone such as visiting a doctor's office or shopping?" (age 15+); VEH 0: the household has no vehicle
+    errands = np.zeros(n, bool); no_car = np.zeros(n, bool)
     setting = []
     for i, (h, m, kind) in enumerate(raw):
         hid[i] = h; setting.append(kind)
+        errands[i] = (m.get("DOUT") or "").strip() == "1"
+        no_car[i] = kind == "home" and hveh.get(m["SERIALNO"]) == "0"
         age[i] = int(float(m["AGEP"] or 0)); sex[i] = int(float(m["SEX"] or 1))
         esr = (m["ESR"] or "").strip()
         employed[i] = esr in {"1", "2", "4", "5"}
@@ -157,5 +236,5 @@ def _materialise(raw, rng):
     return dict(n=n, hid=hid, age=age, sex=sex, job=job, commute=commute,
                 hours=hours, commute_min=jwmnp, student=student, grade=grade,
                 employed=employed, essential=essential,
-                arrive=arrive, depart=depart,
+                arrive=arrive, depart=depart, errands_difficulty=errands, no_car=no_car,
                 lives=np.array(setting))        # home / institution / dorm

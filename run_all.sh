@@ -1,22 +1,30 @@
 #!/bin/bash
-# Every experiment for both counties, from the saved schedules. About 4.5 hours on this laptop.
+# Every experiment for both counties, from the saved schedules: about 10 hours on the GPU box's 24 CPU cores, about a day on
+# this laptop, most of it the checks.
 #     ./run_all.sh
-# Each step writes counties/<county>/results/<step>.* and its log there; results/run_all.log
+# Each county step writes its output and log to counties/<county>/results/ (figures.py and summarize.py: results/); results/run_all.log
 # records when it ran, the code version and the checksums of every input. Stops at the first failure.
+# One county at a time, with the same results (every step is seeded and per county): COUNTIES=sanilac FIGURES=0 ./run_all.sh,
+# then COUNTIES=huron ./run_all.sh; a run of one county adds to results/run_all.log, a run of both starts it afresh.
 set -euo pipefail
 cd "$(dirname "$0")"
+COUNTIES=${COUNTIES:-"sanilac huron"}; FIGURES=${FIGURES:-1}
 mkdir -p results counties/sanilac/results counties/huron/results
 LOG=results/run_all.log
-# XGBoost needs a native Python on this Mac (see README); elsewhere the usual python3 with xgboost
-if [ -x .venv-xgb/bin/python ]; then XGB="arch -arm64 .venv-xgb/bin/python"; else XGB=python3; fi
+[ "$COUNTIES" = "sanilac huron" ] && : > $LOG
+# XGBoost needs a native Python on this Mac (see README); elsewhere the usual python3 with xgboost, or XGB=<python>
+if [ -n "${XGB:-}" ]; then :; elif [ -x .venv-xgb/bin/python ]; then XGB="arch -arm64 .venv-xgb/bin/python"; else XGB=python3; fi
+md5r(){ if command -v md5 > /dev/null; then md5 -r "$@"; else md5sum "$@"; fi; }   # macOS md5, Linux md5sum
 
 {
-  echo "run_all.sh started $(date '+%Y-%m-%d %H:%M %Z')"
+  echo "run_all.sh started $(date '+%Y-%m-%d %H:%M %Z'), counties: $COUNTIES"
   echo "git commit: $(git rev-parse --short HEAD 2>/dev/null || echo none)$([ -n "$(git status --porcelain 2>/dev/null)" ] && echo ' (plus uncommitted changes)')"
   echo "python3 $(python3 -c 'import sys, numpy, scipy; print(sys.version.split()[0], "numpy", numpy.__version__, "scipy", scipy.__version__)'); xgboost $($XGB -c 'import xgboost; print(xgboost.__version__)')"
-  echo "code (sha256):"; shasum -a 256 run_all.sh src/*.py src/schedules/* | sed 's/^/  /'
-  echo "inputs (md5):"; md5 -r data/* counties/*/county.json counties/*/data/* counties/*/schedules/*.npy counties/*/schedules/*.npz | sed 's/^/  /'
-} > $LOG
+  # files only: a folder (data/atus2020, __pycache__) would stop the script here
+  echo "code (sha256):"; shasum -a 256 run_all.sh $(find src -type f \( -name "*.py" -o -name "*.sh" \) | sort) | sed 's/^/  /'
+  echo "inputs (md5):"; md5r $(find data $(for c in $COUNTIES; do echo counties/$c/data; done) -type f ! -name ".*" | sort) \
+    $(for c in $COUNTIES; do echo counties/$c/county.json counties/$c/schedules/sched_{base,pol}.{npy,pop.npz}; done) | sed 's/^/  /'
+} >> $LOG
 
 step() {   # step <county> <name> <command...>
   local c=$1 name=$2; shift 2
@@ -29,19 +37,20 @@ step() {   # step <county> <name> <command...>
 }
 
 # the main run for both counties first, then the checks
-for c in sanilac huron; do
+for c in $COUNTIES; do
   step $c calibrate_risk python3 src/calibrate_risk.py      # each place's risk, from measured attack rates
   step $c run_experiment python3 src/run_experiment.py      # fit the agent model and SEIR, forecast
   step $c xgb $XGB src/xgb.py                               # XGBoost
   step $c diagnose python3 src/diagnose.py                  # where and who, and what the agents changed
 done
-for c in sanilac huron; do
+for c in $COUNTIES; do
   step $c check_sar python3 src/check_sar.py
   step $c check_seir_params python3 src/check_seir_params.py
   step $c check_start python3 src/check_start.py
   step $c check_place_split python3 src/check_place_split.py
   step $c check_fit_scale python3 src/check_fit_scale.py
 done
+[ "$FIGURES" = 1 ] || { echo "$(date '+%H:%M') $COUNTIES done; figures when every county is done" | tee -a $LOG; exit 0; }
 python3 src/figures.py > results/figures.log 2>&1
 python3 src/summarize.py >> results/figures.log 2>&1
 echo "$(date '+%H:%M') all done: results/RESULTS.md" | tee -a $LOG

@@ -28,7 +28,8 @@ def roles(pop, loc):
     age = pop["age"]; emp = np.asarray(pop["employed"], bool); lives = pop["lives"]
     pt = loc["place_type"]; wt = np.where(loc["work"] >= 0, pt[np.maximum(loc["work"], 0)], -1)
     in_class = (loc["school"] != loc["home"]) & (pt[loc["school"]] == L.SCHOOL)
-    rules = [("care-home resident", lives == "institution"), ("group-home resident", lives == "dorm"),
+    rules = [("care-home resident, 65+", (lives == "institution") & (age >= 65)),
+             ("other institution resident", lives == "institution"), ("group-home resident", lives == "dorm"),
              ("student", in_class), ("works from home", emp & np.asarray(loc["wfh"], bool)),
              ("care-home staff", np.asarray(loc["care_staff"], bool)), ("healthcare worker", wt == L.HEALTH),
              ("shop or restaurant worker", wt == L.SHOP), ("education worker", wt == L.SCHOOL),
@@ -49,9 +50,9 @@ def exposure(pop, loc, sched):
     churchgoer = np.asarray(pop["church"], bool)
     K = len(L.PLACES); blocks = np.zeros(K); others = np.zeros(K); pb = np.zeros(K)
     for t in range(X.DAYS):
-        date = X.SIM_START + dt.timedelta(t); dtype = sim.day_types(date, student)
-        day = sched[rows, dtype, 0].astype(np.int64); key = rng.random(n)
-        cb = sim.church_blocks(day, churchgoer & (dtype == sim.SUNDAY) & (date != sim.THANKSGIVING))
+        date = X.SIM_START + dt.timedelta(t); healthy, _, sunday = sim.day_slots(date, student)
+        day = sched[rows, healthy].astype(np.int64); key = rng.random(n)
+        cb = sim.church_blocks(day, churchgoer & sunday)
         for b in range(sim.BLOCKS):
             here = sim.place_now(glob, places, day[:, b], b, cb[:, b], key); typ = ptype[here]
             cnt = np.bincount(here)
@@ -69,10 +70,9 @@ def hours_out(pop, base, pol):
     keep = pop["lives"] != "institution"; remote = sim.order_remote(pop)[keep]
     out = {}
     for tag, sched in (("fall", base), ("nov18", pol)):
-        s = np.asarray(sched[keep, :, 0, :]); wk = s[:, 0].copy()       # healthy schedules, all day types
-        if tag == "nov18": wk[remote] = s[remote, 1]
-        out[tag] = np.array([((wk == L).sum(1) * 5 + (s[:, 2] == L).sum(1) + (s[:, 3] == L).sum(1)).mean() * 0.5 / 7
-                             for L in (sim.W, sim.SC, sim.C, sim.O)])
+        s = np.asarray(sched[keep]); week = s[:, :7].copy()             # healthy Monday to Sunday
+        if tag == "nov18": week[remote, :5] = s[remote, sim.NOSCHOOL][:, None, :]
+        out[tag] = np.array([(week == L).sum((1, 2)).mean() * 0.5 / 7 for L in (sim.W, sim.SC, sim.C, sim.O)])
     return out
 
 def plot(npz_path, png_path):

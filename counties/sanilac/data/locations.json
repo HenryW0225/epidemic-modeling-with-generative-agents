@@ -39,7 +39,39 @@
  "workplace_total_est": 797,
  "workplace_total_emp": 8651,
  "shop_establishments": 198,
- "source": "County Business Patterns 2020, Sanilac County MI (FIPS 26151): all industries; shops = retail (NAICS 44-45, 141) + food services and drinking places (722, 57)",
+ "shop_bands": [
+  {
+   "count": 89,
+   "lo": 1,
+   "hi": 4
+  },
+  {
+   "count": 48,
+   "lo": 5,
+   "hi": 9
+  },
+  {
+   "count": 30,
+   "lo": 10,
+   "hi": 19
+  },
+  {
+   "count": 22,
+   "lo": 20,
+   "hi": 49
+  },
+  {
+   "count": 8,
+   "lo": 50,
+   "hi": 99
+  },
+  {
+   "count": 1,
+   "lo": 100,
+   "hi": 249
+  }
+ ],
+ "source": "County Business Patterns 2020, Sanilac County MI (FIPS 26151): all industries; shops = retail (NAICS 44-45, 141) + food services and drinking places (722, 57); shop size classes from the same CBP tables (establishments by employment class, retail + food service; the few whose class CBP withholds are placed in the smallest class above the largest published one)",
  "schools": [
   {
    "name": "Brown City Alternative HS",

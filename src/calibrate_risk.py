@@ -2,11 +2,11 @@
 
 SAR = the share of people who shared a place with an infected person and caught it
 there. Contacts' age-specific susceptibility is included, as in sim.py.
-For every place type we find the risk (transmission rate per hour together)
+For every place type we find the risk (transmission rate per day together)
 at which the model's SAR equals the measured one. The model's SAR is computed from
 the real schedules: sampled people go through a full infection, and everyone in the
-same place at the same time accumulates exposure exactly as in sim.py (infectious
-share of the people present x risk x time). Contacts use their healthy schedules.
+same place at the same time accumulates exposure by sim.py's rule (infectiousness-
+weighted share of the people present x risk x time). Contacts use their healthy schedules.
 
 Measured SARs (pooled):
     home        21.1%  Thompson et al. 2021, Clin Infect Dis 73:e754, Table 1 (households)
@@ -50,19 +50,19 @@ def exposures(pop, loc, sched, dz, rng):
     churchgoer = np.asarray(pop["church"], bool)
     commutes = (loc["vehicle"] > 1) & (loc["transit_min"] > 0)
     susc = sim.by_age(sim.SUSCEPTIBILITY, age); clin = sim.by_age(sim.CLINICAL, age)
-    g0, g1 = places["gather0"], places["gather0"] + len(np.unique(places["neigh"])) * sim.MAX_GROUPS
+    g0 = places["gather0"]
     pat = {}
     def pattern(date):                                       # where everyone is that day, healthy schedules
         if date not in pat:                                  # (gathering groups change every day, as in sim.py)
-            dtype = sim.day_types(date, student)
-            day = sched[rows, dtype, 0].astype(np.int64)
-            at_church = churchgoer & (dtype == sim.SUNDAY) & (date != sim.THANKSGIVING); gkey = rng.random(n)
+            healthy, weekend, sunday = sim.day_slots(date, student)
+            day = sched[rows, healthy].astype(np.int64)
+            at_church = churchgoer & sunday; gkey = rng.random(n)
             cb = sim.church_blocks(day, at_church)
             where = np.stack([sim.place_now(glob, places, day[:, b], b, cb[:, b], gkey) for b in range(sim.BLOCKS)], 1)
             order = np.argsort(where, axis=0, kind="stable")
             srt = np.take_along_axis(where, order, axis=0)
             works = (day == sim.W).any(1) & commutes
-            pat[date] = (dtype, order, srt, works, at_church, where)
+            pat[date] = (healthy, weekend, order, srt, works, at_church, where)
         return pat[date]
     shed_of = {sim.P: dz.shed_presymp, sim.IA: dz.shed_asymp, sim.IM: dz.shed_mild,
                sim.IS: dz.shed_sick, sim.IR: dz.shed_recover}
@@ -72,22 +72,35 @@ def exposures(pop, loc, sched, dz, rng):
         state, timer, d = sim.E, rng.exponential(dz.latent), int(rng.integers(0, 56))
         while state != sim.R:
             if state in shed_of:
-                dtype, order, srt, works, at_church, where = pattern(START + dt.timedelta(d))
-                own = sched[i, dtype[i], sim.SCHED_OF_STATE[state]].astype(np.int64)
-                mine = glob[i, own].copy()
-                out = own == sim.O
-                in_group = (where[i] >= g0) & (where[i] < g1)        # their group if out then when healthy too,
-                mine[out] = np.where(in_group[out], where[i, out],   # otherwise the first group of their neighbourhood
-                                     g0 + places["neigh"][i] * sim.MAX_GROUPS)
-                mine[sim.church_blocks(own[None, :], at_church[i:i + 1])[0]] = places["church"][i]
+                healthy, weekend, order, srt, works, at_church, where = pattern(START + dt.timedelta(d))
+                own = sim.day_letters(sched, np.array([i]), healthy[i:i + 1], np.array([sim.SCHED_OF_STATE[state]]),
+                                      weekend)[0].astype(np.int64)
+                ch = sim.church_blocks(own[None, :], at_church[i:i + 1])[0]
+                nb, base = places["neigh"][i], glob[i, own]
                 for b in range(sim.BLOCKS):
-                    lo, hi = np.searchsorted(srt[:, b], [mine[b], mine[b] + 1])
-                    who = order[lo:hi, b]; who = who[who != i]
+                    # places split into groups (gatherings, church, shops): the index's own group if they were in the
+                    # same gathering, congregation or shop when healthy; otherwise, as sim.py would place them, a group
+                    # of the usual size drawn from the people there
+                    if ch[b]: lo_id, width, size = places["church0"] + nb * sim.MAX_CASUAL, sim.MAX_CASUAL, sim.CASUAL_GROUP
+                    elif own[b] == sim.O: lo_id, width, size = g0 + nb * sim.MAX_GROUPS, sim.MAX_GROUPS, sim.GATHER_GROUP
+                    elif base[b] < len(places["shop_index"]) and places["shop_index"][base[b]] >= 0:
+                        lo_id = places["shop0"] + places["shop_index"][base[b]] * sim.MAX_CASUAL
+                        width, size = sim.MAX_CASUAL, sim.CASUAL_GROUP
+                    else: lo_id = None
+                    if lo_id is None or lo_id <= where[i, b] < lo_id + width:
+                        pid = base[b] if lo_id is None else where[i, b]
+                        lo, hi = np.searchsorted(srt[:, b], [pid, pid + 1]); who = order[lo:hi, b]
+                    else:
+                        pid = lo_id
+                        lo, hi = np.searchsorted(srt[:, b], [lo_id, lo_id + width]); there = order[lo:hi, b]
+                        there = there[there != i]
+                        who = rng.choice(there, min(size - 1, len(there)), replace=False)
+                    who = who[who != i]
                     if not len(who): continue
                     v = shed_of[state] * sim.DT / (len(who) + 1)
-                    acc = X.setdefault(ptype[mine[b]], {})
+                    acc = X.setdefault(ptype[pid], {})
                     for j in who: acc[j] = acc.get(j, 0.0) + v
-                if works[i] and (own == sim.W).any():
+                if commutes[i] and (own == sim.W).any():             # their own work day, as in sim.py
                     v_ = loc["transit"]
                     who = np.flatnonzero(works & (v_ == v_[i])); who = who[who != i]
                     acc = X.setdefault(L.CAR, {})

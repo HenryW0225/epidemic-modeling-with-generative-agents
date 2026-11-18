@@ -1,2 +1,2 @@
 Huron: XGBoost trained on 83 Michigan counties, 2020-04-01 to 2020-11-17; settings by validation: depth 4, 100 trees (validation RMSE, log scale: 2/100 1.763, 2/300 1.744, 2/600 1.761, 3/100 1.754, 3/300 1.753, 3/600 1.785, 4/100 1.743, 4/300 1.763, 4/600 1.800)
-   forecast infections [434, 368, 245, 282, 162]  real [555, 475, 722, 737, 357]  RMSE 316
+   forecast infections [496, 458, 324, 357, 196]  real [555, 475, 722, 737, 357]  RMSE 258

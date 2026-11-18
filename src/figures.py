@@ -2,9 +2,9 @@
 
     python3 src/figures.py      -> results/
 fig1_forecasts.png         real infections and each model's forecast, Sanilac and Huron
-fig2_order_sanilac.png     what the AI agents changed under the order, and where infections fell
+fig2_order_sanilac.png     hours in each place before and after the order, and where infections happen
 fig2_order_huron.png       the same for Huron
-table1.csv                 RMSE on the 9 fitted weeks and the 5 predicted weeks, every model
+table1.csv                 RMSE on the 9 fitted weeks and the 5 forecast weeks, every model
 """
 import csv
 from pathlib import Path
@@ -39,6 +39,7 @@ def fig1(R):
         ax.fill_between(t, lo, hi, color=ORANGE, alpha=.15, lw=0)
         ax.plot(t, r["sir"], color=GRAY, lw=2, ls=(0, (5, 2)), label="SEIR")
         ax.plot(t, r["xgb"], color=AQUA, lw=2, label="XGBoost")
+        ax.plot(t, r["sir_order"], color=GRAY, lw=1.6, ls=":", label="SEIR told the order")
         ax.plot(t, r["base"].mean(0), color=BLUE, lw=2, label="agent")
         ax.plot(t, r["pol"].mean(0), color=ORANGE, lw=2.2, label="agent + order")
         ax.plot(t, T, "-o", color=INK, lw=2.4, ms=5, zorder=5, label="real", markeredgecolor="white", markeredgewidth=.8)
@@ -50,7 +51,7 @@ def fig1(R):
         ax.set_xticks(t[::2]); ax.set_xticklabels(lab[::2], fontsize=9)
         ax.set_title(name, fontsize=12.5, loc="left", color=INK, pad=8)
     h, l = axes[0].get_legend_handles_labels()
-    order = [l.index(x) for x in ("real", "SEIR", "XGBoost", "agent", "agent + order")]
+    order = [l.index(x) for x in ("real", "agent + order", "agent", "SEIR", "XGBoost", "SEIR told the order")]
     axes[0].legend([h[i] for i in order], [l[i] for i in order], frameon=False, fontsize=9.5,
                    loc="upper left", bbox_to_anchor=(0.0, 0.92))
     fig.tight_layout(); fig.savefig(OUT / "fig1_forecasts.png", bbox_inches="tight"); plt.close(fig)
@@ -70,7 +71,7 @@ def fig2(R, name, path):
     ax[0].set_xlabel("hours per day, healthy residents (average day of the week)")
     from matplotlib.patches import Patch
     ax[0].legend(handles=[Patch(color="#c9c9c9", label="fall 2020"), Patch(color=ORANGE, label="after the Nov 18 order")],
-                 frameon=False, fontsize=9, loc="lower right"); ax[0].set_title("What the AI agents changed", loc="left", fontsize=11.5)
+                 frameon=False, fontsize=9, loc="lower right"); ax[0].set_title("Hours per day in each place", loc="left", fontsize=11.5)
     base = d["weekly_by_setting_base"][sw:].sum(0); pol = d["weekly_by_setting_pol"][sw:].sum(0)
     groups = GROUPS
     yb = np.arange(len(groups))[::-1]
@@ -84,7 +85,7 @@ def fig2(R, name, path):
     ax[1].set_xlabel(f"infections reported {d0:%b %-d} - {d1:%b %-d} (average run)")
     ax[1].legend(handles=[Patch(color="#c9c9c9", label="no change"), Patch(color=ORANGE, label="Nov 18 schedules")],
                  frameon=False, fontsize=9, loc="lower right")
-    ax[1].set_title("Where infections fell", loc="left", fontsize=11.5)
+    ax[1].set_title("Infections by place", loc="left", fontsize=11.5)
     fig.suptitle(name, x=0.01, ha="left", fontsize=12.5); fig.tight_layout(); fig.savefig(path, bbox_inches="tight"); plt.close(fig)
 
 if __name__ == "__main__":
@@ -92,15 +93,15 @@ if __name__ == "__main__":
     R = {n: load(n) for n in COUNTIES}
     fig1(R)
     for n in R: fig2(R, n, OUT / f"fig2_order_{n.lower()}.png")
-    rows = [("SEIR", "sir"), ("XGBoost", "xgb"), ("agent", None), ("agent + order", None),
-            ("reference: SEIR told the order (18% cut)", "sir_order"), ("reference: flat line", "flat")]
+    rows = [("agent model, Nov 18 schedules", None), ("agent model, fall schedules throughout", None), ("SEIR", "sir"),
+            ("XGBoost", "xgb"), ("reference: SEIR told the order (18% cut)", "sir_order")]
     with open(OUT / "table1.csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["model"] + [f"{n} {p}" for n in R for p in ("fitted 9 weeks", "predicted 5 weeks")])
+        w = csv.writer(f); w.writerow(["model"] + [f"{n} {p}" for n in R for p in ("fitted 9 weeks", "forecast 5 weeks")])
         for lab, key in rows:
             vals = []
             for n, r in R.items():
                 T, F = r["target"], int(r["fit_weeks"])
-                m = r[key] if key else (r["base"] if lab == "agent" else r["pol"]).mean(0)
+                m = r[key] if key else (r["pol"] if "Nov 18" in lab else r["base"]).mean(0)
                 assert not np.isnan(m[F:]).any(), f"{n}: stale results (fit weeks differ between files) - rerun"
                 vals += ["" if key == "xgb" else round(rmse(m, T, 0, F)), round(rmse(m, T, F, len(T)))]
             w.writerow([lab] + vals)

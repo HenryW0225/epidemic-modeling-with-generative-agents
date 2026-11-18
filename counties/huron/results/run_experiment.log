@@ -1,18 +1,19 @@
 reported weeks 2020-09-16 .. 2020-12-16 (14), fit on first 9; infections simulated from 2020-09-06 (10-day reporting delay), change on day 73
 already immune 1.98%  (207 reported cases before Sep 16 / detection 33%)
 infected at the start 36  (the data's estimate for the first fitted week), both models
-SEIR fitted: transmission rate 0.2451 per day (R0 1.39)  fit RMSE 68.8   latent 3 d, infectious 5.69 d   
-ABM  coarse 0: multiplier 1.41  fit RMSE 91.3 (20 runs)   grid 0.5-5.66
-ABM  fine 0: multiplier 1.5376  fit RMSE 68.7 (100 runs)   grid 1.1857-1.6768
-ABM  fitted: multiplier 1.5376  fit RMSE 68.7   
+SEIR fitted: transmission rate 0.2158 per day (R0 1.46)  fit RMSE 66.1   latent 3 d, infectious 6.76 d   
+ABM  coarse 0: multiplier 1.0  fit RMSE 120.6 (20 runs)   grid 0.5-5.66
+ABM  fine 0: multiplier 1.1892  fit RMSE 77.3 (100 runs)   grid 0.8409-1.1892   (at the edge: moving the grid)
+ABM  fine 1: multiplier 1.1892  fit RMSE 77.3 (100 runs)   grid 1.0-1.4142
+ABM  final 0: multiplier 1.1892  fit RMSE 77.3 (100 runs)   grid 1.1553-1.224
+ABM  fitted: multiplier 1.1892  fit RMSE 77.3   
 ABM  runs that died out before the last fitted week (dropped): 0 of 100
 
 RMSE, infections per week            9 fitted weeks   5 predicted weeks
-  SEIR                                            69               224
-  agent model, no change                          69               311
-  agent model, Nov 18 schedules                   69               177
-  (ref) SEIR told the order, 18% cut              69               198
-  (ref) flat line                                287               247
+  SEIR                                            66               252
+  agent model, no change                          77               200
+  agent model, Nov 18 schedules                   77               234
+  (ref) SEIR told the order, 18% cut              66               180
 versions identical in the first 10 weeks, before the change can reach reported cases: True
-effect of the order on infections over the 5 predicted weeks: agent model -17.4% (lower in 99% of the 100 kept runs); SEIR told an 18% cut in transmission -29.1%
-saved /Users/henryw/Documents/Wael/epidemic-modeling-with-generative-agents/counties/huron/results/run_experiment.npz   [9 min]
+effect of the order on infections over the 5 predicted weeks: agent model -33.2% (lower in 100% of the 100 kept runs); SEIR told an 18% cut in transmission -28.2%
+saved /root/epi/counties/huron/results/run_experiment.npz   [21 min]

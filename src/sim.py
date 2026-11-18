@@ -1,8 +1,8 @@
 """The agent simulation.
 
 Every agent follows their own LLM-written schedule (48 half-hour blocks) through
-real places. Mixing is mean-field INSIDE each place: your risk is the infectious
-share of the people who are there with you. Health state selects which of the
+real places. Mixing is mean-field INSIDE each place: your risk is the infectiousness-
+weighted share of the people who are there with you. Health state selects which of the
 four generated schedules they use; the calendar selects which day type.
 
 Disease stages map onto the four generated schedules:
@@ -14,20 +14,20 @@ Disease stages map onto the four generated schedules:
 Children are less susceptible and more often asymptomatic (by age, Davies et al. 2020).
 
 Every place has a type (home, care home, work, healthcare, school, shop, gathering,
-car; see locations.py) and every type has its own risk: the transmission rate per
-hour together. The risk belongs to the place, not the activity: a cashier at work is
+church, car; see locations.py) and every type has its own risk: the transmission rate
+per day together. The risk belongs to the place, not the activity: a cashier at work is
 in a shop, a teacher at work is in a classroom, working from home is home.
 
 The risks in results/risk_values.json are set so the model reproduces each kind of
 place's measured secondary attack rate (calibrate_risk.py). One multiplier on all of
-them, kappa, is fitted, with the number infected at the start.
+them, kappa, is fitted; the number infected at the start comes from the data.
 """
 from dataclasses import dataclass, field
 import datetime as dt, json
 from pathlib import Path
 import numpy as np
 from county import RESULTS
-from locations import GATHER, CHURCH, CAR, PLACES
+from locations import SHOP, GATHER, CHURCH, CAR, PLACES
 
 RISK_FILE = RESULTS / "risk_values.json"     # written by calibrate_risk.py
 
@@ -37,7 +37,11 @@ def load_schedules(path):
     meta = json.loads(Path(str(path) + ".meta.json").read_text())
     n_bad = meta.get("n_bad", len(meta.get("bad", [])))
     if n_bad: raise SystemExit(f"{path}: {n_bad} people have no parsed schedule; run src/schedules/retry_bad.py first")
-    return np.load(path)
+    s = np.load(path)
+    if s.shape[1:] != (14, 48):                  # 14 days (src/schedules/generate.py DAYS) of 48 half-hour blocks
+        raise SystemExit(f"{path}: layout {s.shape[1:]}, expected (14, 48)")
+    s[s == WFH] = H                              # working from home is time at home
+    return s
 
 def risk_values():
     """Per-place risk, in the order of PLACES."""
@@ -46,7 +50,8 @@ def risk_values():
 
 S, E, P, IA, IM, IS, IR, R = range(8)       # P = presymptomatic, IA = asymptomatic
 SCHED_OF_STATE = {S: 0, E: 0, P: 0, IA: 0, IM: 1, IS: 2, IR: 3}   # -> fine/mild/sick/recovering
-H, W, SC, C, T, O, N = range(7)             # schedule letters
+H, W, SC, C, T, O, N, WFH = range(8)        # schedule letters (generate.LETTERS; WFH is its R, working from home,
+                                            # which is home in the simulation); R above is the recovered state
 BLOCKS = 48                                 # half-hour blocks
 DT = 0.5 / 24.0                             # one block as a fraction of a day
 
@@ -59,15 +64,25 @@ CHURCH_START, CHURCH_END = 14, 22
 # (R_obs 0.38 / SAR 5.9%), i.e. the case plus about 6 others
 GATHER_GROUP = 7
 MAX_GROUPS = 64                                     # per neighbourhood at any one time
+# in a shop and at church, the places of casual contact, a person's contacts are the people close to them, not
+# everyone in the building: the measured 1.2% (Thompson et al. 2021) is the attack rate of casual CLOSE contacts
+# (within about 6 feet for 15 minutes or more), and in half an hour in a shop or a pew that is about one other
+# person. So each half hour the people in a shop or a congregation are paired, in an order drawn each day.
+CASUAL_GROUP = 2
+MAX_CASUAL = 1024                                   # pairs per shop or congregation at any one time (the largest shop peaks near 1,100 people)
 
-# day types, in the order they are generated
-WEEKDAY, WEEKDAY_NO_SCHOOL, SATURDAY, SUNDAY = range(4)
+# the 14 generated days of each person, in the order they are written (schedules/generate.py): their own healthy
+# Monday to Sunday, a student's weekday without school, then a weekday and a weekend day for each of mild, sick and
+# recovering
+MON, TUE, WED, THU, FRI, SAT, SUN, NOSCHOOL = range(8)
+SICK_DAYS = np.array([-1, 8, 10, 12])        # by schedule state (SCHED_OF_STATE): first of its weekday/weekend pair
 
 # 2020 calendar. Schools meet in person on weekdays: most Michigan districts offered full-time
 # in-person instruction that autumn (MSU EPIC, Nov 2020: 14% fully remote, mostly around Detroit
-# and Lansing). Thanksgiving is a holiday for everyone; the days either side are school holidays.
-# Under the Nov 18 order, high schools and colleges hold no in-person classes.
-THANKSGIVING = dt.date(2020, 11, 26)
+# and Lansing). Labor Day and Thanksgiving are holidays for everyone (their Sunday, without church);
+# the days either side of Thanksgiving are school holidays. Under the Nov 18 order, high schools and
+# colleges hold no in-person classes.
+HOLIDAYS = {dt.date(2020, 9, 7), dt.date(2020, 11, 26)}           # Labor Day, Thanksgiving
 SCHOOL_HOLIDAYS = {dt.date(2020, 11, 25), dt.date(2020, 11, 27)}
 
 # by age 0-9, 10-19, ..., 70+ (Davies et al. 2020, Nat Med 26:1205): relative
@@ -93,8 +108,8 @@ class Disease:
     shed_recover: float = 0.3
     death_delay: float = 10.0
     kappa: float = 1.0             # one multiplier on every place's risk (fitted)
-    risk: tuple = field(default_factory=risk_values)   # per hour together, by place type
-    seeds: int = 200               # people infected at the start (fitted)
+    risk: tuple = field(default_factory=risk_values)   # per day together, by place type
+    seeds: int = 200               # people infected at the start (run_experiment.py sets it from the data)
     seed_ages: tuple = None        # (lo, hi): place the starting infections in this age range only
     initial_immune: float = 0.07   # infected before the window (from data)
 
@@ -117,9 +132,25 @@ def build_places(pop, loc, rng, n_neigh=200):
     g[:, O] = off + neigh * MAX_GROUPS                  # gathering group is set block by block
     n_gather = n_neigh * MAX_GROUPS
     church = off + n_gather + neigh                     # one congregation per neighbourhood
-    ptype = np.concatenate([loc["place_type"], np.full(n_gather, GATHER, np.int8),
-                            np.full(n_neigh, CHURCH, np.int8)]).astype(np.int64)
-    return g, off + n_gather + n_neigh, ptype, dict(church=church, neigh=neigh, gather0=off)
+    shops = np.flatnonzero(loc["place_type"] == SHOP)   # each shop's people are paired block by block (place_now)
+    shop_index = np.full(off, -1, np.int64); shop_index[shops] = np.arange(len(shops))
+    shop0 = off + n_gather + n_neigh; church0 = shop0 + len(shops) * MAX_CASUAL
+    total = church0 + n_neigh * MAX_CASUAL
+    ptype = np.concatenate([loc["place_type"], np.full(n_gather, GATHER, np.int8), np.full(n_neigh, CHURCH, np.int8),
+                            np.full(len(shops) * MAX_CASUAL, SHOP, np.int8),
+                            np.full(n_neigh * MAX_CASUAL, CHURCH, np.int8)]).astype(np.int64)
+    return g, total, ptype, dict(church=church, neigh=neigh, gather0=off, shop_index=shop_index, shop0=shop0,
+                                 church0=church0)
+
+def _pairs(idx, unit, key, base):
+    """Place ids for people idx in units (a shop, a congregation): within each unit, in the order of the day's key,
+    consecutive groups of CASUAL_GROUP."""
+    order = np.lexsort((key[idx], unit))
+    u_s = unit[order]
+    rank = np.arange(idx.size) - np.searchsorted(u_s, u_s)
+    out = np.empty(idx.size, np.int64)
+    out[order] = base + u_s * MAX_CASUAL + np.minimum(rank // CASUAL_GROUP, MAX_CASUAL - 1)
+    return out
 
 def church_blocks(day, at_church):
     """(n, 48) True where a person is at church: churchgoers on a Sunday-type day, in any
@@ -135,7 +166,12 @@ def place_now(glob, places, letters, b, in_church, key):
     person for the day, so gathering groups hold together."""
     here = glob[np.arange(len(letters)), letters]
     out = letters == O
-    m = in_church & out; here[m] = places["church"][m]; out = out & ~m
+    m = in_church & out; out = out & ~m
+    pc = np.flatnonzero(m)                              # at church: paired within the neighbourhood's congregation
+    if pc.size: here[pc] = _pairs(pc, places["neigh"][pc], key, places["church0"])
+    inside = here < len(places["shop_index"])           # at a shop, as a customer or on staff: paired in that shop
+    ps = np.flatnonzero(inside & (places["shop_index"][np.where(inside, here, 0)] >= 0))
+    if ps.size: here[ps] = _pairs(ps, places["shop_index"][here[ps]], key, places["shop0"])
     idx = np.flatnonzero(out)
     if idx.size:
         nb = places["neigh"][idx]
@@ -146,31 +182,51 @@ def place_now(glob, places, letters, b, in_church, key):
         here[idx[order]] = places["gather0"] + nb_s * MAX_GROUPS + grp
     return here
 
-def day_types(date, student, remote=None):
-    """Which of the four generated days each person lives on this date.
-    remote: students with no in-person classes (high schools and colleges under the order)."""
+def day_slots(date, student, remote=None):
+    """The healthy day each person lives on this date: their own Monday to Sunday; a student's weekday without school
+    on school holidays and, under the order, for remote students (remote: high schools and colleges); on Labor Day
+    and Thanksgiving their Sunday, without church. Returns (each person's day, weekend or holiday?, church?)."""
     n = len(student)
-    if date == THANKSGIVING: return np.full(n, SUNDAY)
+    if date in HOLIDAYS: return np.full(n, SUN), True, False
     wd = date.weekday()                                 # Monday = 0
-    if wd == 5: return np.full(n, SATURDAY)
-    if wd == 6: return np.full(n, SUNDAY)
-    out = np.full(n, WEEKDAY)
-    if date in SCHOOL_HOLIDAYS: out[student] = WEEKDAY_NO_SCHOOL
-    elif remote is not None: out[student & remote] = WEEKDAY_NO_SCHOOL
-    return out
+    out = np.full(n, wd)
+    if wd < 5:
+        if date in SCHOOL_HOLIDAYS: out[student] = NOSCHOOL
+        elif remote is not None: out[student & remote] = NOSCHOOL
+    return out, wd >= 5, wd == 6
+
+def slot_of(healthy, sched_state, weekend):
+    """The day each person follows: their healthy day, or their weekday or weekend day of their health state."""
+    return np.where(sched_state == 0, healthy, SICK_DAYS[sched_state] + int(weekend))
+
+def day_letters(sched, rows, healthy, sched_state, weekend):
+    """The letters each person in rows lives today: the day of their health state (slot_of). On a day without school
+    for them (a school holiday, or remote classes under the order) there is no school when they are unwell either:
+    the unwell weekdays were written for ordinary school days."""
+    day = sched[rows, slot_of(healthy, sched_state, weekend)]
+    closed = healthy == NOSCHOOL
+    return np.where(closed[:, None] & (day == SC), H, day) if closed.any() else day
 
 def order_remote(pop):
     """Students whose classes go remote under the Nov 18 order: grades 9-12 and college
     (ACS grade codes 11-16)."""
     return np.asarray(pop["student"], bool) & (np.asarray(pop["grade"]) >= 11)
 
+def stage_days(mean):
+    """Average length of a stage as the simulation runs it. A stage's length is drawn from an exponential with this
+    mean, but people move between stages once a day, at the end of the first day the draw has run out: a whole
+    number of days, on average 1 / (1 - exp(-1/mean)), about half a day more than the mean. (The latent stage
+    starts on the day of infection, which counts as half a day, so it averages about its mean.)"""
+    return 1.0 / (1.0 - np.exp(-1.0 / mean))
+
 def mean_infectious_days(age, dz):
-    """Average infectious time per infection for these residents: each stage's length times how
-    infectious it is, on the symptomatic and asymptomatic tracks, weighted by the share symptomatic.
-    The SEIR model uses this as its infectious period, so both models have the same disease."""
-    sym = dz.presymp * dz.shed_presymp + dz.mild * dz.shed_mild + dz.sick * dz.shed_sick + dz.recover * dz.shed_recover
+    """Average infectious time per infection for these residents, as the simulation runs it: each stage's length
+    (stage_days) times how infectious it is, on the symptomatic and asymptomatic tracks, weighted by the share
+    symptomatic. The SEIR model uses this as its infectious period, so both models have the same disease."""
+    L = stage_days
+    sym = L(dz.presymp) * dz.shed_presymp + L(dz.mild) * dz.shed_mild + L(dz.sick) * dz.shed_sick + L(dz.recover) * dz.shed_recover
     p = float(by_age(CLINICAL, age).mean())
-    return p * sym + (1 - p) * dz.asymp_days * dz.shed_asymp
+    return p * sym + (1 - p) * L(dz.asymp_days) * dz.shed_asymp
 
 def seed_states(dz, rng, ages):
     """Spread the initial infections across stages in proportion to how long each
@@ -188,7 +244,7 @@ def seed_states(dz, rng, ages):
 
 def simulate(pop, loc, sched, dz: Disease, start, days, rng=None, record_where=True,
              sched_after=None, switch_day=None):
-    """sched is (n, 4 day types, 4 health states, 48 blocks).
+    """sched is (n, 14 days, 48 blocks), the days of src/schedules/generate.py DAYS.
 
     sched_after / switch_day: from switch_day onward everyone follows the schedules
     generated under the new government rules. Nothing else changes.
@@ -233,15 +289,14 @@ def simulate(pop, loc, sched, dz: Disease, start, days, rng=None, record_where=T
     for t in range(days):
         date = start + dt.timedelta(days=t)
         after = sched_after is not None and switch_day is not None and t >= switch_day
-        dtype = day_types(date, student, remote if after else None)
+        healthy, weekend, sunday = day_slots(date, student, remote if after else None)
         shed = shed_of[state]
         # transmission only happens if someone is infectious, but the disease must
         # still progress every day either way
         if shed.any():
-            use = sched_after if after else sched
-            day = use[rows, dtype, sched_idx[state]]          # (n, 48)
+            day = day_letters(sched_after if after else sched, rows, healthy, sched_idx[state], weekend)   # (n, 48)
             foi = np.zeros(n); foi_by = np.zeros((n, NP)) if record_where else None
-            cb = church_blocks(day, churchgoer & (dtype == SUNDAY) & (date != THANKSGIVING))
+            cb = church_blocks(day, churchgoer & sunday)
             key = rng.random(n)
             for b in range(BLOCKS):
                 here = place_now(glob, places, day[:, b].astype(np.int64), b, cb[:, b], key)

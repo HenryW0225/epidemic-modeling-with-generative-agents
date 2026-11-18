@@ -1,8 +1,8 @@
 """Every result in one readable file, written from the result files (nothing typed by hand).
 
     python3 src/summarize.py      -> results/RESULTS.md
-The main numbers come from each county's run_experiment.npz, xgb.npz and diagnose.npz; each
-check's own output is copied as it is.
+The main numbers come from each county's run_experiment.npz, xgb.npz and diagnose.npz; each check's own output is
+copied as it is.
 """
 from pathlib import Path
 import numpy as np
@@ -35,8 +35,8 @@ def main():
            "## Forecast error (RMSE, infections per week)", "",
            "| model | " + " | ".join(f"{n}, 9 fitted weeks | {n}, 5 predicted weeks" for n in COUNTIES) + " |",
            "|---|" + "---|---|" * len(COUNTIES)]
-    rows = (("SEIR", "sir"), ("XGBoost", "xgb"), ("agent model, no change", "base"), ("agent model, Nov 18 schedules", "pol"),
-            ("reference: SEIR told the order (18% cut)", "sir_order"), ("reference: flat line (last fitted week)", "flat"))
+    rows = (("agent model, Nov 18 schedules", "pol"), ("agent model, fall schedules throughout", "base"), ("SEIR", "sir"),
+            ("XGBoost", "xgb"), ("reference: SEIR told the order (18% cut)", "sir_order"))
     for lab, k in rows:
         cells = []
         for r in R.values():
@@ -65,8 +65,9 @@ def main():
     for n, r in R.items():
         out += [f"{n} (weeks by the date cases were reported):", "",
                 "| week | " + " | ".join(str(d)[5:] for d in r["dates"]) + " |", "|---|" + "---|" * len(r["dates"])]
-        for lab, w in (("real", r["target"]), ("SEIR", r["sir"]), ("XGBoost", r["xgb"]), ("agent model", r["base"].mean(0)),
-                       ("agent model, Nov 18 schedules", r["pol"].mean(0))):
+        for lab, w in (("real", r["target"]), ("agent model, Nov 18 schedules", r["pol"].mean(0)),
+                       ("agent model, fall schedules throughout", r["base"].mean(0)), ("SEIR", r["sir"]), ("XGBoost", r["xgb"]),
+                       ("SEIR told the order", r["sir_order"])):
             out.append(f"| {lab} | " + " | ".join("" if np.isnan(x) else f"{x:.0f}" for x in w) + " |")
         out.append("")
     out += ["## Inside the agent model (no change unless stated; `diagnose.txt` has the full tables)", ""]
@@ -74,7 +75,7 @@ def main():
         d = r["diag"]; S = list(d["settings"])
         sh = d["weekly_by_setting_base"].sum(0); sh = sh / sh.sum()
         out.append(f"- {n}, where infections happen: " + ", ".join(f"{s} {v:.1%}" for s, v in sorted(zip(S, sh), key=lambda x: -x[1])))
-        out.append(f"- {n}, what the AI agents changed (hours per day, healthy residents): " +
+        out.append(f"- {n}, hours per day, healthy residents, fall 2020 -> after the order (school: high school and college students get their weekday without school): " +
                    ", ".join(f"{p} {a:.2f} -> {b:.2f} ({b / a - 1:+.0%})"
                              for p, a, b in zip(d["hours_places"], d["hours_fall"], d["hours_nov18"])))
     out.append("")

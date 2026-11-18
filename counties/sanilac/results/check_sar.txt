@@ -1,10 +1,10 @@
-Sanilac: SAR of each place at the fitted multiplier 1.2968
+Sanilac: SAR of each place at the fitted multiplier 1
 place           measured (95% range)  multiplier 1   fitted
-home            21.1% (17.4%-24.8%)       21.1%    25.3%   above
-work             1.9% (0.0%-3.9%)        1.9%     2.4%   inside
-healthcare       3.6% (1.0%-6.9%)        3.6%     4.6%   inside
-gathering        5.9% (3.8%-8.1%)        5.9%     7.5%   inside
-shop             1.2% (0.3%-2.1%)        1.2%     1.5%   inside
-church           1.2% (0.3%-2.1%)        1.2%     1.6%   inside
-car              5.0% (0.3%-9.8%)        5.0%     6.3%   inside
-school           0.7% (0.3%-1.6%)        0.7%     0.9%   inside
+home            21.1% (17.4%-24.8%)       21.1%    21.1%   inside
+work             1.9% (0.0%-3.9%)        1.9%     1.9%   inside
+healthcare       3.6% (1.0%-6.9%)        3.6%     3.6%   inside
+gathering        5.9% (3.8%-8.1%)        5.9%     5.9%   inside
+shop             1.2% (0.3%-2.1%)        1.2%     1.2%   inside
+church           1.2% (0.3%-2.1%)        1.2%     1.2%   inside
+car              5.0% (0.3%-9.8%)        5.0%     5.0%   inside
+school           0.7% (0.3%-1.6%)        0.7%     0.7%   inside

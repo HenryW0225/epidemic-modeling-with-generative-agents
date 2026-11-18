@@ -1,21 +1,22 @@
 """Turn a PUMS person record into the prompt text and the letters they may use."""
 from county import COUNTY
+import pums
 
 # location alphabet, chosen per person from their own record
-H, W, S, C, T, O, N = "H", "W", "S", "C", "T", "O", "N"
-MEANING = {"H": "home", "W": "workplace", "S": "school", "C": "shop or errand",
-           "T": "transit", "O": "other (visiting, worship, outdoors)",
-           "N": "inside the care facility"}
+H, W, S, C, T, O, N, R = "H", "W", "S", "C", "T", "O", "N", "R"
 
 def alphabet(p, i, weekend=False):
     """Letters this person can legitimately use. Impossible places are excluded
     structurally, so the model cannot put a retiree at work or a child in a job."""
     if p["lives"][i] == "institution":
-        return [N, O]                                  # residents stay in the facility
+        return [N, O]                                  # residents: inside the facility, or out with others
     # T is NOT generated: commuting is added in the simulation from the person's
     # real ACS commute time (JWMNP), which is more accurate than asking the model.
     a = [H, C, O]
-    if p["employed"][i]: a.append(W)
+    if p["employed"][i]:                                # where their work can happen: W workplace, R from home
+        if p["commute"][i] == "works from home": a.append(R)
+        elif p["essential"][i]: a.append(W)
+        else: a += [W, R]
     if p["student"][i] and not weekend: a.append(S)    # US schools do not run weekends
     return a
 
@@ -53,38 +54,41 @@ def text(p, i, household_ages):
         shift = (" part time" if 0 < hrs < 30 else "")
         art = "an" if p["job"][i][0] in "aeiou" else "a"
         bits.append(f"works as {art} {p['job'][i]}{shift}" + (f", {hrs} hours a week" if hrs else ""))
-        # ACS gives arrival at work (JWAP). JWDP is departure FROM HOME on a different
-        # coding, so we do not state an end time: we state the shift LENGTH instead,
-        # which is what the schedule actually needs.
+        # ACS gives arrival at work (JWAP) and weekly hours; the work stretch is stated in clock times, the arrival
+        # rounded to the half hour and the length the weekly hours spread over 5 days (6 for weekend workers).
+        # JWDP is departure FROM HOME on a different coding, so it is not used.
         a_ = p["arrive"][i]
+        home_job = p["commute"][i] == "works from home"
+        L = "R" if home_job else ("W" if p["essential"][i] else "W OR R")   # the work letters this person may use
+        days = "ON THE DAYS THEY WORK" if p["weekend_work"][i] else "ON MONDAY TO FRIDAY"
+        clock = lambda m: f"{m // 60:02d}:{m % 60:02d}"
         if hrs:
             per = hrs / (6.0 if p['weekend_work'][i] else 5.0)   # weekend workers spread hours over 6 days
-            wmin = int(round(per * 60 / 30.0)) * 30
+            wmin = max(30, int(round(per * 60 / 30.0)) * 30)
             if a_ >= 0:
                 hmin = int(round(int(a_) / 30.0)) * 30 % 1440
-                at = f"(they arrive at work about {int(a_)//60:02d}:{int(a_)%60:02d})"
                 if hmin + wmin > 1440:
-                    # the shift runs past midnight, so the day both starts and ends at work. Tested on 120
-                    # night workers: shift in the right place for 90-98%, and on a sick day 28% still
-                    # work (day workers 30%); wordings without the last sentence kept 87% at work when sick
+                    # the shift runs past midnight, so the day both starts and ends at work. Earlier wordings without
+                    # the last sentence kept 87% of night workers at work when sick
                     first = hmin + wmin - 1440
-                    bits.append(f"THIS PERSON WORKS NIGHTS. ON A WEEKDAY THEIR FIRST STRETCH IS W OF ABOUT {first} "
-                                f"MINUTES, FOLLOWED BY ABOUT {hmin - first} MINUTES AWAY FROM WORK, AND THEIR LAST "
-                                f"STRETCH IS W OF ABOUT {1440 - hmin} MINUTES, UNTIL MIDNIGHT {at}. "
-                                f"If they do not go to work, they have neither W stretch")
+                    bits.append(f"THIS PERSON WORKS NIGHTS. {days} THEIR DAY STARTS AT WORK ({L}) UNTIL ABOUT {clock(first)}, "
+                                f"AND THEY ARE AT WORK AGAIN FROM ABOUT {clock(hmin)} UNTIL 24:00. "
+                                f"If they do not work that day, they have neither work stretch")
                 else:
-                    bits.append(f"ON A WEEKDAY THIS PERSON MUST HAVE A W STRETCH OF ABOUT {wmin} "
-                                f"MINUTES, starting after about {hmin} minutes at home {at}")
+                    bits.append(f"{days} THIS PERSON WORKS ({L}) FROM ABOUT {clock(hmin)} TO ABOUT {clock(hmin + wmin)}")
             else:
-                bits.append(f"ON A WEEKDAY THIS PERSON MUST HAVE A W STRETCH OF ABOUT {wmin} MINUTES")
+                bits.append(f"{days} THIS PERSON WORKS ({L}) ABOUT {wmin // 60} HOURS"
+                            + (f" {wmin % 60} MINUTES" if wmin % 60 else "") + " A DAY")
         cm = p["commute"][i]
-        if cm == "works from home": bits.append("works from home, so their W stretch is time spent working at home")
+        if cm == "works from home": bits.append("works from home, so their work stretch is R")
         elif cm:
             mn = int(p["commute_min"][i])
+            # the ACS "car, truck or van" commute includes riding with someone: in a household without a car, "goes"
+            if cm == "drives a car or truck" and p["no_car"][i]: cm = "goes by car or truck"
             bits.append(f"{cm} to work" + (f", about {mn} minutes each way" if mn else ""))
-        if p["essential"][i]:
+        if p["essential"][i] and not home_job:
             bits.append("this job has to be done in person; it cannot be done from home")
-        bits.append("usually works on weekends as well as weekdays"
+        bits.append("usually works about 6 days a week, including at the weekend"
                     if p["weekend_work"][i] else "does not normally work at weekends")
         if p["student"][i]: bits.append(school_text(int(p["grade"][i])))   # working students still go to school
     elif p["student"][i]:
@@ -92,6 +96,14 @@ def text(p, i, household_ages):
     elif age >= 65: bits.append("is retired and does not work")
     elif age < 16: bits.append("is a child and does not attend school or preschool")
     else: bits.append("does not currently work")
+    if p["student"][i] and p["college_mode"][i] >= 0:                  # after the chain above, never inside it
+        bits.append(f"this autumn this person {pums.COLLEGE_MODE[p['college_mode'][i]]}")
     bits.append("attends church in person on Sunday mornings" if p["church"][i]
                 else "does not attend church in person")
+    if p["lives"][i] in ("home", "dorm"):
+        bits.append(f"outside work and school, this autumn this person has {pums.CAUTION_ANSWER[p['caution'][i]]}")
+    if p["no_car"][i]: bits.append("the household has no car of its own")
+    if p["errands_difficulty"][i]:
+        bits.append("has difficulty doing errands alone, such as visiting a doctor's office or shopping, because of a "
+                    "physical, mental or emotional condition")
     return base + ". " + ". ".join(b[0].upper() + b[1:] for b in bits) + "."

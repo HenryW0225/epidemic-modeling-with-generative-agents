@@ -1,38 +1,47 @@
 Sanilac: number infected at the start (main run: 36, from the data); only the transmission level refitted
 agent model                   start  multiplier    fit   forecast, no change  forecast, Nov 18  order effect   runs
-   ABM  coarse 0: multiplier 1.41  fit RMSE 120.5 (20 runs)   grid 0.5-5.66
-   ABM  fine 0: multiplier 1.6768  fit RMSE 60.1 (100 runs)   grid 1.1857-1.6768   (at the edge: moving the grid)
-   ABM  fine 1: multiplier 1.6768  fit RMSE 60.1 (100 runs)   grid 1.41-1.9941
-start 2                           2       1.677     60                  1121               908        -11.8%     51
-   ABM  coarse 0: multiplier 1.41  fit RMSE 110.6 (20 runs)   grid 0.5-5.66
-   ABM  fine 0: multiplier 1.6768  fit RMSE 79.7 (100 runs)   grid 1.1857-1.6768   (at the edge: moving the grid)
-   ABM  fine 1: multiplier 1.6768  fit RMSE 79.7 (100 runs)   grid 1.41-1.9941
-start 4                           4       1.677     80                  1366              1100        -12.6%     78
-   ABM  coarse 0: multiplier 1.41  fit RMSE 110.9 (20 runs)   grid 0.5-5.66
-   ABM  fine 0: multiplier 1.5376  fit RMSE 63.3 (100 runs)   grid 1.1857-1.6768
-start 8                           8       1.538     63                  1097               868        -12.8%     91
-   ABM  coarse 0: multiplier 1.41  fit RMSE 56.2 (20 runs)   grid 0.5-5.66
-   ABM  fine 0: multiplier 1.41  fit RMSE 51.6 (100 runs)   grid 1.1857-1.6768
-start 16                         16       1.410     52                   673               510        -13.0%     98
-   ABM  coarse 0: multiplier 1.0  fit RMSE 146.2 (20 runs)   grid 0.5-5.66
-   ABM  fine 0: multiplier 1.1892  fit RMSE 87.3 (100 runs)   grid 0.8409-1.1892   (at the edge: moving the grid)
-   ABM  fine 1: multiplier 1.2968  fit RMSE 59.9 (100 runs)   grid 1.0-1.4142
-start 32                         32       1.297     60                   495               373        -12.4%    100
-from the data (main run)         36       1.297     65                   544               408        -12.6%    100
-   ABM  coarse 0: multiplier 1.0  fit RMSE 119.5 (20 runs)   grid 0.5-5.66
-   ABM  fine 0: multiplier 1.1892  fit RMSE 77.9 (100 runs)   grid 0.8409-1.1892   (at the edge: moving the grid)
-   ABM  fine 1: multiplier 1.1892  fit RMSE 77.9 (100 runs)   grid 1.0-1.4142
-start 64                         64       1.189     78                   331               244        -13.5%    100
-   ABM  coarse 0: multiplier 1.0  fit RMSE 149.4 (20 runs)   grid 0.5-5.66
-   ABM  fine 0: multiplier 1.1892  fit RMSE 69.1 (100 runs)   grid 0.8409-1.1892   (at the edge: moving the grid)
-   ABM  fine 1: multiplier 1.1892  fit RMSE 69.1 (100 runs)   grid 1.0-1.4142
-young adults (20-29)             36       1.189     69                   300               254        -13.1%    100
+   ABM  coarse 0: multiplier 1.41  fit RMSE 57.8 (20 runs)   grid 0.5-5.66
+   ABM  fine 0: multiplier 1.41  fit RMSE 58.1 (100 runs)   grid 1.1857-1.6768
+   ABM  final 0: multiplier 1.41  fit RMSE 58.1 (100 runs)   grid 1.3699-1.4513
+start 2                           2       1.410     58                  1249               544        -36.2%     68
+   ABM  coarse 0: multiplier 1.41  fit RMSE 140.5 (20 runs)   grid 0.5-5.66
+   ABM  fine 0: multiplier 1.293  fit RMSE 74.3 (100 runs)   grid 1.1857-1.6768
+   ABM  final 0: multiplier 1.3309  fit RMSE 53.1 (100 runs)   grid 1.2562-1.3309   (at the edge: moving the grid)
+   ABM  final 1: multiplier 1.3309  fit RMSE 53.1 (100 runs)   grid 1.293-1.3699
+start 4                           4       1.331     53                   997               413        -35.8%     74
+   ABM  coarse 0: multiplier 1.41  fit RMSE 147.0 (20 runs)   grid 0.5-5.66
+   ABM  fine 0: multiplier 1.1857  fit RMSE 77.8 (100 runs)   grid 1.1857-1.6768   (at the edge: moving the grid)
+   ABM  fine 1: multiplier 1.1857  fit RMSE 77.8 (100 runs)   grid 0.9971-1.41
+   ABM  final 0: multiplier 1.2204  fit RMSE 59.8 (100 runs)   grid 1.1519-1.2204   (at the edge: moving the grid)
+   ABM  final 1: multiplier 1.2562  fit RMSE 56.4 (100 runs)   grid 1.1857-1.2562   (at the edge: moving the grid)
+   ABM  final 2: multiplier 1.2562  fit RMSE 56.4 (100 runs)   grid 1.2204-1.293
+start 8                           8       1.256     56                   863               336        -36.1%     93
+   ABM  coarse 0: multiplier 1.0  fit RMSE 113.6 (20 runs)   grid 0.5-5.66
+   ABM  fine 0: multiplier 1.1892  fit RMSE 67.4 (100 runs)   grid 0.8409-1.1892   (at the edge: moving the grid)
+   ABM  fine 1: multiplier 1.1892  fit RMSE 67.4 (100 runs)   grid 1.0-1.4142
+   ABM  final 0: multiplier 1.1553  fit RMSE 60.1 (100 runs)   grid 1.1553-1.224   (at the edge: moving the grid)
+   ABM  final 1: multiplier 1.1553  fit RMSE 60.1 (100 runs)   grid 1.1224-1.1892
+start 16                         16       1.155     60                   565               219        -35.3%    100
+   ABM  coarse 0: multiplier 1.0  fit RMSE 88.0 (20 runs)   grid 0.5-5.66
+   ABM  fine 0: multiplier 1.0  fit RMSE 82.6 (100 runs)   grid 0.8409-1.1892
+   ABM  final 0: multiplier 1.0293  fit RMSE 72.0 (100 runs)   grid 0.9715-1.0293   (at the edge: moving the grid)
+   ABM  final 1: multiplier 1.0293  fit RMSE 72.0 (100 runs)   grid 1.0-1.0595
+start 32                         32       1.029     72                   307               234        -34.2%    100
+from the data (main run)         36       1.000     77                   286               261        -34.0%    100
+   ABM  coarse 0: multiplier 1.0  fit RMSE 135.4 (20 runs)   grid 0.5-5.66
+   ABM  fine 0: multiplier 0.917  fit RMSE 93.7 (100 runs)   grid 0.8409-1.1892
+   ABM  final 0: multiplier 0.917  fit RMSE 93.7 (100 runs)   grid 0.8909-0.9439
+start 64                         64       0.917     94                   271               327        -32.2%    100
+   ABM  coarse 0: multiplier 1.0  fit RMSE 81.1 (20 runs)   grid 0.5-5.66
+   ABM  fine 0: multiplier 1.0  fit RMSE 82.0 (100 runs)   grid 0.8409-1.1892
+   ABM  final 0: multiplier 1.0  fit RMSE 82.0 (100 runs)   grid 0.9715-1.0293
+young adults (20-29)             36       1.000     82                   288               233        -33.0%    100
 
 SEIR                          start    rate/day    fit              forecast
-start 2                           2      0.3342     65                  2194
-start 4                           4      0.3121     58                  1621
-start 8                           8      0.2905     54                  1127
-start 16                         16      0.2692     55                   721
-start 32                         32      0.2480     67                   411
-from the data (main run)         36      0.2444     70                   371
-start 64                         64      0.2265     89                   257
+start 2                           2      0.3045     66                  2295
+start 4                           4      0.2833     59                  1705
+start 8                           8      0.2626     54                  1196
+start 16                         16      0.2422     55                   775
+start 32                         32      0.2220     65                   450
+from the data (main run)         36      0.2186     68                   406
+start 64                         64      0.2016     86                   266

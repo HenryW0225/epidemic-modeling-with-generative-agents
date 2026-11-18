@@ -1,10 +1,10 @@
-Huron: SAR of each place at the fitted multiplier 1.5376
+Huron: SAR of each place at the fitted multiplier 1.1892
 place           measured (95% range)  multiplier 1   fitted
-home            21.1% (17.4%-24.8%)       21.1%    28.3%   above
-work             1.9% (0.0%-3.9%)        1.9%     2.9%   inside
-healthcare       3.6% (1.0%-6.9%)        3.6%     5.4%   inside
-gathering        5.9% (3.8%-8.1%)        5.9%     8.7%   above
-shop             1.2% (0.3%-2.1%)        1.2%     1.8%   inside
-church           1.2% (0.3%-2.1%)        1.2%     1.8%   inside
-car              5.0% (0.3%-9.8%)        5.0%     7.2%   inside
-school           0.7% (0.3%-1.6%)        0.7%     1.1%   inside
+home            21.1% (17.4%-24.8%)       21.1%    23.9%   inside
+work             1.9% (0.0%-3.9%)        1.9%     2.3%   inside
+healthcare       3.6% (1.0%-6.9%)        3.6%     4.3%   inside
+gathering        5.9% (3.8%-8.1%)        5.9%     6.9%   inside
+shop             1.2% (0.3%-2.1%)        1.2%     1.4%   inside
+church           1.2% (0.3%-2.1%)        1.2%     1.4%   inside
+car              5.0% (0.3%-9.8%)        5.0%     5.7%   inside
+school           0.7% (0.3%-1.6%)        0.7%     0.8%   inside

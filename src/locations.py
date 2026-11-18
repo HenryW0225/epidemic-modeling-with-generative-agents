@@ -5,12 +5,14 @@ results/risk_values.json). People mix with whoever is in the same place at the s
 The county's establishments, shops and schools are in counties/<county>/data/locations.json.
 
     home        households as in the ACS; dorm and group-home residents in rooms of 2
-    care home   one place per facility: residents, plus nursing staff on shift
+    care home   one place per institution's residents aged 65+, plus nursing staff on shift; its younger residents
+                (about half: group homes, jails and the like) have their own place of the same kind, without staff
     work        teams of up to 10 at employers drawn from County Business Patterns sizes
     healthcare  teams of up to 10: doctors, nurses and aides who are not care-home staff
     school      the county's public schools (NCES), by grade served; classrooms of the NCES
                 average size (21 up to grade 5, 27 from grade 6); students plus education workers
-    shop        each person's usual shop or restaurant, plus the people who work there
+    shop        each person's usual shop or restaurant, chosen in proportion to the establishment's
+                staff size (CBP), plus the people who work there
     gathering   time with others away from home: groups of about 7 from the same neighbourhood (sim.py)
     church      churchgoers' Sunday-morning time with others: their neighbourhood's congregation
     car         shared commutes: vehicles of each ACS travel mode's size (carpool 2, bus 30)
@@ -71,10 +73,18 @@ def assign(pop, rng):
     for h in np.unique(hid[lives == "dorm"]):                    # rooms of 2
         for room in _chunks(np.flatnonzero(hid == h), 2, rng):
             home[room] = P.new(HOME)[0]
-    facilities = np.unique(hid[lives == "institution"])
-    fac_place = P.new(CARE, len(facilities))
-    for f, h in zip(fac_place, facilities):
-        home[hid == h] = f
+    # institutions: the ACS does not say which kind, so residents 65+ are the nursing home (with nursing staff) and
+    # younger residents, whom the prompt calls residents of a residential group facility, have their own facility.
+    # Both are care-home places (the home rate, not part of the household calibration: they are not households)
+    fac_place, residents = [], []
+    for h in np.unique(hid[lives == "institution"]):
+        members = np.flatnonzero(hid == h)
+        old, young = members[age[members] >= 65], members[age[members] < 65]
+        if len(old):
+            f = P.new(CARE)[0]; home[old] = f; fac_place.append(f); residents.append(len(old))
+        if len(young):
+            home[young] = P.new(CARE)[0]
+    fac_place, residents = np.array(fac_place, np.int64), np.array(residents)
     assert (home >= 0).all()
 
     # ---- who works where ----
@@ -84,10 +94,9 @@ def assign(pop, rng):
     shop_w = onsite & np.isin(job, list(SHOP_JOBS))
     school_w = onsite & np.isin(job, list(SCHOOL_JOBS))
     health_pool = np.flatnonzero(onsite & np.isin(job, list(HEALTH_JOBS)))
-    residents = np.array([(hid == h).sum() for h in facilities])
-    n_staff = min(len(health_pool), int(round(residents.sum() * STAFF_PER_RESIDENT)))
+    n_staff = min(len(health_pool), int(round(residents.sum() * STAFF_PER_RESIDENT))) if len(fac_place) else 0
     staff = rng.choice(health_pool, n_staff, replace=False)
-    work[staff] = fac_place[rng.choice(len(facilities), n_staff, p=residents / residents.sum())]
+    if n_staff: work[staff] = fac_place[rng.choice(len(fac_place), n_staff, p=residents / residents.sum())]
     health = np.setdiff1d(health_pool, staff)
     for team in _chunks(health, TEAM, rng):
         work[team] = P.new(HEALTH)[0]
@@ -110,7 +119,8 @@ def assign(pop, rng):
     sch = LOC["schools"]
     grade = np.asarray(pop["grade"]).astype(int) - 2             # ACS SCHG -> school grade: -1 pre-K, 0 K, 1-12
     grade = np.where(grade < -1, np.clip(age - 5, -1, 12), grade) # missing grade: from age
-    kid = np.flatnonzero(student & (grade <= 12)); coll = np.flatnonzero(student & (grade > 12))
+    pupil = student & (lives != "institution")                  # institution residents never go to school
+    kid = np.flatnonzero(pupil & (grade <= 12)); coll = np.flatnonzero(pupil & (grade > 12))
     which = np.full(len(kid), -1)
     for g in np.unique(grade[kid]):
         m = np.flatnonzero(grade[kid] == g)
@@ -130,10 +140,16 @@ def assign(pop, rng):
     teachers = np.flatnonzero(school_w)                         # spread across classrooms
     work[teachers] = np.array(classes)[rng.permutation(len(teachers)) % len(classes)]
 
-    # ---- shops: a usual shop per person; shop and restaurant staff work in one ----
-    shops = P.new(SHOP, LOC["shop_establishments"])
-    shop = shops[rng.integers(0, len(shops), n)]
-    work[shop_w] = shops[rng.integers(0, len(shops), int(shop_w.sum()))]
+    # ---- shops: each establishment's size from CBP (retail + food service, establishments by
+    # employment class; the few whose class CBP withholds sit just above the largest published one).
+    # A person's usual shop or restaurant is chosen in proportion to staff size, so a big store
+    # serves more people; shop and restaurant staff work in one, chosen the same way ----
+    size = np.concatenate([np.full(b["count"], (b["lo"] + b["hi"]) / 2.0) for b in LOC["shop_bands"]])
+    assert len(size) == LOC["shop_establishments"]
+    shops = P.new(SHOP, len(size))
+    w = size / size.sum()
+    shop = shops[rng.choice(len(shops), n, p=w)]
+    work[shop_w] = shops[rng.choice(len(shops), int(shop_w.sum()), p=w)]
 
     # ---- commuting: group size and daily exposure minutes from ACS ----
     veh = np.array([VEHICLE.get(c if isinstance(c, str) else "", 1) for c in pop["commute"]])
@@ -141,7 +157,7 @@ def assign(pop, rng):
     mins = np.asarray(pop["commute_min"], float) * 2.0          # round trip
     mins = np.where((veh > 1) & (mins > 0), mins, 0.0)          # alone in a car = no contact
     # people who share a ride ride with others using the same mode, in vehicles of that
-    # mode's size (2 for a taxi or carpool, 30 for a bus)
+    # mode's size (2 for a taxi or another way, 30 for a bus, 40 for a train)
     transit = np.full(n, -1, np.int64)
     modes = np.array([c if isinstance(c, str) else "" for c in pop["commute"]])
     for mode in np.unique(modes[veh > 1]):

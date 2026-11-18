@@ -9,7 +9,7 @@ as it is for everyone else. Nothing is edited. The meta file records who was re-
 import collections, json, sys
 from pathlib import Path
 import numpy as np
-from vllm import LLM, SamplingParams
+from vllm import SamplingParams
 from vllm.sampling_params import StructuredOutputsParams
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)]   # schedules/ and src/
 import generate as G, pums, profiles
@@ -32,9 +32,9 @@ def main(path, situation_file, tries=5):
         ages = [int(pop["age"][i])] + [int(pop["age"][j]) for j in by[int(pop["hid"][i])] if j != i]
         txt = profiles.text(pop, i, ages)
         if situation: txt = txt + "\n\n" + situation
-        return f"<|im_start|>system\n{G.SYS}<|im_end|>\n<|im_start|>user\n{txt}<|im_end|>\n<|im_start|>assistant\n"
+        return chat(G.SYS, txt)
 
-    llm = LLM(model=meta["model"], max_model_len=5120, gpu_memory_utilization=0.92)
+    llm, chat, _ = G.load_llm(meta["model"])
     todo, attempts = list(bad), {}
     for t in range(1, tries + 1):
         if not todo: break
@@ -43,16 +43,19 @@ def main(path, situation_file, tries=5):
         out = llm.generate([prompt(i) for i in todo], sps); left = []
         for i, o in zip(todo, out):
             try:
-                d = json.loads(o.outputs[0].text)
-                rows = np.stack([np.stack([G.rasterise(d[dd][ss]) for ss in G.STATES]) for dd in G.DAYS])
+                rows = G.parse(o.outputs[0].text, bool(pop["student"][i]))
             except Exception:
                 print(f"  person {i}: try {t} unparsed (finish: {o.outputs[0].finish_reason})"); left.append(i); continue
             sched[i] = rows; attempts[i] = t
         todo = left
     np.save(path, sched)
-    meta.update(bad=todo, n_bad=len(todo), resampled={str(i): a for i, a in attempts.items()})
+    # a later pass adds to the record of earlier ones: who was re-sampled, and on which try of which pass
+    passes = meta.get("retry_passes") or ([{"resampled": meta["resampled"], "tries": tries}] if "resampled" in meta else [])
+    passes.append({"resampled": {str(i): a for i, a in attempts.items()}, "tries": tries, "still_unparsed": todo})
+    meta.update(bad=todo, n_bad=len(todo), retry_passes=passes,
+                resampled={**meta.get("resampled", {}), **{str(i): a for i, a in attempts.items()}})
     json.dump(meta, open(meta_f, "w"))
     print(f"{path}: re-sampled {len(attempts)} of {len(bad)} ({attempts}); still unparsed: {todo}")
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], *(int(x) for x in sys.argv[3:4]))     # optional: tries (default 5)

@@ -2,8 +2,8 @@
 the 5 weeks after it without seeing them.
 
 Taken from the data, the same for every model: weekly infections (reported cases / detection rate),
-the 10-day reporting delay, the share already immune, and the number infected at the start (the
-data's estimate of infections in the first fitted week). Each model then fits ONE number by least
+the share already immune, and the number infected at the start (the data's estimate of infections in
+the first fitted week); the 10-day reporting delay comes from published delays (data.py). Each model then fits ONE number by least
 squares on the same 9 weeks:
     agent model          the multiplier on every place's risk (fit_agent). 100 runs per version,
                          paired by random seed, so the version with the Nov 18 schedules is identical
@@ -11,7 +11,6 @@ squares on the same 9 weeks:
     SEIR                 the transmission rate, with the agent model's disease periods (sir.fit)
     SEIR told the order  reference: the fitted SEIR with transmission cut from Nov 18 by a published
                          effect size (fixed in advance)
-    flat line            reference: the last fitted week, repeated
     (XGBoost is trained separately, on every Michigan county: src/xgb.py)
 Scores: RMSE in weekly infections on the 9 fitted weeks and on the 5 predicted weeks, and the
 order's effect on infections over the same 5 predicted weeks. Infections are simulated from 10 days
@@ -26,7 +25,18 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import county, data, locations, sim, sir
 
-WORKERS = max(2, os.cpu_count() - 2)         # parallel simulations
+def _cpus():
+    """CPUs this process may use: a container's CPU quota when it has one (Linux cgroup v2: a rented box can report
+    112 CPUs while its quota is 27), otherwise the machine's count. Results do not depend on it: each run's seed is
+    its run number, whichever worker runs it."""
+    try:
+        quota, period = open("/sys/fs/cgroup/cpu.max").read().split()
+        if quota != "max": return max(1, int(quota) // int(period))
+    except (OSError, ValueError):
+        pass
+    return os.cpu_count()
+
+WORKERS = max(2, _cpus() - 2)                 # parallel simulations
 NRUN = 100                                   # runs per version: seeds 0-99, for the fit and the forecast
 D = data.load()
 TARGET = D["infections_est"]; NW = len(TARGET); FIT = D["fit_weeks"]
@@ -45,7 +55,7 @@ ORDER_CUT, ORDER_CUT_RANGE = 0.18, (-0.08, 0.40)
 G = {}
 
 def _init():
-    """Each worker loads the county's residents, places and both schedule sets once."""
+    """Each worker loads the county's residents, places and the schedule sets once."""
     pop = dict(np.load(county.POP_FILE, allow_pickle=True)); pop["n"] = len(pop["age"])
     G["pop"] = pop
     G["loc"] = locations.assign(pop, np.random.default_rng(1))
@@ -97,12 +107,14 @@ def fit_agent(pool, immune, seeds, ages=None, err=fit_error, log=print):
         coarse  0.5 to 5.66 in steps of x1.41, the first 20 runs (seeds 0-19), widened if the best is at an end
         fine    steps of 9% (2^(1/8)) around the best, all 100 runs (seeds 0-99, the runs the forecast uses,
                 so the error of the fit is the one reported), moved until the best is inside
+        final   steps of 3% (2^(1/24)) around that best, all 100 runs, moved until the best is inside: the
+                multiplier is then known to about 1.5%, close to SEIR's, which is solved exactly
     ages: optional age range of the starting infections (check_start.py); err: the error of a multiplier's
     runs (check_fit_scale.py passes another). Returns (multiplier, its error, on_edge)."""
     def score(ks, reps):
         jobs = [(k, seeds, immune, r, "fit", ages) for k in ks for r in range(reps)]
         acc = {}
-        for (k, *_), (w, _, _) in zip(jobs, pool.map(_run, jobs)):
+        for (k, *_), (w, *_) in zip(jobs, pool.map(_run, jobs)):
             acc.setdefault(k, []).append(w)
         return {k: err(v) for k, v in acc.items()}
     kg = [0.5, 0.71, 1.0, 1.41, 2.0, 2.83, 4.0, 5.66]
@@ -120,6 +132,14 @@ def fit_agent(pool, immune, seeds, ages=None, err=fit_error, log=print):
         fine.update(score([x for x in ks if x not in fine], NRUN))
         k = min(fine, key=fine.get); edge = k in (ks[0], ks[-1])
         log(f"ABM  fine {it}: multiplier {k}  fit RMSE {fine[k]:.1f} (100 runs)   grid {ks[0]}-{ks[-1]}"
+            + ("   (at the edge: moving the grid)" if edge else ""))
+        if not edge: break
+    # added 2026-11-17, before the run it is used in: the 9% steps left the agent model's fit coarser than SEIR's
+    for it in range(8):
+        ks = sorted({round(k * 2 ** (i / 24), 4) for i in (-1, 0, 1)})
+        fine.update(score([x for x in ks if x not in fine], NRUN))
+        k = min(fine, key=fine.get); edge = k in (ks[0], ks[-1])
+        log(f"ABM  final {it}: multiplier {k}  fit RMSE {fine[k]:.1f} (100 runs)   grid {ks[0]}-{ks[-1]}"
             + ("   (at the edge: moving the grid)" if edge else ""))
         if not edge: break
     return k, fine[k], edge
@@ -161,11 +181,11 @@ if __name__ == "__main__":
     assert abs(fit_rmse(base.mean(0)) - e2) < 1e-9, "the forecast runs are not the fitted runs"
 
     sir_order = seir(ORDER_CUT); sir_order_lo, sir_order_hi = (seir(c) for c in ORDER_CUT_RANGE)
-    flat = np.full(NW, TARGET[FIT - 1])               # repeat the last fitted week
     err = lambda w, a, b: float(np.sqrt(np.mean((w[a:b] - TARGET[a:b]) ** 2)))
     print(f"\nRMSE, infections per week            {FIT} fitted weeks   {NW - FIT} predicted weeks")
-    for name, w in (("SEIR", sir_w), ("agent model, no change", base.mean(0)), ("agent model, Nov 18 schedules", pol.mean(0)),
-                    (f"(ref) SEIR told the order, {ORDER_CUT:.0%} cut", sir_order), ("(ref) flat line", flat)):
+    rows = [("SEIR", sir_w), ("agent model, no change", base.mean(0)), ("agent model, Nov 18 schedules", pol.mean(0))]
+    rows += [(f"(ref) SEIR told the order, {ORDER_CUT:.0%} cut", sir_order)]
+    for name, w in rows:
         print(f"  {name:36s}{err(w, 0, FIT):>14.0f}{err(w, FIT, NW):>18.0f}")
     sw = SWITCH // 7
     print(f"versions identical in the first {sw} weeks, before the change can reach reported cases: "
@@ -179,7 +199,7 @@ if __name__ == "__main__":
     np.savez(county.MAIN, target=TARGET, reported=D["reported"], detection=D["detection"],
              dates=np.array([str(x) for x in D["dates"]]), fit_weeks=FIT, mandate_week=D["mandate_week"],
              sir=sir_w, sir_order=sir_order, sir_order_lo=sir_order_lo, sir_order_hi=sir_order_hi,
-             order_cut=ORDER_CUT, flat=flat, base=base, pol=pol,
+             order_cut=ORDER_CUT, base=base, pol=pol,
              where_base=arms["baseline"]["where"], where_pol=arms["policy"]["where"],
              kappa=kappa, seeds=START_INFECTED, immune=immune, beta=beta, infectious=INFECTIOUS,
              order_effect=effect, seir_order_effect=seir_effect, run_seeds=run_seeds, n_runs=NRUN,

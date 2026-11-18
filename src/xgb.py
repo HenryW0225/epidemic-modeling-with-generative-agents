@@ -9,8 +9,9 @@ weekly infections for the 5 weeks after Michigan's Nov 18 order.
     output    cases per 100,000 h weeks later (log scale); one model for each h = 1..5
     settings  tree depth and number of trees chosen on the last 5 weeks before the order
               (validation), then refit on everything up to Nov 17; nothing after Nov 17 is used
-    scoring   forecast cases are turned into infections with the same detection rate as the
-              real data, and scored with the same error as every other model
+    scoring   forecast cases are turned into infections with the last fitted week's detection rate, the latest a
+              forecaster had on Nov 17 (the later weekly rates come from serosurveys taken after Nov 17), and scored
+              with the same error as every other model (changed 2026-11-16: it used each week's later rate)
 The order is not an input: no Michigan county had such an order in the training data.
 
 Runs in the project's native Python with XGBoost (see README):
@@ -78,7 +79,7 @@ def main(out=county.RESULTS / "xgb.npz"):
         X, y, _ = samples(rates, weeks, last_fit, h)
         m = xgb.XGBRegressor(max_depth=depth, n_estimators=trees, **FIXED).fit(X, y)
         pred_cases[F - 1 + h] = np.expm1(m.predict(x_now[None, :])[0]) * pop[fips] / 1e5
-    pred_inf = pred_cases / D["detection"]
+    pred_inf = pred_cases / D["detection"][F - 1]                 # the last fitted week's rate, as of Nov 17
     T = D["infections_est"]
     rm = float(np.sqrt(np.mean((pred_inf[F:] - T[F:]) ** 2)))
     print(f"{data.COUNTY}: XGBoost trained on {len(rates)} Michigan counties, {weeks[0]} to {last_fit}; "

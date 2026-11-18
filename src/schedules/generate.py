@@ -1,12 +1,13 @@
-"""Generate one daily schedule set per person with a local LLM.
+"""Generate each person's days with a local LLM.
 
-Per person: 4 day types x 4 health states. Each day is written as an ordered list of
-stretches, each a place and a length in minutes (the model follows lengths well, clock
-times less so, and it costs about half the tokens of a 48-item array). We turn them into
-48 half-hour blocks ourselves. run_on_gpu.sh shows how it was run.
+Per person, 14 days: an ordinary week when they are well (Monday to Sunday), a student's weekday without school, and a
+weekday and a weekend day when mildly unwell, sick and recovering. A whole week, not one typical weekday, because a
+typical day cannot show how often people do things: a twice-weekly shop becomes a daily one, and a weekly evening with
+friends disappears. Each day is an ordered list of stretches, each a place and the clock time it ends; we turn them into
+48 half-hour blocks. run_on_gpu.sh shows how it was run.
 
-The letters a person may use come from their own PUMS record, so a retiree cannot
-be placed at work and a child cannot be given a job.
+The letters a person may use come from their own PUMS record, so a retiree cannot be placed at work and a child cannot
+be given a job.
 """
 import hashlib, json, os, sys, time, collections
 from pathlib import Path
@@ -14,92 +15,94 @@ import numpy as np
 from vllm import LLM, SamplingParams
 from vllm.sampling_params import StructuredOutputsParams
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)]   # schedules/ and src/
-import pums, profiles
+import county, pums, profiles
 BLOCKS = 48                                  # 30-minute resolution
-DAYS = ["weekday", "weekday_no_school", "saturday", "sunday"]
-STATES = ["fine", "mild", "sick", "recovering"]
-LETTERS = ["H", "W", "S", "C", "T", "O", "N"]
+WEEK = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+DAYS = WEEK + ["weekday_no_school", "weekday_mild", "weekend_mild", "weekday_sick", "weekend_sick",
+               "weekday_recovering", "weekend_recovering"]       # the 14 days of a schedule file, in this order (sim.py)
+LETTERS = ["H", "W", "S", "C", "T", "O", "N", "R"]      # R: working from home (home, in the simulation)
 LIDX = {c: i for i, c in enumerate(LETTERS)}
-MINUTES = [m for m in range(30, 1441, 30)]      # 30-minute multiples
-SHOP_MAX = 240     # a single shop or errand stretch is at most 4 hours. In the 400-person check every
-                   # normal errand was 3 hours or less; the only longer ones (7.5-11 h) were mistakes
+TIMES = [f"{m // 60:02d}:{m % 60:02d}" for m in range(30, 1441, 30)]   # "00:30" ... "24:00", the end of a stretch
 
-SYS = ("Write a person's whole day as an ordered list of stretches, starting at midnight.\n"
-       "Each stretch is {\"l\": place, \"m\": minutes}. The minutes MUST add up to 1440 "
-       "(24 hours). Stretches follow one another in order, so you only give how long each "
-       "one lasts.\n"
-       "Places: H=home  W=workplace  S=school  C=shop or errand  "
+SYS = ("Write a person's days. Each day is an ordered list of stretches starting at midnight; each stretch is "
+       "{\"l\": place, \"until\": \"HH:MM\"}: where they are, and the time that stretch ends. Times are in half hours, "
+       "each later than the one before, and the last stretch of every day ends at \"24:00\".\n"
+       "Places: H=home  W=workplace  R=working from home  S=school  C=shop or errand  "
        "O=with other people away from home (visiting another home, church, a gathering, "
-       "a restaurant, group recreation or sport)  N=inside the care facility\n"
+       "a restaurant or bar, a club, group recreation or sport)  N=inside the care facility\n"
        "A walk or exercise on your own or with your household near home counts as H, not O.\n"
-       "Example for someone who starts work at 07:00 and works 8 hours:\n"
-       '  [{"l":"H","m":420},{"l":"W","m":480},{"l":"C","m":60},{"l":"H","m":480}]\n'
+       "Example of a day for someone who works from 07:00 to 15:00:\n"
+       '  [{"l":"H","until":"07:00"},{"l":"W","until":"15:00"},{"l":"H","until":"24:00"}]\n'
+       "THE DAYS\n"
+       "    monday ... sunday   an ordinary week when they are well. Their days can differ from one another, the way "
+       "this person's days really differ.\n"
+       "    weekday_no_school   (students only) a weekday when school does not meet in person: remote learning or a "
+       "school holiday. Work is unaffected.\n"
+       "    weekday_mild, weekend_mild               slightly unwell, on a weekday and at the weekend.\n"
+       "    weekday_sick, weekend_sick               feverish and clearly ill.\n"
+       "    weekday_recovering, weekend_recovering   getting better.\n"
+       "  Decide realistically what THIS person would do on each day, given their job, household and circumstances.\n"
        "RULES\n"
-       "- EVERY employed person has a W stretch on a weekday. If the description gives a "
-       "required W length in minutes, use that number.\n"
+       "- EVERY employed person works on their working days, at the times the description gives: a W stretch at the "
+       "workplace, or an R stretch on days they work from home.\n"
        "- The first stretch is H (asleep at home), unless they work nights.\n"
-       "- Make the first H stretch long enough that work begins at their stated arrival time.\n"
-       "- A school day is about 7 hours, starting around 08:00.\n"
-       "- Give 16 days: weekday, weekday_no_school, saturday, sunday, each as fine, mild, "
-       "sick and recovering.\n"
-       "    weekday            an ordinary weekday when school meets in person.\n"
-       "    weekday_no_school  a weekday when school does NOT meet in person (remote "
-       "learning or a school holiday). Work is unaffected.\n"
-       "- The four health states MUST differ:\n"
-       "    fine       their normal day.\n"
-       "    mild       slightly unwell.\n"
-       "    sick       feverish and clearly ill.\n"
-       "    recovering getting better.\n"
-       "  Decide realistically what THIS person would do in each, given their job, "
-       "household and circumstances.\n"
-       "- Nobody attends school at the weekend.\n"
-       "- Weekend work: only people whose description says they work weekends have a W "
-       "stretch on Saturday or Sunday.\n"
-       "- Church: only people whose description says they attend church go, for about "
-       "90 minutes on Sunday morning.\n"
-       "- Shops and errands happen during normal opening hours, roughly 08:00 to 21:00.\n"
-       "- Keep errands and outings realistic. On a typical day most people spend under an "
-       "hour shopping or on errands, and social visits outside the home are short and not "
-       "every day. Many days have no outings at all beyond work or school.\n"
-       "- Keep it to a handful of stretches per day.")
+       "- School meets Monday to Friday, about 7 hours from around 08:00. Nobody attends school at the weekend.\n"
+       "- Weekend work: only people whose description says they work weekends work on Saturday or Sunday.\n"
+       "- Church: only people whose description says they attend church go, for about 90 minutes on Sunday morning, "
+       "starting between 08:00 and 10:30.\n"
+       "- Shops and errands happen during normal opening hours, roughly 08:00 to 21:00; one shop or errand stretch "
+       "lasts at most 4 hours.\n"
+       "- Make each day realistic for THIS person in this situation: whether they go out at all, where, with whom, "
+       "for how long and at what time of day.")
 
 def schema_for(p, i):
-    wk = profiles.alphabet(p, i, weekend=False)
-    we = profiles.alphabet(p, i, weekend=True)
-    one = lambda letters, mins: {"type": "object", "additionalProperties": False,
-                                 "required": ["l", "m"],
-                                 "properties": {"l": {"type": "string", "enum": letters},
-                                                "m": {"type": "integer", "enum": mins}}}
-    def seg(al):
-        if "C" not in al: return one(al, MINUTES)
-        return {"anyOf": [one([x for x in al if x != "C"], MINUTES),
-                          one(["C"], [m for m in MINUTES if m <= SHOP_MAX])]}
-    day = lambda al: {"type": "object", "required": STATES, "additionalProperties": False,
-                      "properties": {s: {"type": "array", "minItems": 1, "maxItems": 12,
-                                         "items": seg(al)} for s in STATES}}
-    return {"type": "object", "required": DAYS, "additionalProperties": False,
-            "properties": {"weekday": day(wk), "weekday_no_school": day(we),
-                           "saturday": day(we), "sunday": day(we)}}
+    """The answer's form for person i: the days they need (a weekday without school only for students), each a list of
+    stretches with the places they may use (no school at the weekend or on the weekday without school)."""
+    wk, we = profiles.alphabet(p, i, weekend=False), profiles.alphabet(p, i, weekend=True)
+    stretch = lambda al: {"type": "object", "additionalProperties": False, "required": ["l", "until"],
+                          "properties": {"l": {"type": "string", "enum": al}, "until": {"type": "string", "enum": TIMES}}}
+    no_school = lambda d: d in ("saturday", "sunday", "weekday_no_school") or d.startswith("weekend")
+    days = [d for d in DAYS if d != "weekday_no_school" or p["student"][i]]
+    return {"type": "object", "required": days, "additionalProperties": False,
+            "properties": {d: {"type": "array", "minItems": 1, "maxItems": 14, "items": stretch(we if no_school(d) else wk)}
+                           for d in days}}
 
-def rasterise(segments, fallback=0):
-    """Ordered {place, minutes} stretches -> 48 half-hour blocks.
-
-    Stretches run back to back, so overlaps and zero-length gaps cannot occur.
-    Anything left over at the end of the day is spent at home."""
-    out = np.full(BLOCKS, fallback, np.int8)
-    at = 0
-    for sgm in segments:
-        try:
-            l = LIDX[sgm["l"]]; m = int(sgm["m"])
-        except Exception:
-            continue
-        if m <= 0: continue
-        n = m // 30
-        if n <= 0: continue
-        out[at: min(at + n, BLOCKS)] = l
-        at += n
-        if at >= BLOCKS: break
+def rasterise(stretches):
+    """Ordered {place, until} stretches -> 48 half-hour blocks. A day whose times do not rise cannot be read (ValueError:
+    the person is re-sampled); anything after the last stretch, if it ends before midnight, is spent at home."""
+    out = np.zeros(BLOCKS, np.int8); at = 0
+    for s in stretches:
+        end = TIMES.index(s["until"]) + 1
+        if end <= at: raise ValueError("stretch times do not rise")
+        out[at:end] = LIDX[s["l"]]; at = end
     return out
+
+def parse(text, student):
+    """One answer -> (14 days, 48 blocks). A non-student has no weekday without school (left at home; never used)."""
+    d = json.loads(text); rows = np.zeros((len(DAYS), BLOCKS), np.int8)
+    for k, name in enumerate(DAYS):
+        if name != "weekday_no_school" or student: rows[k] = rasterise(d[name])
+    return rows
+
+def load_llm(model):
+    """The model on TP GPUs (models over 24 GB need 2), and its own chat format with thinking off for models that have
+    it. Used by generate.py and retry_bad.py alike."""
+    tp = int(os.environ.get("TP", "1"))
+    from transformers import AutoConfig
+    mm = "ConditionalGeneration" in (AutoConfig.from_pretrained(model).architectures or [""])[0]   # image-capable model
+    # settings for the box: GPU_MEM (share of GPU memory vLLM may use), MAX_BATCHED (tokens per step; fewer leaves more
+    # room for answers in progress), MAX_SEQS (answers written at once); they change speed, not what the model writes
+    kw = dict(gpu_memory_utilization=float(os.environ.get("GPU_MEM", "0.92")))
+    if os.environ.get("MAX_BATCHED"): kw["max_num_batched_tokens"] = int(os.environ["MAX_BATCHED"])
+    if os.environ.get("MAX_SEQS"): kw["max_num_seqs"] = int(os.environ["MAX_SEQS"])      # answers written at once
+    llm = LLM(model=model, max_model_len=5120, tensor_parallel_size=tp, **kw,
+              **({"limit_mm_per_prompt": {"image": 0, "video": 0}} if mm else {}))           # text only
+    tok = llm.get_tokenizer()
+    def chat(system, user):
+        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        try: return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        except TypeError: return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+    return llm, chat, tp
 
 def main(n_people, model, outfile, chunk=10000, situation=""):
     pop = pums.load(target=n_people)
@@ -112,12 +115,12 @@ def main(n_people, model, outfile, chunk=10000, situation=""):
                         commute=np.array([x or "" for x in pop["commute"]]))
     print(f"saved population -> {pop_file}", flush=True)
 
-    llm = LLM(model=model, max_model_len=5120, gpu_memory_utilization=0.92)
+    llm, chat, tp = load_llm(model)
     # the checkpoint is only resumed if the model, every prompt text and the schema are unchanged
     src = b"".join(Path(m.__file__).read_bytes() for m in (pums, profiles))
-    tag = hashlib.sha256((model + "\x00" + SYS + "\x00" + situation + f"\x00shopmax{SHOP_MAX}").encode() + src).hexdigest()[:16]
+    tag = hashlib.sha256((model + "\x00" + SYS + "\x00" + situation).encode() + src).hexdigest()[:16]
     ck = outfile.with_suffix(".ckpt.npy"); st = outfile.with_suffix(".ckpt.json")
-    sched = np.zeros((pop["n"], len(DAYS), 4, BLOCKS), np.int8); done, bad = 0, []
+    sched = np.zeros((pop["n"], len(DAYS), BLOCKS), np.int8); done, bad = 0, []
     if ck.exists() and st.exists():
         state = json.load(open(st))
         if state.get("tag") == tag and int(state.get("n", -1)) == pop["n"]:
@@ -134,16 +137,13 @@ def main(n_people, model, outfile, chunk=10000, situation=""):
             ages = [int(pop["age"][i])] + [int(pop["age"][j]) for j in by[int(pop["hid"][i])] if j != i]
             txt = profiles.text(pop, i, ages)
             if situation: txt = txt + "\n\n" + situation
-            prompts.append(f"<|im_start|>system\n{SYS}<|im_end|>\n<|im_start|>user\n{txt}<|im_end|>\n<|im_start|>assistant\n")
+            prompts.append(chat(SYS, txt))
             sps.append(SamplingParams(temperature=0.9, top_p=0.95, max_tokens=3400,
                        structured_outputs=StructuredOutputsParams(json=schema_for(pop, i))))
         out = llm.generate(prompts, sps)
         for i, o in zip(idx, out):
             try:
-                d = json.loads(o.outputs[0].text)
-                for a, dd in enumerate(DAYS):
-                    for b, ss in enumerate(STATES):
-                        sched[i, a, b] = rasterise(d[dd][ss])
+                sched[i] = parse(o.outputs[0].text, bool(pop["student"][i]))
             except Exception:
                 bad.append(i); continue
             # NO post-processing: the schedule is exactly what the model wrote.
@@ -154,13 +154,23 @@ def main(n_people, model, outfile, chunk=10000, situation=""):
         rate = done / max(el, 1e-9)
         print(f"  CKPT {done:,}/{pop['n']:,}  {el/60:.1f} min  eta {(pop['n']-done)/max(rate,1e-9)/3600:.2f} h  bad={len(bad)}", flush=True)
     np.save(outfile, sched)
-    json.dump({"n": int(pop["n"]), "bad": bad[:3000], "n_bad": len(bad), "model": model,
-               "hours": (time.time()-t0)/3600, "population_file": pop_file.name},
+    import vllm, huggingface_hub
+    rev = huggingface_hub.snapshot_download(model, local_files_only=True).rstrip("/").split("/")[-1]
+    json.dump({"n": int(pop["n"]), "bad": bad[:3000], "n_bad": len(bad), "model": model, "model_revision": rev,
+               "vllm": vllm.__version__, "gpus": tp, "gpu_mem": os.environ.get("GPU_MEM", "0.92"),
+               "max_batched": os.environ.get("MAX_BATCHED", "default"), "max_seqs": os.environ.get("MAX_SEQS", "default"),
+               "hours": (time.time()-t0)/3600,
+               "population_file": pop_file.name},
               open(str(outfile) + ".meta.json", "w"))
     print(f"SAVED {outfile}  {pop['n']:,} people  bad={len(bad)}  {(time.time()-t0)/3600:.2f} h")
 
 if __name__ == "__main__":
     n = int(sys.argv[1]); model = sys.argv[2]; outfile = sys.argv[3]
+    # a file inside counties/ must belong to this run's county (COUNTY): its schedules, and its situation text
+    for f in sys.argv[3:5]:
+        parts = Path(f).resolve().parts
+        if "counties" in parts and parts[parts.index("counties") + 1] != county.NAME:
+            raise SystemExit(f"{f} is not in counties/{county.NAME}/ - refusing to write one county's schedules as another's")
     sit = open(sys.argv[4]).read().strip() if len(sys.argv) > 4 else ""
     if sit: print(f"situation ({len(sit)} chars) loaded", flush=True)
     main(n, model, outfile, situation=sit)

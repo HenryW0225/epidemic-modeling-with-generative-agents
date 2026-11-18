@@ -39,7 +39,34 @@
  "workplace_total_est": 902,
  "workplace_total_emp": 10716,
  "shop_establishments": 217,
- "source": "County Business Patterns 2020, Huron County MI (FIPS 26063): all industries; shops = retail (NAICS 44-45, 138) + food services and drinking places (722, 79)",
+ "shop_bands": [
+  {
+   "count": 95,
+   "lo": 1,
+   "hi": 4
+  },
+  {
+   "count": 54,
+   "lo": 5,
+   "hi": 9
+  },
+  {
+   "count": 47,
+   "lo": 10,
+   "hi": 19
+  },
+  {
+   "count": 18,
+   "lo": 20,
+   "hi": 49
+  },
+  {
+   "count": 3,
+   "lo": 50,
+   "hi": 99
+  }
+ ],
+ "source": "County Business Patterns 2020, Huron County MI (FIPS 26063): all industries; shops = retail (NAICS 44-45, 138) + food services and drinking places (722, 79); shop size classes from the same CBP tables (establishments by employment class, retail + food service; the few whose class CBP withholds are placed in the smallest class above the largest published one)",
  "schools": [
   {
    "name": "Harbor Beach Middle School",
