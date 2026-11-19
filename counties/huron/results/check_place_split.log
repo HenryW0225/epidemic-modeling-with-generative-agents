@@ -1,10 +1,13 @@
-Huron: fit error on the 9 weeks; rows: homes, columns: everywhere else (times the fitted multiplier 1.1892); start 36; the middle point is the main fit
+Huron: fit error on the 7 fitted weeks; rows: homes, columns: everywhere else (times the fitted multiplier 1.5376); start 36; the middle point is the main fit
             0.5   0.71    1.0   1.41    2.0
-   0.5      175    164    100    471   2160
-  0.71      174    159     83    623   2295
-   1.0      171    150     77    779   2471
-  1.41      168    134    125   1038   2654
-   2.0      161    115    219   1359   2862
-best fit 77; splits within 25% of it:
-   homes x1.0, everywhere else x1.0: fit 77, forecast with the Nov 18 schedules 234
-   homes x0.71, everywhere else x1.0: fit 83, forecast with the Nov 18 schedules 347
+   0.5       64     60     43    100    934
+  0.71       63     58     39    136   1038
+   1.0       61     55     36    189   1229
+  1.41       58     50     41    268   1520
+   2.0       55     44     60    384   1796
+best fit 36; splits within 25% of it:
+   homes x1.0, everywhere else x1.0: fit 36, forecast with the Nov 18 schedules 355
+   homes x0.71, everywhere else x1.0: fit 39, forecast with the Nov 18 schedules 417
+   homes x1.41, everywhere else x1.0: fit 41, forecast with the Nov 18 schedules 265
+   homes x0.5, everywhere else x1.0: fit 43, forecast with the Nov 18 schedules 450
+   homes x2.0, everywhere else x0.71: fit 44, forecast with the Nov 18 schedules 474

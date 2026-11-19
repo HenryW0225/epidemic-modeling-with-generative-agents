@@ -1,74 +1,241 @@
-run_all.sh started 2026-11-17 04:45 UTC, counties: sanilac huron
+run_all.sh started 2026-11-18 20:40 UTC, counties: sanilac
 git commit: none
 python3 3.11.17 numpy 2.4.6 scipy 1.17.1; xgboost 2.1.4
 code (sha256):
-  9d666178fd7d9d2d3e4651c16bd737c9a174ff32b081f8bb8f750d1b4390ef5a  run_all.sh
-  2ee9735f06b1f3a4bc400ea691179c7fdff4cd3ee33682c3ce5b5345cd128dec  src/calibrate_risk.py
-  599271fbb1f99aa104ef322892fdd26dde1cb4c229835751537b90deab18f253  src/check_fit_scale.py
-  6f1542707af4c619c9fc511fcc747056db39342b521466996e64206da77ae15f  src/check_place_split.py
-  c7711417e86d0667d2bccbe4e16d458d7eeb8e6f81d506892dd02545f9fac1a0  src/check_sar.py
-  cfda3b8cf59643e61c96bd0b6d3239418b6fc891bdfffceee02241851b336efd  src/check_seir_params.py
-  e3900661fe2289b6a49a4fd7f1030d05b96327aad630225e200af80e078c630c  src/check_start.py
-  74baeb9ef26ff63522d2314beef3c63cd4dd0331371c25d8cfb73dc9d14da44e  src/county.py
-  4b529b7af37f32795ceeb9bf08428f8f44c93b12e76b05a03fa0d945a78961b0  src/data.py
-  579ec44281d651e74c50e6fd2d096a2230ab522bd6b48c77635ad587d1c71f16  src/diagnose.py
-  35a526d8cd7760901c6e64173abcb4c0fbfcdd25e538515d5b2ebbd9a6b89ff9  src/figures.py
-  ba8151a7c429d008b2c7555b2a7aad729448e0ea54cfb0584b449d08540196e3  src/locations.py
-  089ffd41c613754358af87d717eade18618a551f8d9f86161e42a114daba0479  src/run_experiment.py
-  998ad7fc6ee4a4f03fc0750e9c0da0aae9aaa03e2807661dd4985bc9bbc94f2a  src/schedules/check_profiles.py
-  fd6818fb43790eff9b74fd2769893ec72f9931990548e48677257d9b08556111  src/schedules/compare_atus.py
-  5d55c5890441c888355d82ecea7636ce88a9626d5722befa4f3d8e47d4751448  src/schedules/gate.py
-  7c625336d31f93d7347bd1d19bd44cf9045f656ae27a3e2c54e2a0212928121b  src/schedules/generate.py
-  153275d4f5f58e3d4aad861d326a8a27b12e5fdd21c396e56bb18214ace7cf2f  src/schedules/profiles.py
-  b9edc140931888397b775eabce9b8e590445f3a02500ebac42374b43ecfa185b  src/schedules/pums.py
-  009573172d882d28888a3b98547f413029ca34a5802342c5977ccd19e53bacb7  src/schedules/retry_bad.py
-  0fb2000dc1a8d9acc9e5c52258b2dd0ffe69d4ab6746a272abb7f31e52156ca5  src/schedules/run_on_gpu.sh
-  a033e7e31af5532c8b4059f56d2802325fcbbeb100b4f6e54e0ab27fce36f9b2  src/sim.py
+  ab57ed117332ed2c37159283a87194f4270d71909284f9a57afee85e62a5543c  run_all.sh
+  163a5e98a651e25f0b9a9e8ac46c9c313f687c2141b625de6b90583728fbf671  src/calibrate_risk.py
+  4eedc21b44963b43443d535c3aa8d978c1ecec1a5ea4cadf6b06c0142ff906ef  src/check_fit_scale.py
+  f5f41ac40a754f6a337cf448b65f5ee960c5d04c8e69278d2e99fb1435d9244e  src/check_place_split.py
+  98b88756307736c6d329a03c8a814f536a07aec7dd37f8bf5605301d6d3446a1  src/check_sar.py
+  3975945bcbc611321463b60a86a8489fb94972a9e51231d094507d5fd42cf571  src/check_seir_params.py
+  3cdf9e4e34c7ea4981e68ba2aa55db23896cab65d869b223cedabde6bbc5fb36  src/check_start.py
+  564373a30ff8e57b8c9e60354e22d19d244fa7f758653620f3863bcea0595f82  src/county.py
+  64c3bfa3e12d1ab8a9e204aaeed0ab7f67024bf40a75e28900bbae2effa263e3  src/data.py
+  f3fd1a77847cbf40c2211aadfdd59f344d740b6a6ee9f19b5b4a69d52fd54d20  src/diagnose.py
+  cfa0c0e21ee3cdd4f30c9ab7c6a861113b9ded5e30132e70d4ec17db04b062f8  src/figures.py
+  c1a53c10560a251cae9daa7922f2e025d7f64e6764b572e8e776d72a931c66fc  src/locations.py
+  a7a12cfb4a1df6dec845cb312c6d9eb27d06560dde5e31e6278151af81f1a8c9  src/prepare_places.py
+  fb6f4edd439187807766653a7b608fab8b77c93fa9678a3ef3ef36454c187a98  src/run_experiment.py
+  be561f5917969c7a1e29a5b2818c4114f210af421b8a220b321af1386735e6bc  src/schedules/check_profiles.py
+  de457a42fec04ee91adf0f1657f894ae143c80dfb0329ab0649a952d01eb058c  src/schedules/compare_atus.py
+  263b2445338ed1da29eec38769847a2b9927098d0e82712adefbe996b9ded3a4  src/schedules/gate.py
+  297f95b3a2f90eb5760f96d44bc936e8d0de4f858013954fb43453b7ab254baa  src/schedules/generate.py
+  6c6609279c9311c79db8ea5f149c012062efe1c4e7610f2c04f7ec99ffcdd74f  src/schedules/merge_shards.py
+  2b48e6881a4db6c0db385cf8fca26982ea9f05d646d512d1ad827cd0768c6e28  src/schedules/places.py
+  8a780801a0aa76a606e0429cbc9659e928d717c20efff6439d3819e52cafb197  src/schedules/profiles.py
+  050cdd673ffd1f6a1d11a81891b2146ff48f9d5f8ac1820e541e90309b0c7872  src/schedules/pums.py
+  2df7d5b4da50a0c49b5214fac5e1c9a4721642c2d090104558d37b37a0a67b95  src/schedules/run_on_gpu.sh
+  71b433844a701f26c921a2f5cd86065b56530baa434281e43731de91ab74e032  src/sim.py
   dc0beb26fc95503d8b47eed0eb57858c207fc561d6856ad958bf7c317e0d7312  src/sir.py
-  a0b6bfac2ad10f0358b94a37434323e868249732f8703de8932ae8cdcb632880  src/summarize.py
-  3b6bd055485fe0fe62b3e7adbf2c953d655c4a622a29cd168ffad8ec6e6813a9  src/xgb.py
+  2d64f2fbd3824b8be45b7147bc3ad35c338c67999dcbf0b880a12367f98ddeee  src/summarize.py
+  1ec1f2e7343f288a8682fde163e4c8da25f2b194d806d0519d0b76a1b39aaa51  src/xgb.py
 inputs (md5):
-  eeea7dd860e3511342991444aef31cd4  counties/huron/data/locations.json
-  9f30d5d42c49408c1a3cf764689f2fc7  counties/huron/data/situation_fall2020.txt
-  081637c54c1aebd8a391443fd83194e1  counties/huron/data/situation_nov18.txt
   999110bebd095227ec9b00413b2d0269  counties/sanilac/data/locations.json
-  6eb6075420cded5235644b5cb8b277b9  counties/sanilac/data/situation_fall2020.txt
-  c844c7be011a7cfd43e2472373c99c23  counties/sanilac/data/situation_nov18.txt
+  361bca3b38400a7cac8bac6fa501afb5  counties/sanilac/data/places.json
+  59b2a6b7abe64686e11fa2b6437faa5b  counties/sanilac/data/situation_fall2020.txt
+  365c9ccc592a68a59852a721ccf428b3  counties/sanilac/data/situation_nov18.txt
   37a0135c1f978935f8021ad8fc3a20c0  data/atus2020/atusact-2020.zip
   e47b791ed34cbd8e4e8602556c9881a9  data/atus2020/atuscps-2020.zip
   c3e6452836f5ce73223145b977af146d  data/atus2020/atusresp-2020.zip
   52cbaf161b1fb9cba09b7323306d93de  data/atus2020/atussum-2020.zip
   fc3b91c010b6cfb46855d7f8d1684603  data/atus2020/atuswho-2020.zip
+  1edd918d800c0ab12bdde53bd1c436f2  data/diary_facts_fall2020.txt
   a55514a4335b43e40292931df027a739  data/mi_county_pop2020.csv
   c597690eeff3f1b813cee0e57509282a  data/nyt2020_mi.csv
   0465584ac5bed3535207e928fada7802  data/pums_mi01600_h.csv
   0fe3d08d2f96c1c303ca11c89bbd839f  data/pums_mi01600_p.csv
   90a8106c14da7c1f8f3a0bdb2cab6644  counties/sanilac/county.json
-  7430ffe7aecf2fc6fe40543d02119fdc  counties/sanilac/schedules/sched_base.npy
-  5afeeec92ea49bb498c059570cd10ed2  counties/sanilac/schedules/sched_base.pop.npz
-  0d19de2912b5f1f3423c1da284421848  counties/sanilac/schedules/sched_pol.npy
-  5afeeec92ea49bb498c059570cd10ed2  counties/sanilac/schedules/sched_pol.pop.npz
+  07a5eb73d45736449054123bde5b2636  counties/sanilac/schedules/sched_base.npy
+  448a196183b9b0d582ee2858e779f2eb  counties/sanilac/schedules/sched_base.pop.npz
+  007f72bd5844656eef8937c6ae6a254d  counties/sanilac/schedules/sched_pol.npy
+  448a196183b9b0d582ee2858e779f2eb  counties/sanilac/schedules/sched_pol.pop.npz
+20:48 sanilac calibrate_risk done (7 min)
+21:43 sanilac run_experiment done (55 min)
+21:43 sanilac xgb done (0 min)
+21:51 sanilac diagnose done (8 min)
+22:31 sanilac run_experiment_seeds100 done (40 min)
+22:34 sanilac check_sar done (2 min)
+22:52 sanilac check_seir_params done (18 min)
+02:40 sanilac check_start done (227 min)
+03:54 sanilac check_place_split done (74 min)
+04:24 sanilac check_fit_scale done (30 min)
+04:24 sanilac done; figures when every county is done
+run_all.sh started 2026-11-19 08:31 UTC, counties: sanilac
+git commit: none
+python3 3.11.17 numpy 2.4.6 scipy 1.17.1; xgboost 2.1.4
+code (sha256):
+  ab57ed117332ed2c37159283a87194f4270d71909284f9a57afee85e62a5543c  run_all.sh
+  163a5e98a651e25f0b9a9e8ac46c9c313f687c2141b625de6b90583728fbf671  src/calibrate_risk.py
+  4eedc21b44963b43443d535c3aa8d978c1ecec1a5ea4cadf6b06c0142ff906ef  src/check_fit_scale.py
+  f5f41ac40a754f6a337cf448b65f5ee960c5d04c8e69278d2e99fb1435d9244e  src/check_place_split.py
+  98b88756307736c6d329a03c8a814f536a07aec7dd37f8bf5605301d6d3446a1  src/check_sar.py
+  3975945bcbc611321463b60a86a8489fb94972a9e51231d094507d5fd42cf571  src/check_seir_params.py
+  3cdf9e4e34c7ea4981e68ba2aa55db23896cab65d869b223cedabde6bbc5fb36  src/check_start.py
+  564373a30ff8e57b8c9e60354e22d19d244fa7f758653620f3863bcea0595f82  src/county.py
+  64c3bfa3e12d1ab8a9e204aaeed0ab7f67024bf40a75e28900bbae2effa263e3  src/data.py
+  f3fd1a77847cbf40c2211aadfdd59f344d740b6a6ee9f19b5b4a69d52fd54d20  src/diagnose.py
+  14671bfd5f08f0ac508501122f19d30f9c50838965c0245f965c2d7e764cd46a  src/figures.py
+  c1a53c10560a251cae9daa7922f2e025d7f64e6764b572e8e776d72a931c66fc  src/locations.py
+  a7a12cfb4a1df6dec845cb312c6d9eb27d06560dde5e31e6278151af81f1a8c9  src/prepare_places.py
+  fb6f4edd439187807766653a7b608fab8b77c93fa9678a3ef3ef36454c187a98  src/run_experiment.py
+  be561f5917969c7a1e29a5b2818c4114f210af421b8a220b321af1386735e6bc  src/schedules/check_profiles.py
+  de457a42fec04ee91adf0f1657f894ae143c80dfb0329ab0649a952d01eb058c  src/schedules/compare_atus.py
+  263b2445338ed1da29eec38769847a2b9927098d0e82712adefbe996b9ded3a4  src/schedules/gate.py
+  297f95b3a2f90eb5760f96d44bc936e8d0de4f858013954fb43453b7ab254baa  src/schedules/generate.py
+  6c6609279c9311c79db8ea5f149c012062efe1c4e7610f2c04f7ec99ffcdd74f  src/schedules/merge_shards.py
+  2b48e6881a4db6c0db385cf8fca26982ea9f05d646d512d1ad827cd0768c6e28  src/schedules/places.py
+  8a780801a0aa76a606e0429cbc9659e928d717c20efff6439d3819e52cafb197  src/schedules/profiles.py
+  050cdd673ffd1f6a1d11a81891b2146ff48f9d5f8ac1820e541e90309b0c7872  src/schedules/pums.py
+  2df7d5b4da50a0c49b5214fac5e1c9a4721642c2d090104558d37b37a0a67b95  src/schedules/run_on_gpu.sh
+  71b433844a701f26c921a2f5cd86065b56530baa434281e43731de91ab74e032  src/sim.py
+  dc0beb26fc95503d8b47eed0eb57858c207fc561d6856ad958bf7c317e0d7312  src/sir.py
+  2d64f2fbd3824b8be45b7147bc3ad35c338c67999dcbf0b880a12367f98ddeee  src/summarize.py
+  1ec1f2e7343f288a8682fde163e4c8da25f2b194d806d0519d0b76a1b39aaa51  src/xgb.py
+inputs (md5):
+  999110bebd095227ec9b00413b2d0269  counties/sanilac/data/locations.json
+  361bca3b38400a7cac8bac6fa501afb5  counties/sanilac/data/places.json
+  59b2a6b7abe64686e11fa2b6437faa5b  counties/sanilac/data/situation_fall2020.txt
+  365c9ccc592a68a59852a721ccf428b3  counties/sanilac/data/situation_nov18.txt
+  37a0135c1f978935f8021ad8fc3a20c0  data/atus2020/atusact-2020.zip
+  e47b791ed34cbd8e4e8602556c9881a9  data/atus2020/atuscps-2020.zip
+  c3e6452836f5ce73223145b977af146d  data/atus2020/atusresp-2020.zip
+  52cbaf161b1fb9cba09b7323306d93de  data/atus2020/atussum-2020.zip
+  fc3b91c010b6cfb46855d7f8d1684603  data/atus2020/atuswho-2020.zip
+  1edd918d800c0ab12bdde53bd1c436f2  data/diary_facts_fall2020.txt
+  a55514a4335b43e40292931df027a739  data/mi_county_pop2020.csv
+  c597690eeff3f1b813cee0e57509282a  data/nyt2020_mi.csv
+  0465584ac5bed3535207e928fada7802  data/pums_mi01600_h.csv
+  0fe3d08d2f96c1c303ca11c89bbd839f  data/pums_mi01600_p.csv
+  90a8106c14da7c1f8f3a0bdb2cab6644  counties/sanilac/county.json
+  07a5eb73d45736449054123bde5b2636  counties/sanilac/schedules/sched_base.npy
+  448a196183b9b0d582ee2858e779f2eb  counties/sanilac/schedules/sched_base.pop.npz
+  9d0a8f3f44f9721409db6301cbddc7c7  counties/sanilac/schedules/sched_base_d2.npy
+  448a196183b9b0d582ee2858e779f2eb  counties/sanilac/schedules/sched_base_d2.pop.npz
+  007f72bd5844656eef8937c6ae6a254d  counties/sanilac/schedules/sched_pol.npy
+  448a196183b9b0d582ee2858e779f2eb  counties/sanilac/schedules/sched_pol.pop.npz
+  8efde4cfe237d4b6a7108777b7d5fe3a  counties/sanilac/schedules/sched_pol_d2.npy
+  448a196183b9b0d582ee2858e779f2eb  counties/sanilac/schedules/sched_pol_d2.pop.npz
+08:33 sanilac calibrate_risk_d2 done (2 min)
+09:24 sanilac run_experiment_d2 done (51 min)
+09:24 sanilac done; figures when every county is done
+run_all.sh started 2026-11-18 20:40 UTC, counties: huron
+git commit: none
+python3 3.11.17 numpy 2.4.6 scipy 1.17.1; xgboost 2.1.4
+code (sha256):
+  ab57ed117332ed2c37159283a87194f4270d71909284f9a57afee85e62a5543c  run_all.sh
+  163a5e98a651e25f0b9a9e8ac46c9c313f687c2141b625de6b90583728fbf671  src/calibrate_risk.py
+  4eedc21b44963b43443d535c3aa8d978c1ecec1a5ea4cadf6b06c0142ff906ef  src/check_fit_scale.py
+  f5f41ac40a754f6a337cf448b65f5ee960c5d04c8e69278d2e99fb1435d9244e  src/check_place_split.py
+  98b88756307736c6d329a03c8a814f536a07aec7dd37f8bf5605301d6d3446a1  src/check_sar.py
+  3975945bcbc611321463b60a86a8489fb94972a9e51231d094507d5fd42cf571  src/check_seir_params.py
+  3cdf9e4e34c7ea4981e68ba2aa55db23896cab65d869b223cedabde6bbc5fb36  src/check_start.py
+  564373a30ff8e57b8c9e60354e22d19d244fa7f758653620f3863bcea0595f82  src/county.py
+  64c3bfa3e12d1ab8a9e204aaeed0ab7f67024bf40a75e28900bbae2effa263e3  src/data.py
+  f3fd1a77847cbf40c2211aadfdd59f344d740b6a6ee9f19b5b4a69d52fd54d20  src/diagnose.py
+  cfa0c0e21ee3cdd4f30c9ab7c6a861113b9ded5e30132e70d4ec17db04b062f8  src/figures.py
+  c1a53c10560a251cae9daa7922f2e025d7f64e6764b572e8e776d72a931c66fc  src/locations.py
+  a7a12cfb4a1df6dec845cb312c6d9eb27d06560dde5e31e6278151af81f1a8c9  src/prepare_places.py
+  fb6f4edd439187807766653a7b608fab8b77c93fa9678a3ef3ef36454c187a98  src/run_experiment.py
+  be561f5917969c7a1e29a5b2818c4114f210af421b8a220b321af1386735e6bc  src/schedules/check_profiles.py
+  de457a42fec04ee91adf0f1657f894ae143c80dfb0329ab0649a952d01eb058c  src/schedules/compare_atus.py
+  263b2445338ed1da29eec38769847a2b9927098d0e82712adefbe996b9ded3a4  src/schedules/gate.py
+  297f95b3a2f90eb5760f96d44bc936e8d0de4f858013954fb43453b7ab254baa  src/schedules/generate.py
+  6c6609279c9311c79db8ea5f149c012062efe1c4e7610f2c04f7ec99ffcdd74f  src/schedules/merge_shards.py
+  2b48e6881a4db6c0db385cf8fca26982ea9f05d646d512d1ad827cd0768c6e28  src/schedules/places.py
+  8a780801a0aa76a606e0429cbc9659e928d717c20efff6439d3819e52cafb197  src/schedules/profiles.py
+  050cdd673ffd1f6a1d11a81891b2146ff48f9d5f8ac1820e541e90309b0c7872  src/schedules/pums.py
+  2df7d5b4da50a0c49b5214fac5e1c9a4721642c2d090104558d37b37a0a67b95  src/schedules/run_on_gpu.sh
+  71b433844a701f26c921a2f5cd86065b56530baa434281e43731de91ab74e032  src/sim.py
+  dc0beb26fc95503d8b47eed0eb57858c207fc561d6856ad958bf7c317e0d7312  src/sir.py
+  2d64f2fbd3824b8be45b7147bc3ad35c338c67999dcbf0b880a12367f98ddeee  src/summarize.py
+  1ec1f2e7343f288a8682fde163e4c8da25f2b194d806d0519d0b76a1b39aaa51  src/xgb.py
+inputs (md5):
+  eeea7dd860e3511342991444aef31cd4  counties/huron/data/locations.json
+  c3549568893366f6a9d6e9af85e66293  counties/huron/data/places.json
+  10e443aa40ad67f999649e46eb6dcc84  counties/huron/data/situation_fall2020.txt
+  dec2a4b1fb181ac656365371464c353d  counties/huron/data/situation_nov18.txt
+  37a0135c1f978935f8021ad8fc3a20c0  data/atus2020/atusact-2020.zip
+  e47b791ed34cbd8e4e8602556c9881a9  data/atus2020/atuscps-2020.zip
+  c3e6452836f5ce73223145b977af146d  data/atus2020/atusresp-2020.zip
+  52cbaf161b1fb9cba09b7323306d93de  data/atus2020/atussum-2020.zip
+  fc3b91c010b6cfb46855d7f8d1684603  data/atus2020/atuswho-2020.zip
+  1edd918d800c0ab12bdde53bd1c436f2  data/diary_facts_fall2020.txt
+  a55514a4335b43e40292931df027a739  data/mi_county_pop2020.csv
+  c597690eeff3f1b813cee0e57509282a  data/nyt2020_mi.csv
+  0465584ac5bed3535207e928fada7802  data/pums_mi01600_h.csv
+  0fe3d08d2f96c1c303ca11c89bbd839f  data/pums_mi01600_p.csv
   1ca8fa004c29546d52f49adcc373949d  counties/huron/county.json
-  3d64725f1fb3a2e6a4eda23d197947cb  counties/huron/schedules/sched_base.npy
-  27556f4ce299bc7a180b8353e545ab5e  counties/huron/schedules/sched_base.pop.npz
-  bff611cca0cbe67499a355b63685880d  counties/huron/schedules/sched_pol.npy
-  27556f4ce299bc7a180b8353e545ab5e  counties/huron/schedules/sched_pol.pop.npz
-04:46 sanilac calibrate_risk done (1 min)
-05:07 sanilac run_experiment done (21 min)
-05:07 sanilac xgb done (0 min)
-05:13 sanilac diagnose done (5 min)
-05:14 huron calibrate_risk done (1 min)
-05:34 huron run_experiment done (20 min)
-05:35 huron xgb done (0 min)
-05:39 huron diagnose done (4 min)
-05:40 sanilac check_sar done (1 min)
-05:48 sanilac check_seir_params done (7 min)
-08:25 sanilac check_start done (157 min)
-09:15 sanilac check_place_split done (49 min)
-09:39 sanilac check_fit_scale done (24 min)
-09:40 huron check_sar done (1 min)
-09:49 huron check_seir_params done (8 min)
-12:17 huron check_start done (148 min)
-13:01 huron check_place_split done (43 min)
-13:19 huron check_fit_scale done (18 min)
-13:19 all done: results/RESULTS.md
+  350d7c12f171d1596ede662957b69302  counties/huron/schedules/sched_base.npy
+  0d4c1c9964797801676457a2f7084e11  counties/huron/schedules/sched_base.pop.npz
+  1315f23fd5b71428539a3ac120673e36  counties/huron/schedules/sched_pol.npy
+  0d4c1c9964797801676457a2f7084e11  counties/huron/schedules/sched_pol.pop.npz
+20:43 huron calibrate_risk done (3 min)
+21:35 huron run_experiment done (51 min)
+21:35 huron xgb done (0 min)
+21:47 huron diagnose done (12 min)
+22:39 huron run_experiment_seeds100 done (51 min)
+22:42 huron check_sar done (3 min)
+22:56 huron check_seir_params done (14 min)
+05:22 huron check_start done (386 min)
+07:35 huron check_place_split done (132 min)
+08:35 huron check_fit_scale done (60 min)
+08:35 huron done; figures when every county is done
+run_all.sh started 2026-11-19 08:36 UTC, counties: huron
+git commit: none
+python3 3.11.17 numpy 2.4.6 scipy 1.17.1; xgboost 2.1.4
+code (sha256):
+  ab57ed117332ed2c37159283a87194f4270d71909284f9a57afee85e62a5543c  run_all.sh
+  163a5e98a651e25f0b9a9e8ac46c9c313f687c2141b625de6b90583728fbf671  src/calibrate_risk.py
+  4eedc21b44963b43443d535c3aa8d978c1ecec1a5ea4cadf6b06c0142ff906ef  src/check_fit_scale.py
+  f5f41ac40a754f6a337cf448b65f5ee960c5d04c8e69278d2e99fb1435d9244e  src/check_place_split.py
+  98b88756307736c6d329a03c8a814f536a07aec7dd37f8bf5605301d6d3446a1  src/check_sar.py
+  3975945bcbc611321463b60a86a8489fb94972a9e51231d094507d5fd42cf571  src/check_seir_params.py
+  3cdf9e4e34c7ea4981e68ba2aa55db23896cab65d869b223cedabde6bbc5fb36  src/check_start.py
+  564373a30ff8e57b8c9e60354e22d19d244fa7f758653620f3863bcea0595f82  src/county.py
+  64c3bfa3e12d1ab8a9e204aaeed0ab7f67024bf40a75e28900bbae2effa263e3  src/data.py
+  f3fd1a77847cbf40c2211aadfdd59f344d740b6a6ee9f19b5b4a69d52fd54d20  src/diagnose.py
+  14671bfd5f08f0ac508501122f19d30f9c50838965c0245f965c2d7e764cd46a  src/figures.py
+  c1a53c10560a251cae9daa7922f2e025d7f64e6764b572e8e776d72a931c66fc  src/locations.py
+  a7a12cfb4a1df6dec845cb312c6d9eb27d06560dde5e31e6278151af81f1a8c9  src/prepare_places.py
+  fb6f4edd439187807766653a7b608fab8b77c93fa9678a3ef3ef36454c187a98  src/run_experiment.py
+  be561f5917969c7a1e29a5b2818c4114f210af421b8a220b321af1386735e6bc  src/schedules/check_profiles.py
+  de457a42fec04ee91adf0f1657f894ae143c80dfb0329ab0649a952d01eb058c  src/schedules/compare_atus.py
+  263b2445338ed1da29eec38769847a2b9927098d0e82712adefbe996b9ded3a4  src/schedules/gate.py
+  297f95b3a2f90eb5760f96d44bc936e8d0de4f858013954fb43453b7ab254baa  src/schedules/generate.py
+  6c6609279c9311c79db8ea5f149c012062efe1c4e7610f2c04f7ec99ffcdd74f  src/schedules/merge_shards.py
+  2b48e6881a4db6c0db385cf8fca26982ea9f05d646d512d1ad827cd0768c6e28  src/schedules/places.py
+  8a780801a0aa76a606e0429cbc9659e928d717c20efff6439d3819e52cafb197  src/schedules/profiles.py
+  050cdd673ffd1f6a1d11a81891b2146ff48f9d5f8ac1820e541e90309b0c7872  src/schedules/pums.py
+  2df7d5b4da50a0c49b5214fac5e1c9a4721642c2d090104558d37b37a0a67b95  src/schedules/run_on_gpu.sh
+  71b433844a701f26c921a2f5cd86065b56530baa434281e43731de91ab74e032  src/sim.py
+  dc0beb26fc95503d8b47eed0eb57858c207fc561d6856ad958bf7c317e0d7312  src/sir.py
+  2d64f2fbd3824b8be45b7147bc3ad35c338c67999dcbf0b880a12367f98ddeee  src/summarize.py
+  1ec1f2e7343f288a8682fde163e4c8da25f2b194d806d0519d0b76a1b39aaa51  src/xgb.py
+inputs (md5):
+  eeea7dd860e3511342991444aef31cd4  counties/huron/data/locations.json
+  c3549568893366f6a9d6e9af85e66293  counties/huron/data/places.json
+  10e443aa40ad67f999649e46eb6dcc84  counties/huron/data/situation_fall2020.txt
+  dec2a4b1fb181ac656365371464c353d  counties/huron/data/situation_nov18.txt
+  37a0135c1f978935f8021ad8fc3a20c0  data/atus2020/atusact-2020.zip
+  e47b791ed34cbd8e4e8602556c9881a9  data/atus2020/atuscps-2020.zip
+  c3e6452836f5ce73223145b977af146d  data/atus2020/atusresp-2020.zip
+  52cbaf161b1fb9cba09b7323306d93de  data/atus2020/atussum-2020.zip
+  fc3b91c010b6cfb46855d7f8d1684603  data/atus2020/atuswho-2020.zip
+  1edd918d800c0ab12bdde53bd1c436f2  data/diary_facts_fall2020.txt
+  a55514a4335b43e40292931df027a739  data/mi_county_pop2020.csv
+  c597690eeff3f1b813cee0e57509282a  data/nyt2020_mi.csv
+  0465584ac5bed3535207e928fada7802  data/pums_mi01600_h.csv
+  0fe3d08d2f96c1c303ca11c89bbd839f  data/pums_mi01600_p.csv
+  1ca8fa004c29546d52f49adcc373949d  counties/huron/county.json
+  350d7c12f171d1596ede662957b69302  counties/huron/schedules/sched_base.npy
+  0d4c1c9964797801676457a2f7084e11  counties/huron/schedules/sched_base.pop.npz
+  9697851470d2869d418138966fd8c7a9  counties/huron/schedules/sched_base_d2.npy
+  0d4c1c9964797801676457a2f7084e11  counties/huron/schedules/sched_base_d2.pop.npz
+  1315f23fd5b71428539a3ac120673e36  counties/huron/schedules/sched_pol.npy
+  0d4c1c9964797801676457a2f7084e11  counties/huron/schedules/sched_pol.pop.npz
+  97ed78a78caa2c4c5fdc080f7f705771  counties/huron/schedules/sched_pol_d2.npy
+  0d4c1c9964797801676457a2f7084e11  counties/huron/schedules/sched_pol_d2.pop.npz
+08:39 huron calibrate_risk_d2 done (3 min)
+09:35 huron run_experiment_d2 done (55 min)
+09:35 huron done; figures when every county is done
+15:49 all done: results/RESULTS.md (figures and summary made on the Texas box from both boxes' results)

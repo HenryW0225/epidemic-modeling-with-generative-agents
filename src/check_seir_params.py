@@ -1,4 +1,4 @@
-"""Can the 9 fitted weeks pin down more of SEIR's numbers? (the professors' question)
+"""Can the 7 fitted weeks pin down more of SEIR's numbers? (the professors' question)
 
 SEIR has four: transmission rate, latent period, infectious period and the number infected at the
 start. The main run fits only the transmission rate: the periods are the agent model's and the start

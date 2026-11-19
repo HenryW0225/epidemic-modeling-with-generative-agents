@@ -17,22 +17,22 @@ SETTINGS = L.PLACES
 
 def _one(args):
     kappa, seeds, immune, seed, arm = args
-    dz = sim.Disease(kappa=kappa, seeds=seeds, initial_immune=immune)
+    dz = sim.Disease(kappa=kappa, seeds=seeds, initial_immune=immune, risk=X.G["risk"])
     kw = dict(sched_after=X.G["pol"], switch_day=X.SWITCH) if arm == "policy" else {}
-    r = sim.simulate(X.G["pop"], X.G["loc"], X.G["base"], dz, X.SIM_START, X.DAYS,
+    r = sim.simulate(X.G["pop"], X.G["base"], dz, X.SIM_START, X.DAYS,
                      rng=np.random.default_rng(seed), record_where=True, **kw)
     return r["infected_day"].astype(np.int16), r["infected_where"]
 
 def roles(pop, loc):
-    """One role per person, first match wins."""
+    """One role per person, first match wins (places of one draw, locations.assign)."""
     age = pop["age"]; emp = np.asarray(pop["employed"], bool); lives = pop["lives"]
     pt = loc["place_type"]; wt = np.where(loc["work"] >= 0, pt[np.maximum(loc["work"], 0)], -1)
-    in_class = (loc["school"] != loc["home"]) & (pt[loc["school"]] == L.SCHOOL)
-    rules = [("care-home resident, 65+", (lives == "institution") & (age >= 65)),
+    in_class = loc["school"] >= 0
+    rules = [("nursing-home resident", (lives == "institution") & (pop["place_facility"] == "nursing")),
              ("other institution resident", lives == "institution"), ("group-home resident", lives == "dorm"),
-             ("student", in_class), ("works from home", emp & np.asarray(loc["wfh"], bool)),
-             ("care-home staff", np.asarray(loc["care_staff"], bool)), ("healthcare worker", wt == L.HEALTH),
-             ("shop or restaurant worker", wt == L.SHOP), ("education worker", wt == L.SCHOOL),
+             ("student", in_class), ("works from home", emp & (pop["commute"] == "works from home")),
+             ("care-home staff", emp & (wt == L.CARE)), ("healthcare worker", emp & (wt == L.HEALTH)),
+             ("store, restaurant or recreation staff", loc["staff_of"] >= 0), ("education worker", emp & (wt == L.SCHOOL)),
              ("other worker", emp), ("under 5", age < 5), ("65+, not working", age >= 65),
              ("adult, not working", np.ones(len(age), bool))]
     out = np.full(len(age), -1)
@@ -40,28 +40,28 @@ def roles(pop, loc):
         out[(out < 0) & m] = i
     return [n for n, _ in rules], out
 
-def exposure(pop, loc, sched):
-    """Hours per person per day in each setting (fine health state, averaged over the
-    window's real calendar), and how many other people are there with you."""
+def exposure(pop, world, sched):
+    """Hours per person per day in each setting (fine health state, averaged over the window's real calendar), and how
+    many other simulated people are there with you."""
     n = len(pop["age"]); rows = np.arange(n)
     student = np.asarray(pop["student"], bool)
-    glob, _, ptype, places = sim.build_places(pop, loc, np.random.default_rng(0))
     rng = np.random.default_rng(1)
-    churchgoer = np.asarray(pop["church"], bool)
     K = len(L.PLACES); blocks = np.zeros(K); others = np.zeros(K); pb = np.zeros(K)
     for t in range(X.DAYS):
-        date = X.SIM_START + dt.timedelta(t); healthy, _, sunday = sim.day_slots(date, student)
-        day = sched[rows, healthy].astype(np.int64); key = rng.random(n)
-        cb = sim.church_blocks(day, churchgoer & sunday)
+        date = X.SIM_START + dt.timedelta(t); healthy, _ = sim.day_slots(date, student)
+        day = sched[rows, healthy].astype(np.int64); ctx = world.day(day, rng)
         for b in range(sim.BLOCKS):
-            here = sim.place_now(glob, places, day[:, b], b, cb[:, b], key); typ = ptype[here]
+            here = world.place_now(day[:, b], ctx); typ = world.ptype[here]
             cnt = np.bincount(here)
             blocks += np.bincount(typ, minlength=K)
             others += np.bincount(typ, cnt[here] - 1.0, K); pb += np.bincount(typ, minlength=K)
     hours = blocks * 0.5 / X.DAYS / n
     return hours, others / np.maximum(pb, 1)
 
-OUT_PLACES = ("work", "school", "shops and errands", "out with others")
+# the schedule letters (generate.LETTERS) of the places people go out to
+OUT_PLACES = ("work", "school", "stores and errands", "doctor", "eating out", "visits", "gatherings", "church",
+              "recreation")
+OUT_LETTERS = ((sim.W,), (sim.SC,), (sim.C,), (sim.M,), (sim.F,), (sim.V,), (sim.G,), (sim.PR,), (sim.EX,))
 
 def hours_out(pop, base, pol):
     """Average hours per day (a 7-day week of healthy days) at work, school, shops and errands, and
@@ -72,7 +72,7 @@ def hours_out(pop, base, pol):
     for tag, sched in (("fall", base), ("nov18", pol)):
         s = np.asarray(sched[keep]); week = s[:, :7].copy()             # healthy Monday to Sunday
         if tag == "nov18": week[remote, :5] = s[remote, sim.NOSCHOOL][:, None, :]
-        out[tag] = np.array([(week == L).sum((1, 2)).mean() * 0.5 / 7 for L in (sim.W, sim.SC, sim.C, sim.O)])
+        out[tag] = np.array([np.isin(week, lt).sum((1, 2)).mean() * 0.5 / 7 for lt in OUT_LETTERS])
     return out
 
 def plot(npz_path, png_path):
@@ -92,7 +92,7 @@ def plot(npz_path, png_path):
     o = np.argsort(att); ax[1].barh(np.arange(len(names)), np.array(att)[o], color=CB)
     ax[1].set_yticks(np.arange(len(names))); ax[1].set_yticklabels(np.array(names)[o])
     for i, v in enumerate(np.array(att)[o]): ax[1].text(v + 0.8, i, f"{v:.0f}%", va="center", fontsize=8.5, color=INK)
-    end = X.SIM_START + dt.timedelta(X.DAYS - 1); F = X.FIT                # the 5 predicted weeks
+    end = X.SIM_START + dt.timedelta(X.DAYS - 1); F = X.FIT                # the predicted weeks
     ax[1].set_xlabel(f"% infected, {X.SIM_START:%b %d} - {end:%b %d} (no change)"); ax[1].set_title("Who gets infected", loc="left", fontsize=11)
     diff = d["weekly_by_setting_pol"][F:].sum(0) - d["weekly_by_setting_base"][F:].sum(0)
     ax[2].barh(y, diff[keep], color=[CP if v < 0 else MUTE for v in diff[keep]])
@@ -104,14 +104,14 @@ def plot(npz_path, png_path):
 if __name__ == "__main__":
     out = str(county.RESULTS / "diagnose")
     r = np.load(county.MAIN)
-    assert np.allclose(r["risk"], sim.Disease().risk), "risk values differ from run_experiment.npz"
+    assert np.allclose(r["risk"], sim.risk_values()), "risk values differ from run_experiment.npz"
     par = (float(r["kappa"]), int(r["seeds"]), float(r["immune"]))
     with Pool(X.WORKERS, initializer=X._init) as pool:
         seeds_run = [int(x) for x in r["run_seeds"]]              # the main run's kept runs
         nrun = len(seeds_run)
         runs = {arm: pool.map(_one, [(*par, s, arm) for s in seeds_run]) for arm in ("baseline", "policy")}
     X._init()
-    pop, loc = X.G["pop"], X.G["loc"]; n = len(pop["age"])
+    pop = X.G["pop"]; n = len(pop["age"]); world = sim.World(pop, np.random.default_rng(0)); loc = world.loc
     names, role = roles(pop, loc)
     lines = []; say = lambda s="": (print(s), lines.append(s))
     say(f"Agent model, {nrun} runs per version (the main run's runs, same seeds). "
@@ -134,7 +134,7 @@ if __name__ == "__main__":
     for w in range(X.NW):
         say(f"   {str(X.D['dates'][w])[5:]:>12s}" + "".join(f"{x:>11.0f}" for x in wk["baseline"][w]))
     d = wk["policy"][X.FIT:].sum(0) - wk["baseline"][X.FIT:].sum(0)
-    say("   Nov 18 schedules minus no change, the 5 predicted weeks:" + "".join(f" {s} {x:+.0f}" for s, x in zip(SETTINGS, d)))
+    say(f"   Nov 18 schedules minus no change, the {X.NW - X.FIT} predicted weeks:" + "".join(f" {s} {x:+.0f}" for s, x in zip(SETTINGS, d)))
 
     # 2. who gets infected
     say("\n2. WHO GETS INFECTED (share of the group infected in the window)")
@@ -161,7 +161,7 @@ if __name__ == "__main__":
             f"{att['baseline'][g].mean():>11.1%}{att['policy'][g].mean():>9.1%}")
 
     # 3. time, crowding and risk per hour
-    hours, crowd = exposure(pop, loc, X.G["base"])
+    hours, crowd = exposure(pop, world, X.G["base"])
     inf_per = wk["baseline"].sum(0)
     say("\n3. TIME, CROWDING AND RISK (no change, fine health state, real calendar)")
     say(f"   {'':11s}{'hours/day':>10s}{'share of time':>15s}{'share of infections':>21s}"
@@ -175,7 +175,7 @@ if __name__ == "__main__":
     say("\n4. WHAT THE AI AGENTS CHANGED (hours per day, healthy residents, average day of the week)")
     say(f"   {'':20s}{'fall 2020':>11s}{'Nov 18':>9s}{'change':>9s}")
     for j, s in enumerate(OUT_PLACES):
-        say(f"   {s:20s}{ho['fall'][j]:>11.2f}{ho['nov18'][j]:>9.2f}{ho['nov18'][j] / ho['fall'][j] - 1:>+9.0%}")
+        say(f"   {s:20s}{ho['fall'][j]:>11.2f}{ho['nov18'][j]:>9.2f}" + (f"{ho['nov18'][j] / ho['fall'][j] - 1:>+9.0%}" if ho['fall'][j] else "      -"))
 
     Path(out + ".txt").write_text("\n".join(lines) + "\n")
     np.savez(out + ".npz", weekly_by_setting_base=wk["baseline"], weekly_by_setting_pol=wk["policy"],

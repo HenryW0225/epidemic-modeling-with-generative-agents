@@ -1,19 +1,19 @@
 Sanilac: number infected at the start (main run: 36, from the data); only the transmission level refitted
 agent model                   start  multiplier    fit   forecast, no change  forecast, Nov 18  order effect   runs
-start 2                           2       1.410     58                  1249               544        -36.2%     68
-start 4                           4       1.331     53                   997               413        -35.8%     74
-start 8                           8       1.256     56                   863               336        -36.1%     93
-start 16                         16       1.155     60                   565               219        -35.3%    100
-start 32                         32       1.029     72                   307               234        -34.2%    100
-from the data (main run)         36       1.000     77                   286               261        -34.0%    100
-start 64                         64       0.917     94                   271               327        -32.2%    100
-young adults (20-29)             36       1.000     82                   288               233        -33.0%    100
+start 2                           2       2.671     22                  1525              1188        -13.9%     69
+start 4                           4       2.378     29                  1096               817        -14.4%     90
+start 8                           8       2.119     33                   575               404        -13.8%     99
+start 16                         16       1.943     41                   377               268        -12.8%    100
+start 32                         32       1.726     49                   252               242        -12.5%    100
+from the data (main run)         36       1.629     51                   297               308        -10.5%    100
+start 64                         64       1.451     61                   362               372         -8.0%    100
+young adults (20-29)             36       1.538     53                   333               348        -10.4%    100
 
 SEIR                          start    rate/day    fit              forecast
-start 2                           2      0.3045     66                  2295
-start 4                           4      0.2833     59                  1705
-start 8                           8      0.2626     54                  1196
-start 16                         16      0.2422     55                   775
-start 32                         32      0.2220     65                   450
-from the data (main run)         36      0.2186     68                   406
-start 64                         64      0.2016     86                   266
+start 2                           2      0.3211     21                  2859
+start 4                           4      0.2922     26                  1918
+start 8                           8      0.2640     32                  1077
+start 16                         16      0.2363     40                   481
+start 32                         32      0.2084     50                   270
+from the data (main run)         36      0.2036     52                   279
+start 64                         64      0.1792     63                   381

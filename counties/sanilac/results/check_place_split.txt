@@ -1,10 +1,13 @@
-Sanilac: fit error on the 9 weeks; rows: homes, columns: everywhere else (times the fitted multiplier 1); start 36; the middle point is the main fit
+Sanilac: fit error on the 7 fitted weeks; rows: homes, columns: everywhere else (times the fitted multiplier 1.6291); start 36; the middle point is the main fit
             0.5   0.71    1.0   1.41    2.0
-   0.5      189    176    116    399   2513
-  0.71      187    171     98    537   2720
-   1.0      185    165     77    766   3009
-  1.41      180    148     94   1052   3265
-   2.0      171    123    209   1501   3590
-best fit 77; splits within 25% of it:
-   homes x1.0, everywhere else x1.0: fit 77, forecast with the Nov 18 schedules 261
-   homes x1.41, everywhere else x1.0: fit 94, forecast with the Nov 18 schedules 183
+   0.5       87     82     63    126   1031
+  0.71       86     79     55    160   1268
+   1.0       84     73     51    254   1496
+  1.41       81     66     60    365   1854
+   2.0       76     60    102    529   2383
+best fit 51; splits within 25% of it:
+   homes x1.0, everywhere else x1.0: fit 51, forecast with the Nov 18 schedules 308
+   homes x0.71, everywhere else x1.0: fit 55, forecast with the Nov 18 schedules 381
+   homes x2.0, everywhere else x0.71: fit 60, forecast with the Nov 18 schedules 423
+   homes x1.41, everywhere else x1.0: fit 60, forecast with the Nov 18 schedules 205
+   homes x0.5, everywhere else x1.0: fit 63, forecast with the Nov 18 schedules 435

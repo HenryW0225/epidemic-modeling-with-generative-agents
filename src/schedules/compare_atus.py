@@ -9,8 +9,10 @@ sample like a diary. Places, by the diary's location codes (TEWHERE):
     home              1 home or yard; -1 no location asked (sleeping, grooming, personal care)
     work              2 workplace
     school            8 school
-    shops, errands    6 grocery store, 7 other store or mall, 30 bank, 32 post office
-    with others       3 someone else's home, 4 restaurant or bar, 5 place of worship, 31 gym or health club
+    shops, errands    6 grocery store, 7 other store or mall, 30 bank, 32 post office; buying food to take away at a
+                      restaurant (activity 070103 at 4)
+    with others       3 someone else's home, 4 restaurant or bar (eating, drinking, the rest), 5 place of worship,
+                      31 gym or health club
     other             9 outdoors away from home, 10 library, 11 other place, 89 unspecified, -2/-3 unknown
     travel            12-21, 99 (the schedules have none: commuting is added in the simulation)
 Reported, by group: average hours a day in each place; the share of people who go with others or to shops at all;
@@ -28,12 +30,16 @@ import county
 PLACES = ["home", "work", "school", "shops, errands", "with others", "other", "travel"]
 CODES = {"home": [1, -1], "work": [2], "school": [8], "shops, errands": [6, 7, 30, 32], "with others": [3, 4, 5, 31],
          "other": [9, 10, 11, 89, -2, -3], "travel": list(range(12, 22)) + [99]}
-LETTER = {0: "home", 1: "work", 2: "school", 3: "shops, errands", 5: "with others", 7: "home"}   # H W S C O, R (work from home)
+# schedule letters (generate.LETTERS: H W R S C M F V G P E N) -> places; a doctor's visit (M) is "other", as in the
+# diaries (TEWHERE 11)
+LETTER = {0: "home", 1: "work", 2: "home", 3: "school", 4: "shops, errands", 5: "other", 6: "with others",
+          7: "with others", 8: "with others", 9: "with others", 10: "with others", 11: "home"}
 WORKDAYS = slice(0, 5)                                   # a schedule's healthy Monday to Friday (generate.DAYS)
 FOLDER = county.SHARED / "atus2020"
 # changed on 2026-11-12 from September 1 - December 31: that window includes the weeks after the November 18 order, and
-# the facts about autumn days in the prompt (situation_*.txt) must come from before the weeks we predict
-WINDOW = ("20200901", "20201117")
+# the facts about autumn days in the prompt must come from before the weeks we predict; changed on 2026-11-18 to end
+# on November 3, when the forecast now starts
+WINDOW = ("20200901", "20201103")
 
 def table(name):
     """One ATUS .dat file (comma separated, with a header) straight from its zip."""
@@ -57,7 +63,9 @@ def atus(metro=("2",)):
         if p is None: continue
         h, m, _ = (int(x) for x in a["TUSTARTTIM"].split(":"))
         start, dur = h * 60 + m, int(a["TUACTDUR24"])
-        p["minute"][np.arange(start, start + dur) % 1440] = code.get(int(a["TEWHERE"]), PLACES.index("other"))
+        where = int(a["TEWHERE"])
+        place = PLACES.index("shops, errands") if where == 4 and a["TRCODE"] == "070103" else code.get(where, PLACES.index("other"))
+        p["minute"][np.arange(start, start + dur) % 1440] = place
     return list(people.values())
 
 def schedules(path):
@@ -65,7 +73,7 @@ def schedules(path):
     day is one sampled day, as each diary is."""
     s = np.load(path, mmap_mode="r"); pop = np.load(Path(str(path).replace(".npy", ".pop.npz")), allow_pickle=True)
     m = (pop["lives"] == "home") & (pop["age"] >= 15)
-    code = np.array([PLACES.index(LETTER.get(b, "other")) for b in range(8)], np.int8)
+    code = np.array([PLACES.index(LETTER[b]) for b in range(12)], np.int8)
     out = []
     for i in np.flatnonzero(m):
         g = dict(age=int(pop["age"][i]), working=bool(pop["employed"][i]), student=bool(pop["student"][i]), weight=1.0)
@@ -105,6 +113,51 @@ def sunday_worship():
         if a["TUCASEID"] in sun and a["TEWHERE"] == "5": went[a["TUCASEID"]] = True
     return sum(sun[k] for k in sun if went[k]) / sum(sun.values())
 
+def facts():
+    """The numbers in the prompt's paragraph of diary facts (data/diary_facts_fall2020.txt), same diaries as atus():
+    days with time with other people away from home (someone else's home, eating or drinking at a restaurant or bar,
+    a place of worship, a gym), with picking up takeout counted as an errand as the schedules' places count it."""
+    date = {r["TUCASEID"]: r["TUDIARYDATE"] for r in table("atusresp")}
+    ppl = {s["TUCASEID"]: dict(w=float(s["TU20FWGT"]), weekend=s["TUDIARYDAY"] in ("1", "7"), work=0, work_home=0,
+                               other_home=0, eat_out=0, pickup=0, worship=0, gym=0, errand=0, away=0,
+                               others_min=np.zeros(1440, bool), errand_min=np.zeros(1440, bool))
+           for s in table("atussum") if WINDOW[0] <= date[s["TUCASEID"]] <= WINDOW[1] and s["TRHOLIDAY"] != "1"
+           and s["GTMETSTA"] == "2"}
+    for a in table("atusact"):
+        p = ppl.get(a["TUCASEID"])
+        if p is None: continue
+        where, act, dur = int(a["TEWHERE"]), a["TRCODE"], int(a["TUACTDUR24"])
+        h, m, _ = (int(x) for x in a["TUSTARTTIM"].split(":")); mins = np.arange(h * 60 + m, h * 60 + m + dur) % 1440
+        if act.startswith("05"): p["work"] += dur; p["work_home"] += dur * (where == 1)
+        if where not in (1, -1): p["away"] += dur
+        if where == 3: p["other_home"] += dur; p["others_min"][mins] = True
+        elif where == 4 and act == "070103": p["pickup"] += dur; p["errand_min"][mins] = True   # buying food to take away
+        elif where == 4: p["eat_out"] += dur; p["others_min"][mins] = True
+        elif where == 5: p["worship"] += dur; p["others_min"][mins] = True
+        elif where == 31: p["gym"] += dur; p["others_min"][mins] = True
+        elif where in (6, 7, 30, 32): p["errand"] += dur; p["errand_min"][mins] = True
+    P = list(ppl.values()); w = np.array([p["w"] for p in P]); wkd = np.array([not p["weekend"] for p in P])
+    avg = lambda x, m=None: float(np.average(np.asarray(x, float)[m], weights=w[m])) if m is not None else float(np.average(np.asarray(x, float), weights=w))
+    others = np.array([p["others_min"].sum() for p in P]); errands = np.array([p["errand_min"].sum() for p in P])
+    any_o = others > 0; any_e = errands > 0
+    by_hour = np.array([p["others_min"] for p in P])[any_o]
+    out = dict(n=len(P), n_weekday=int(wkd.sum()),
+               days_with_others=avg(any_o), weekday_with_others=avg(any_o, wkd), weekend_with_others=avg(any_o, ~wkd),
+               weekday_other_home=avg([p["other_home"] > 0 for p in P], wkd),
+               weekday_eat_out=avg([p["eat_out"] > 0 for p in P], wkd),
+               weekday_pickup_only=avg([p["pickup"] > 0 and p["eat_out"] == 0 for p in P], wkd),
+               others_under_1h=float(np.average(others[any_o] < 60, weights=w[any_o])),
+               others_1_3h=float(np.average((others[any_o] >= 60) & (others[any_o] <= 180), weights=w[any_o])),
+               others_over_3h=float(np.average(others[any_o] > 180, weights=w[any_o])),
+               others_by_period={f"{a:02d}-{b:02d}": float(np.average(by_hour[:, a * 60:b * 60].sum(1) / np.maximum(by_hour.sum(1), 1), weights=w[any_o]))
+                                 for a, b in ((4, 11), (11, 15), (15, 19), (19, 24))},
+               days_errands=avg(any_e), errands_1h_or_less=float(np.average(errands[any_e] <= 60, weights=w[any_e])),
+               days_all_home=avg([p["away"] == 0 for p in P]))
+    wk = np.array([p["work"] >= 60 for p in P]) & wkd                 # a working day: an hour of work or more
+    out["working_days_all_home"] = float(np.average([p["work_home"] == p["work"] for p in np.array(P)[wk]], weights=w[wk]))
+    out["n_working_days"] = int(wk.sum())
+    return out
+
 def work_at_home(path):
     """Workers 15-64 on weekdays: the share of their work time spent working at home, in the diaries (work activities,
     codes 05xxxx, at home) and in the schedules (R against W and R)."""
@@ -124,7 +177,7 @@ def work_at_home(path):
     s = np.load(path, mmap_mode="r"); pop = np.load(Path(str(path).replace(".npy", ".pop.npz")), allow_pickle=True)
     m = (pop["lives"] == "home") & pop["employed"] & (pop["age"] >= 15) & (pop["age"] < 65)
     wd = np.asarray(s[m][:, WORKDAYS])
-    return atus_share, float((wd == 7).sum() / max(np.isin(wd, (1, 7)).sum(), 1))
+    return atus_share, float((wd == 2).sum() / max(np.isin(wd, (1, 2)).sum(), 1))       # R against W and R
 
 # pass marks, fixed on 2026-11-11 before any schedule written with the new prompt was seen (everyone 15+, weekdays
 # and weekends): the share with any time with others or in shops within 10 points of the diaries, and the hours
@@ -177,11 +230,10 @@ def summary(path, A=None):
             with_others_any=(b["with others: any"], a["with others: any"]), with_others_hours=(b["with others"], a["with others"]),
             shop_any=(b["shops, errands: any"], a["shops, errands: any"]), shop_hours=(b["shops, errands"], a["shops, errands"]),
             away_corr=float(np.corrcoef(ra, rb)[0, 1]))
-    # Sundays at church: the schedules' churchgoers (sim.church_blocks) against diary Sundays at a place of worship
-    import sim
+    # Sundays at church: the schedules' Sundays with any church (P) against diary Sundays at a place of worship
     s = np.load(path, mmap_mode="r"); pop = np.load(Path(str(path).replace(".npy", ".pop.npz")), allow_pickle=True)
     m = (pop["lives"] == "home") & (pop["age"] >= 15)
-    out["church"] = (float(sim.church_blocks(np.asarray(s[m, 6]), pop["church"][m].astype(bool)).any(1).mean()), sunday_worship())
+    out["church"] = (float((np.asarray(s[m, 6]) == 9).any(1).mean()), sunday_worship())
     wd = np.asarray(s[pop["lives"] == "home"][:, WORKDAYS]).reshape(-1, 48); wd = wd[(wd != 0).any(1)]
     out["common_away_weekday"] = max(np.unique(wd, axis=0, return_counts=True)[1]) / len(wd)
     return out, A, B

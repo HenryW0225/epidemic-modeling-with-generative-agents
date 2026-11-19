@@ -5,7 +5,7 @@ first fitted week), random residents. Here that number is set to 2, 4, 8, 16, 32
 with everyone aged 20-29, the most-infected age group in late summer 2020 (Boehmer et al. 2020,
 MMWR 69:1404). Each time only the transmission level is refitted, exactly as in the main run
 (run_experiment.fit_agent; sir.fit for SEIR, which has no ages), and the same 100 paired runs
-forecast the 5 weeks.
+forecast the 7 weeks.
 
     COUNTY=sanilac python3 src/check_start.py      -> counties/sanilac/results/check_start.txt
 """
@@ -22,7 +22,7 @@ if __name__ == "__main__":
     r = np.load(county.MAIN); k0, s0, immune, INF = float(r["kappa"]), int(r["seeds"]), float(r["immune"]), float(r["infectious"])
     T, F, NW = X.TARGET, X.FIT, X.NW
     rm = lambda w, a, b: float(np.sqrt(np.mean((w[a:b] - T[a:b]) ** 2)))
-    effect = lambda b, p: p[:, F:].sum() / b[:, F:].sum() - 1          # over the 5 predicted weeks, as in the main run
+    effect = lambda b, p: p[:, F:].sum() / b[:, F:].sum() - 1          # over the 7 predicted weeks, as in the main run
     lines = []; say = lambda s: (print(s, flush=True), lines.append(s))
     say(f"{data.COUNTY}: number infected at the start (main run: {s0}, from the data); only the transmission level refitted")
     say(f"{'agent model':28s}{'start':>7s}{'multiplier':>12s}{'fit':>7s}{'forecast, no change':>22s}{'forecast, Nov 18':>18s}"
@@ -32,7 +32,7 @@ if __name__ == "__main__":
         for name, seeds, ages in variants + [("young adults (20-29)", s0, (20, 29))]:
             k = k0 if ages is None and seeds == s0 else \
                 X.fit_agent(pool, immune, seeds, ages=ages, log=lambda m: print("   " + m, flush=True))[0]
-            arms = {arm: np.vstack([x[0] for x in pool.map(X._run, [(k, seeds, immune, i, arm, ages) for i in range(X.NRUN)])])
+            arms = {arm: np.vstack([x[0] for x in pool.map(X._run, [(k, seeds, immune, i, arm, ages) for i in range(X.SEED0, X.SEED0 + X.NRUN)])])
                     for arm in ("baseline", "policy")}
             keep = X.alive(arms["baseline"]); b, p = arms["baseline"][keep], arms["policy"][keep]   # as run_experiment
             say(f"{name:28s}{seeds:>7d}{k:>12.3f}{rm(b.mean(0), 0, F):>7.0f}{rm(b.mean(0), F, NW):>22.0f}"

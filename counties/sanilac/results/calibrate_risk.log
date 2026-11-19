@@ -1,10 +1,12 @@
-home        SAR 21.1% -> risk  0.3331 per day together   (17,577 contact pairs)
-work        SAR  1.9% -> risk  0.1924 per day together   (12,413 contact pairs)
-healthcare  SAR  3.6% -> risk  0.3771 per day together   (2,558 contact pairs)
-school      SAR  0.7% -> risk  0.4287 per day together   (29,225 contact pairs)
-shop        SAR  1.2% -> risk  1.4408 per day together   (36,533 contact pairs)
-gathering   SAR  5.9% -> risk 13.3993 per day together   (111,728 contact pairs)
-church      SAR  1.2% -> risk  1.8893 per day together   (1,393 contact pairs)
-car         SAR  5.0% -> risk  6.9229 per day together   (330 contact pairs)
-care home   same as home -> risk  0.3331
--> /root/epi/counties/sanilac/results/risk_values.json
+home        SAR 21.1% -> risk   0.3837 per day together   (17,585 contact pairs)
+work        SAR  1.9% -> risk   0.2273 per day together   (8,676 contact pairs)
+healthcare  SAR  3.6% -> risk   4.3414 per day together   (3,051 contact pairs)
+school      SAR  0.7% -> risk   0.4818 per day together   (26,045 contact pairs)
+store       SAR  1.2% -> risk   1.9651 per day together   (42,519 contact pairs)
+restaurant  SAR  1.2% -> risk   1.7435 per day together   (14,833 contact pairs)
+gathering   SAR  5.9% -> risk   1.6800 per day together   (56,988 contact pairs)
+church      SAR  1.2% -> risk   1.6539 per day together   (1,611 contact pairs)
+recreation  SAR  1.2% -> risk   2.1384 per day together   (8,209 contact pairs)
+car         SAR  5.0% -> risk   2.8624 per day together   (482 contact pairs)
+care home   same as home -> risk   0.3837
+-> /root/epi_v2/counties/sanilac/results/risk_values.json

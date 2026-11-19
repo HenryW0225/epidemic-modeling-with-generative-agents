@@ -21,7 +21,9 @@ COUNTY, POP = _settings["name"], int(_settings["population"])
 VOTE = _settings.get("vote_2020")             # 2020 presidential vote (Michigan Manual), for caution (pums.py)
 CENSUS = _settings["census_2020"]             # 2020 Census profile the population is weighted to (pums.py)
 
-SCHED_BASE = SCHEDULES / "sched_base.npy"     # fall 2020
-SCHED_POL = SCHEDULES / "sched_pol.npy"       # after reading the Nov 18 order
-POP_FILE = SCHEDULES / "sched_base.pop.npz"   # the residents both were written for
-MAIN = RESULTS / "run_experiment.npz"         # the fitted models and forecasts (run_experiment.py)
+DRAW = int(os.environ.get("DRAW", "1"))       # which draw of the schedules (1: main; 2: the same prompts, other seeds)
+_d = "" if DRAW == 1 else f"_d{DRAW}"
+SCHED_BASE = SCHEDULES / f"sched_base{_d}.npy"     # fall 2020
+SCHED_POL = SCHEDULES / f"sched_pol{_d}.npy"       # after reading the Nov 18 order
+POP_FILE = SCHEDULES / "sched_base.pop.npz"   # the residents and places every set was written for
+MAIN = RESULTS / f"run_experiment{_d}.npz"    # the fitted models and forecasts (run_experiment.py)

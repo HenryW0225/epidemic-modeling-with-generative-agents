@@ -1,128 +1,142 @@
+The prompt tests of version 2 (gate.py), as each GPU box wrote them: the Texas box ran the fall halves, the Los
+Angeles box the November 18 halves; the final test is the last one on each (PROJECT_HISTORY.md section 8).
+
+########## Texas box
 ==============================================================
-GATE  fall2020   (1000 people, 99.6% parsed)
+GATE  sanilac base   (1000 people, 100.0% parsed)
   employed with no weekday work    0.0%   need < 8%
-  correlation with ACS hours       0.92   need > 0.70
-  error per person                 0.76 h/day
-  share with the same day          6.0%   need < 15%  (weekdays with time away)
-  most common weekday, all days   20.2%   (reported only; usually a day at home)
-  students at school, school day  99.0%   need > 70%  (7.7 h)
+  correlation with ACS hours       0.86   need > 0.70
+  error per person                 0.98 h/day
+  share with the same day          2.6%   need < 15%  (weekdays with time away)
+  most common weekday, all days   14.0%   (reported only; usually a day at home)
+  students at school, school day  99.9%   need > 70%  (7.1 h)
   students at school, no-school    0.0%   need < 5%
-  workers working a weekend day   27.9%   need 20%-45%  (BLS 31%)
-  weekday shops + outings          1.18 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
-  out Sun 08-13, churchgoers     100.0%   need > 60%
-  out Sun 08-13, everyone else    11.0%   need < 30%
+  workers working a weekend day   37.8%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          1.58 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
+  churchgoers at church Sunday    99.2%   need > 60%
+  healthy days with (reported only): store 32%  doctor 0%  restaurant 17%  visit 22%  gathering 6%  recreation 4%
+  healthy days with any outing    61.0%   1.77 h a day   Thanksgiving with others 73%
+  work while sick (reported only) in-person 2%  other 1%
+  VERDICT: PASS
+==============================================================
+==============================================================
+GATE  sanilac pol   (1000 people, 100.0% parsed)
+  employed with no weekday work    0.0%   need < 8%
+  correlation with ACS hours       0.77   need > 0.70
+  error per person                 1.14 h/day
+  share with the same day          2.0%   need < 15%  (weekdays with time away)
+  most common weekday, all days   12.5%   (reported only; usually a day at home)
+  students at school, school day  94.3%   need > 70%  (6.4 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   40.1%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          1.66 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
+  churchgoers at church Sunday    99.2%   need > 60%
+  healthy days with (reported only): store 37%  doctor 0%  restaurant 17%  visit 22%  gathering 6%  recreation 4%
+  healthy days with any outing    62.6%   1.81 h a day   Thanksgiving with others 67%
+  work while sick (reported only) in-person 2%  other 1%
+  VERDICT: PASS
+==============================================================
+==============================================================
+GATE  sanilac base (profile first)   (1000 people, 100.0% parsed; 9 needed asking again, 0 still unreadable)
+  employed with no weekday work    0.3%   need < 8%
+  correlation with ACS hours       0.65   need > 0.70
+  error per person                 1.41 h/day
+  share with the same day          2.3%   need < 15%  (weekdays with time away)
+  most common weekday, all days   13.0%   (reported only; usually a day at home)
+  students at school, school day  97.6%   need > 70%  (7.0 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   38.7%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          1.67 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
+  churchgoers at church Sunday   100.0%   need > 60%
+  healthy days with (reported only): store 38%  doctor 0%  restaurant 13%  visit 19%  gathering 7%  recreation 6%
+  healthy days with any outing    64.0%   1.83 h a day   Thanksgiving with others 73%
   work while sick (reported only) in-person 0%  other 0%
-  VERDICT: PASS
+  VERDICT: FAIL
 ==============================================================
 ==============================================================
-GATE  nov18   (1000 people, 99.7% parsed)
-  employed with no weekday work    0.2%   need < 8%
-  correlation with ACS hours       0.95   need > 0.70
-  error per person                 0.71 h/day
-  share with the same day          5.8%   need < 15%  (weekdays with time away)
-  most common weekday, all days   22.2%   (reported only; usually a day at home)
-  students at school, school day  95.8%   need > 70%  (7.4 h)
-  students at school, no-school    0.0%   need < 5%
-  workers working a weekend day   29.6%   need 20%-45%  (BLS 31%)
-  weekday shops + outings          0.85 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
-  out Sun 08-13, churchgoers      98.6%   need > 60%
-  out Sun 08-13, everyone else     8.3%   need < 30%
-  work while sick (reported only) in-person 0%  other 1%
-  VERDICT: PASS
-==============================================================
-==============================================================
-GATE  nov18_1in400   (1000 people, 99.8% parsed)
+GATE  sanilac base (changed, rules first)   (1000 people, 100.0% parsed; 6 needed asking again, 0 still unreadable)
   employed with no weekday work    0.0%   need < 8%
-  correlation with ACS hours       0.94   need > 0.70
-  error per person                 0.71 h/day
-  share with the same day          4.7%   need < 15%  (weekdays with time away)
-  most common weekday, all days   22.6%   (reported only; usually a day at home)
-  students at school, school day  96.2%   need > 70%  (7.4 h)
+  correlation with ACS hours       0.78   need > 0.70
+  error per person                 1.15 h/day
+  share with the same day          2.5%   need < 15%  (weekdays with time away)
+  most common weekday, all days   12.9%   (reported only; usually a day at home)
+  students at school, school day  98.1%   need > 70%  (7.0 h)
   students at school, no-school    0.0%   need < 5%
-  workers working a weekend day   29.5%   need 20%-45%  (BLS 31%)
-  weekday shops + outings          0.80 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
-  out Sun 08-13, churchgoers     100.0%   need > 60%
-  out Sun 08-13, everyone else     8.4%   need < 30%
-  work while sick (reported only) in-person 0%  other 1%
+  workers working a weekend day   39.0%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          1.75 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
+  churchgoers at church Sunday   100.0%   need > 60%
+  healthy days with (reported only): store 37%  doctor 0%  restaurant 15%  visit 21%  gathering 7%  recreation 7%
+  healthy days with any outing    64.0%   1.93 h a day   Thanksgiving with others 75%
+  work while sick (reported only) in-person 2%  other 2%
   VERDICT: PASS
 ==============================================================
+
+########## Los Angeles box
 ==============================================================
-GATE  nov18_1in200   (1000 people, 99.8% parsed)
+GATE  sanilac base (first prompt)   (1000 people, 98.9% parsed)
   employed with no weekday work    0.0%   need < 8%
-  correlation with ACS hours       0.88   need > 0.70
-  error per person                 0.78 h/day
-  share with the same day          5.5%   need < 15%  (weekdays with time away)
-  most common weekday, all days   22.3%   (reported only; usually a day at home)
-  students at school, school day  94.6%   need > 70%  (7.3 h)
+  correlation with ACS hours       0.50   need > 0.70
+  error per person                 2.52 h/day
+  share with the same day          3.1%   need < 15%  (weekdays with time away)
+  most common weekday, all days   16.3%   (reported only; usually a day at home)
+  students at school, school day  97.6%   need > 70%  (7.0 h)
   students at school, no-school    0.0%   need < 5%
-  workers working a weekend day   28.3%   need 20%-45%  (BLS 31%)
-  weekday shops + outings          0.85 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
-  out Sun 08-13, churchgoers     100.0%   need > 60%
-  out Sun 08-13, everyone else     9.2%   need < 30%
-  work while sick (reported only) in-person 1%  other 0%
-  VERDICT: PASS
-==============================================================
-==============================================================
-GATE  nov18_1in100   (1000 people, 99.6% parsed)
-  employed with no weekday work    0.0%   need < 8%
-  correlation with ACS hours       0.90   need > 0.70
-  error per person                 0.74 h/day
-  share with the same day          5.5%   need < 15%  (weekdays with time away)
-  most common weekday, all days   22.2%   (reported only; usually a day at home)
-  students at school, school day  92.2%   need > 70%  (7.1 h)
-  students at school, no-school    0.0%   need < 5%
-  workers working a weekend day   28.0%   need 20%-45%  (BLS 31%)
-  weekday shops + outings          0.85 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
-  out Sun 08-13, churchgoers      99.3%   need > 60%
-  out Sun 08-13, everyone else     8.7%   need < 30%
-  work while sick (reported only) in-person 0%  other 1%
-  VERDICT: PASS
-==============================================================
-==============================================================
-GATE  nov18_1in400   (1000 people, 99.5% parsed)
-  employed with no weekday work    0.2%   need < 8%
-  correlation with ACS hours       0.94   need > 0.70
-  error per person                 0.70 h/day
-  share with the same day          5.1%   need < 15%  (weekdays with time away)
-  most common weekday, all days   23.0%   (reported only; usually a day at home)
-  students at school, school day  94.7%   need > 70%  (7.1 h)
-  students at school, no-school    0.0%   need < 5%
-  workers working a weekend day   27.9%   need 20%-45%  (BLS 31%)
-  weekday shops + outings          0.81 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
-  out Sun 08-13, churchgoers      98.6%   need > 60%
-  out Sun 08-13, everyone else     8.7%   need < 30%
+  workers working a weekend day   40.3%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          1.37 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
+  churchgoers at church Sunday   100.0%   need > 60%
+  healthy days with (reported only): store 28%  doctor 0%  restaurant 13%  visit 19%  gathering 5%  recreation 3%
+  healthy days with any outing    54.9%   1.52 h a day   Thanksgiving with others 71%
   work while sick (reported only) in-person 0%  other 0%
-  VERDICT: PASS
+  VERDICT: FAIL
 ==============================================================
 ==============================================================
-GATE  nov18_1in200   (1000 people, 99.6% parsed)
+GATE  sanilac pol (first prompt)   (1000 people, 99.2% parsed)
   employed with no weekday work    0.0%   need < 8%
-  correlation with ACS hours       0.94   need > 0.70
-  error per person                 0.73 h/day
-  share with the same day          5.9%   need < 15%  (weekdays with time away)
-  most common weekday, all days   23.6%   (reported only; usually a day at home)
-  students at school, school day  93.1%   need > 70%  (7.2 h)
+  correlation with ACS hours       0.50   need > 0.70
+  error per person                 2.44 h/day
+  share with the same day          2.1%   need < 15%  (weekdays with time away)
+  most common weekday, all days   14.7%   (reported only; usually a day at home)
+  students at school, school day  84.8%   need > 70%  (5.8 h)
   students at school, no-school    0.0%   need < 5%
-  workers working a weekend day   27.9%   need 20%-45%  (BLS 31%)
-  weekday shops + outings          0.75 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
-  out Sun 08-13, churchgoers      99.3%   need > 60%
-  out Sun 08-13, everyone else     8.9%   need < 30%
-  work while sick (reported only) in-person 0%  other 0%
-  VERDICT: PASS
+  workers working a weekend day   40.3%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          1.45 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
+  churchgoers at church Sunday   100.0%   need > 60%
+  healthy days with (reported only): store 32%  doctor 0%  restaurant 12%  visit 20%  gathering 6%  recreation 4%
+  healthy days with any outing    57.6%   1.60 h a day   Thanksgiving with others 66%
+  work while sick (reported only) in-person 2%  other 0%
+  VERDICT: FAIL
 ==============================================================
 ==============================================================
-GATE  nov18_1in100   (1000 people, 99.6% parsed)
-  employed with no weekday work    0.2%   need < 8%
-  correlation with ACS hours       0.94   need > 0.70
-  error per person                 0.71 h/day
-  share with the same day          6.0%   need < 15%  (weekdays with time away)
-  most common weekday, all days   22.9%   (reported only; usually a day at home)
-  students at school, school day  94.4%   need > 70%  (7.3 h)
+GATE  sanilac pol (profile first)   (1000 people, 100.0% parsed; 15 needed asking again, 0 still unreadable)
+  employed with no weekday work    0.3%   need < 8%
+  correlation with ACS hours       0.66   need > 0.70
+  error per person                 1.32 h/day
+  share with the same day          1.7%   need < 15%  (weekdays with time away)
+  most common weekday, all days   10.0%   (reported only; usually a day at home)
+  students at school, school day  91.6%   need > 70%  (6.2 h)
   students at school, no-school    0.0%   need < 5%
-  workers working a weekend day   28.4%   need 20%-45%  (BLS 31%)
-  weekday shops + outings          0.80 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
-  out Sun 08-13, churchgoers     100.0%   need > 60%
-  out Sun 08-13, everyone else    10.1%   need < 30%
-  work while sick (reported only) in-person 0%  other 1%
+  workers working a weekend day   38.2%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          1.69 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
+  churchgoers at church Sunday   100.0%   need > 60%
+  healthy days with (reported only): store 43%  doctor 0%  restaurant 12%  visit 18%  gathering 5%  recreation 7%
+  healthy days with any outing    65.3%   1.79 h a day   Thanksgiving with others 58%
+  work while sick (reported only) in-person 3%  other 2%
+  VERDICT: FAIL
+==============================================================
+==============================================================
+GATE  sanilac pol (changed, rules first)   (1000 people, 100.0% parsed; 11 needed asking again, 0 still unreadable)
+  employed with no weekday work    0.0%   need < 8%
+  correlation with ACS hours       0.80   need > 0.70
+  error per person                 1.03 h/day
+  share with the same day          2.8%   need < 15%  (weekdays with time away)
+  most common weekday, all days   15.2%   (reported only; usually a day at home)
+  students at school, school day  91.1%   need > 70%  (5.9 h)
+  students at school, no-school    0.0%   need < 5%
+  workers working a weekend day   40.8%   need 20%-45%  (BLS 31%)
+  weekday shops + outings          1.50 h  need < 1.8 h  (ATUS autumn 2020: 1.2 h)
+  churchgoers at church Sunday   100.0%   need > 60%
+  healthy days with (reported only): store 39%  doctor 0%  restaurant 11%  visit 18%  gathering 4%  recreation 6%
+  healthy days with any outing    58.6%   1.65 h a day   Thanksgiving with others 58%
+  work while sick (reported only) in-person 1%  other 1%
   VERDICT: PASS
 ==============================================================

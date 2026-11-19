@@ -9,15 +9,18 @@ import numpy as np
 ROOT = Path(os.environ.get("FACTS_ROOT") or Path(__file__).resolve().parent.parent)   # FACTS_ROOT: a copy, for testing
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "src" / "schedules")]
 COUNTIES = ("Sanilac", "Huron")
-GROUPS = {"home": ["home", "care home"], "gatherings": ["gathering", "church"], "shops": ["shop"],
-          "work, school, other": ["work", "healthcare", "school", "car"]}       # as Figure 2
+GROUPS = {"home and care homes": ["home", "care home"], "visits and gatherings": ["gathering"], "eating out": ["restaurant"],
+          "stores, church, recreation": ["store", "church", "recreation"],
+          "work, school, health care, car": ["work", "healthcare", "school", "car"]}       # as Figure 3 (figures.py)
+OUT_WITH_OTHERS = (6, 7, 8, 9, 10)          # generate.LETTERS: F V G P E (eating out, visits, gatherings, church, recreation)
+SCHOOL = 3
 
 def modules(name):
     """The project's modules for one county (county.py reads COUNTY when it is loaded, and so do the modules using it)."""
     import importlib
     os.environ["COUNTY"] = name.lower()
-    import county, pums, locations, profiles, gate, compare_atus
-    for m in (county, pums, locations, profiles, gate, compare_atus): importlib.reload(m)
+    import county, pums, locations, places, profiles, gate, compare_atus
+    for m in (county, pums, locations, places, profiles, gate, compare_atus): importlib.reload(m)
     return county, pums, locations, profiles, gate, compare_atus
 
 def rmse(w, T, a, b): return float(np.sqrt(np.mean((w[a:b] - T[a:b]) ** 2)))
@@ -73,8 +76,7 @@ def out_with_others(name):
     week, Monday to Sunday, as diagnose.py counts hours."""
     s = np.load(ROOT / "counties" / name.lower() / "schedules" / "sched_base.npy", mmap_mode="r")
     p = np.load(ROOT / "counties" / name.lower() / "schedules" / "sched_base.pop.npz", allow_pickle=True)
-    O = 5                                                                         # sim.O
-    def hours(m): return float(((np.asarray(s[m, :7]) == O).sum((1, 2)) * 0.5 / 7).mean())     # healthy Monday to Sunday
+    def hours(m): return float((np.isin(np.asarray(s[m, :7]), OUT_WITH_OTHERS).sum((1, 2)) * 0.5 / 7).mean())
     return dict(group_home=round(hours(p["lives"] == "dorm"), 2), other_adults=round(hours((p["lives"] == "home") & (p["age"] >= 18)), 2),
                 group_home_median_age=int(np.median(p["age"][p["lives"] == "dorm"])))
 
@@ -84,44 +86,65 @@ def schedules(name):
     _, _, _, _, gate, _ = modules(name)
     S = ROOT / "counties" / name.lower() / "schedules"; pop = dict(np.load(S / "sched_base.pop.npz", allow_pickle=True))
     out = {}
-    for v in ("base", "pol"):
+    for v in ("base", "pol", "base_d2", "pol_d2"):
+        if not (S / f"sched_{v}.npy.meta.json").exists(): continue
         m = json.loads((S / f"sched_{v}.npy.meta.json").read_text()); tries = [int(x) for x in m.get("resampled", {}).values()]
         ok = np.ones(len(pop["age"]), bool); ok[np.array(m["bad"], dtype=int)] = False
-        out[v] = dict(hours=round(float(m["hours"]), 1), resampled=len(tries), most_tries=max(tries, default=0),
-                      unparsed=int(m["n_bad"]), model=m["model"], revision=m.get("model_revision"), vllm=m.get("vllm"),
-                      gate={k: round(float(x), 6) for k, x in gate.measures(np.load(S / f"sched_{v}.npy"), pop, ok).items()})
+        out[v] = dict(hours=round(sum(float(x["hours"]) for x in m.get("shards", [])), 1), resampled=len(tries),
+                      most_tries=max(tries, default=0), unparsed=int(m["n_bad"]), model=m["model"],
+                      revision=m.get("model_revision"), vllm=m.get("vllm"),
+                      gate={k: round(float(x), 6) for k, x in gate.measures(np.load(S / f"sched_{v}.npy"), pop, ok).items()}
+                            if (S / f"sched_{v}.npy").exists() else None)          # None: the set itself not copied here
     return out
+
+def world_of(p):
+    """The fixed places saved with the population (schedules/places.py), as places.assign returns them."""
+    return {k[len("place_"):]: p[k] for k in p if k.startswith("place_")}
 
 def people(name):
     """The model's residents against the county's 2020 Census profile (the targets of pums.census_weights), the traits
-    added to their records, and the places locations.assign builds for them (seed 1, as in every experiment)."""
+    added to their records, their fixed real places, and the places of one run (locations.assign, seed 0, as
+    calibrate_risk.py uses)."""
     county, pums, L, _, _, _ = modules(name)
+    import places as PL
     p = dict(np.load(county.POP_FILE, allow_pickle=True)); age, lives = p["age"], p["lives"]
     home, inst, dorm = lives == "home", lives == "institution", lives == "dorm"
     _, inv, size = np.unique(p["hid"][home], return_inverse=True, return_counts=True)
     kids, old = np.bincount(inv, weights=age[home] < 18) > 0, np.bincount(inv, weights=age[home] >= 65) > 0
     model = dict(households=int(len(size)), under18=float((age < 18).mean()), age65=float((age >= 65).mean()),
                  with_children=float(kids.mean()), alone65=float(((size == 1) & old).mean()))
-    loc = L.assign(p, np.random.default_rng(1)); pt = loc["place_type"]
-    grade = np.asarray(p["grade"]).astype(int) - 2; grade = np.where(grade < -1, np.clip(age - 5, -1, 12), grade)  # as assign
-    pupil = p["student"] & ~inst; coll = pupil & (grade > 12)
+    P = PL.load(); w = world_of(p); fips = P["fips"]
+    loc = L.assign(p, np.random.default_rng(0), P); pt = loc["place_type"]
     worker = p["employed"] & home; caution = p["caution"][home | dorm]; college = p["college_mode"][p["college_mode"] >= 0]
-    return dict(model={k: round(v, 6) for k, v in model.items()}, census=county.CENSUS, median_age=float(np.median(age)),
+    wb = w["work_block"]; wfh = p["employed"] & (p["commute"] == "works from home")
+    at_home = p["employed"] & w["self_employed"] & ~wfh & (wb == w["home_block"])     # as locations.py and profiles.py
+    goes = p["employed"] & ~wfh & ~at_home & (wb != "")
+    outside = goes & np.array([not x.startswith(fips) for x in wb])
+    grade = np.asarray(p["grade"]).astype(int)
+    pupil = p["student"] & ~inst & (grade <= 14); coll = p["student"] & ~inst & (grade >= 15)
+    v = loc["venues"]; g = loc["group_hh"]
+    group_people = [int(sum(np.bincount(loc["hh"])[h] for h in row if h >= 0)) for row in g]
+    return dict(model={k: round(x, 6) for k, x in model.items()}, census=county.CENSUS, median_age=float(np.median(age)),
                 vote=county.VOTE, caution_mix=[round(float(x), 6) for x in pums.caution_mix()],
                 caution_drawn=[round(float(x), 6) for x in np.bincount(caution, minlength=5) / len(caution)],
                 caution_words=list(pums.CAUTION), caution_answer=list(pums.CAUTION_ANSWER),
                 church=round(float(p["church"][home].mean()), 6), weekend_work=round(float(p["weekend_work"][worker].mean()), 6),
                 no_car=round(float(p["no_car"][home].mean()), 6), errands=round(float(p["errands_difficulty"][home & (age >= 15)].mean()), 6),
                 college_mode=[round(float(x), 6) for x in np.bincount(college, minlength=3) / max(len(college), 1)],
-                care_home=int((inst & (age >= 65)).sum()), care_buildings=int(len(np.unique(loc["home"][inst & (age >= 65)]))),
-                other_institution=int((inst & (age < 65)).sum()), group_home=int(dorm.sum()),
-                nursing_staff=int(loc["care_staff"].sum()), employers=int(L.LOC["workplace_total_est"]),
-                employees=int(L.LOC["workplace_total_emp"]), work_teams=int((pt == L.WORK).sum()),
-                health_teams=int((pt == L.HEALTH).sum()), shops=int(L.LOC["shop_establishments"]),
-                schools=len(L.LOC["schools"]), enrolment=int(sum(s["enrollment"] for s in L.LOC["schools"])),
-                pupils=int((pupil & (grade <= 12)).sum()), college=int(coll.sum()), classrooms=int((pt == L.SCHOOL).sum()),
-                college_classes=int(len(np.unique(loc["school"][coll]))), workers=int(p["employed"].sum()),
-                works_from_home=int(loc["wfh"].sum()))
+                blocks=len(P["blocks"]), blocks_with_homes=int(sum(1 for x in P["blocks"].values() if x["occupied"] > 0)),
+                farm=round(float(p["farm"][home].mean()), 6),
+                nursing=int((inst & (age >= 65)).sum()), other_institution=int((inst & (age < 65)).sum()),   # as locations.py places them
+                group_home=int(dorm.sum()), workers=int(p["employed"].sum()),
+                works_from_home=int(wfh.sum()), works_at_home=int(at_home.sum()),
+                works_away=int(goes.sum()), works_outside=int(outside.sum()),
+                self_employed=int(w["self_employed"].sum()), carpool=int((p["jwrip"] >= 2).sum()),
+                work_teams=int((pt == L.WORK).sum()), stores=len(v["store"]["blocks"]), restaurants=len(v["restaurant"]["blocks"]),
+                recreation=len(v["recreation"]["blocks"]), clinics=len(v["medical"]["blocks"]),
+                schools=len({int(x) for x in w["school"] if x >= 0}), pupils=int(pupil.sum()),
+                private_elsewhere=int((w["school"] == -2).sum()), college=int(coll.sum()),
+                classrooms=int((pt == L.SCHOOL).sum()), social_groups=len(g),
+                social_group_people=round(float(np.mean(group_people)), 1), congregations=int(loc["n_congregations"]),
+                cars=int((pt == L.CAR).sum()))
 
 def spread(name):
     """How the fall schedules differ between people: adults at home (18+) by the days of their healthy week with time
@@ -129,23 +152,19 @@ def spread(name):
     by how they take their classes."""
     S = ROOT / "counties" / name.lower() / "schedules"
     s = np.load(S / "sched_base.npy", mmap_mode="r"); p = np.load(S / "sched_base.pop.npz", allow_pickle=True)
-    O, SC = 5, 2                                                                  # generate.LETTERS
     adult = (p["lives"] == "home") & (p["age"] >= 18)
-    days = (np.asarray(s[adult, :7]) == O).any(2).sum(1)
+    days = np.isin(np.asarray(s[adult, :7]), OUT_WITH_OTHERS).any(2).sum(1)
     caution = p["caution"][adult]
     coll = (p["lives"] == "home") & (p["college_mode"] >= 0)
-    hrs = (np.asarray(s[coll, :5]) == SC).sum(2).mean(1) * 0.5
+    hrs = (np.asarray(s[coll, :5]) == SCHOOL).sum(2).mean(1) * 0.5
     return dict(no_outing=round(float((days == 0).mean()), 6), days_out=round(float(days.mean()), 2),
                 days_by_caution=[round(float(days[caution == k].mean()), 2) for k in range(5)],
                 none_by_caution=[round(float((days[caution == k] == 0).mean()), 6) for k in range(5)],
                 college_hours=[round(float(hrs[p["college_mode"][coll] == k].mean()), 2) for k in range(3)])
 
-NO_FACTS = "counties/sanilac/schedules/gate/test_week_qwen3.8-27b.npy"   # 2026-11-11 test: a week per person, rules only
-
 def diaries(A=None):
-    """The fall schedules of both counties against the fall 2020 time-use diaries (compare_atus.summary); and the
-    November 11 test on the gate's 1,000 Sanilac people whose prompt had no facts from the diaries (the reason the
-    final prompt has them)."""
+    """The fall schedules of both counties against the fall 2020 time-use diaries (compare_atus.summary), and the
+    numbers in the prompt's paragraph of diary facts (compare_atus.facts)."""
     out = {}
     for name in COUNTIES:
         county, _, _, _, _, ca = modules(name)
@@ -153,9 +172,23 @@ def diaries(A=None):
         s["marks"] = [dict(name=a, ok=bool(b), value=c) for a, b, c in s["marks"]]
         out[name] = s
     _, _, _, _, _, ca = modules("Sanilac")
-    s, A, _ = ca.summary(ROOT / NO_FACTS, A)
-    out["no_facts"] = {k: s[k] for k in ("weekday", "weekend", "church", "work_at_home")}
-    out["no_facts"]["marks_passed"] = sum(bool(m[1]) for m in s["marks"]); out["no_facts"]["marks"] = len(s["marks"])
+    out["facts"] = {k: (round(v, 6) if isinstance(v, float) else v) for k, v in ca.facts().items()}
+    out["window"] = list(ca.WINDOW)
+    return out
+
+def stability(name):
+    """The whole fit and forecast again: with seeds 100-199 (other starting infections and places), and with the second
+    draw of the schedules (its own place risks)."""
+    d = results(name); out = {}
+    for tag, f in (("seeds100", "run_experiment_seeds100.npz"), ("draw2", "run_experiment_d2.npz")):
+        if not (d / f).exists(): continue
+        r = np.load(d / f); T, F, NW = r["target"], int(r["fit_weeks"]), len(r["target"])
+        b, pl = r["base"][:, F:].sum(1), r["pol"][:, F:].sum(1); on = b > 0
+        out[tag] = dict(kappa=round(float(r["kappa"]), 4), runs=int(r["base"].shape[0]),
+                        rmse={k: dict(fit=round(rmse(w, T, 0, F)), pred=round(rmse(w, T, F, NW)))
+                              for k, w in (("agent", r["base"].mean(0)), ("agent_order", r["pol"].mean(0)))},
+                        order_effect=round(float(r["order_effect"]) * 100, 1),
+                        runs_lower=round(float(np.mean(pl[on] < b[on])) * 100))
     return out
 
 def county(name):
@@ -169,6 +202,9 @@ def county(name):
     share = base_w.sum(0) / base_w.sum(); change = pol_w[F:].sum(0) - base_w[F:].sum(0)
     b, p = r["base"][:, F:].sum(1), r["pol"][:, F:].sum(1); on = b > 0
     peak = int(np.argmax(T))
+    # the forecast weeks before the order can reach reported cases: where the two versions' runs are still identical
+    pre = next(k for k in range(NW) if not np.array_equal(r["base"][:, k], r["pol"][:, k]))
+    assert F < pre < NW and np.array_equal(r["base"][:, :pre], r["pol"][:, :pre])
     rng = np.random.default_rng(0); boot = {"agent": [], "agent_order": [], "effect": []}   # the 100 runs resampled, 2,000 times
     for _ in range(2000):
         i = rng.integers(0, len(r["pol"]), len(r["pol"]))
@@ -179,8 +215,10 @@ def county(name):
         reported=[int(v) for v in r["reported"]], detection=[round(float(v), 3) for v in r["detection"]],
         real=[round(float(v)) for v in T],
         forecast={k: [None if np.isnan(v) else round(float(v)) for v in w] for k, w in models.items()},
-        rmse={k: dict(fit=None if k == "xgb" else round(rmse(w, T, 0, F)), pred=round(rmse(w, T, F, NW)))
+        rmse={k: dict(fit=None if k == "xgb" else round(rmse(w, T, 0, F)), pred=round(rmse(w, T, F, NW)),
+                      before=round(rmse(w, T, F, pre)), after=round(rmse(w, T, pre, NW)))
               for k, w in models.items()},
+        weeks_before_order=pre - F, first_order_week=str(r["dates"][pre]),
         resampled={k: [round(float(v), 1 if k == "effect" else None) for v in np.percentile(x, [2.5, 97.5])] for k, x in boot.items()},
         band=dict(lo=[round(float(v)) for v in lo], hi=[round(float(v)) for v in hi]),
         immune=round(float(r["immune"]) * 100, 2), start=int(r["seeds"]), beta=round(float(r["beta"]), 4),
@@ -200,14 +238,14 @@ def county(name):
                       for g, ms in GROUPS.items()},
         where_total_change=round(float(change.sum())),
         where_change={s: round(float(v)) for s, v in zip(S, change)},
-        hours={str(pl): dict(fall=round(float(a), 2), nov18=round(float(c), 2), change=round((float(c) / float(a) - 1) * 100))
+        hours={str(pl): dict(fall=round(float(a), 2), nov18=round(float(c), 2), change=round((float(c) / float(a) - 1) * 100) if float(a) > 0 else None)
                for pl, a, c in zip(dg["hours_places"], dg["hours_fall"], dg["hours_nov18"])},
         who=parse_who((d / "diagnose.txt").read_text()), out_with_others=out_with_others(name), schedules=schedules(name),
         check_start=parse_start((d / "check_start.txt").read_text()),
         check_seir_params=parse_seir_params((d / "check_seir_params.txt").read_text()),
         check_place_split=parse_place_split((d / "check_place_split.txt").read_text()),
         check_sar=parse_sar((d / "check_sar.txt").read_text()),
-        check_fit_scale=parse_fit_scale((d / "check_fit_scale.txt").read_text()))
+        check_fit_scale=parse_fit_scale((d / "check_fit_scale.txt").read_text()), stability=stability(name))
 
 def run_record():
     t = (ROOT / "results" / "run_all.log").read_text()
@@ -217,23 +255,27 @@ def run_record():
                 minutes=sum(int(s[2]) for s in steps), steps=[dict(county=s[0], step=s[1], minutes=int(s[2])) for s in steps])
 
 def prompts():
-    import collections, ast
+    """The prompt as the model read it: the general part, the diary facts, both situations, and the profiles of three
+    residents (a worker, a retiree, a high-school student), from the files the schedules were written from."""
+    import ast, collections
     _, _, _, profiles, _, _ = modules("Sanilac")
+    import places as PL
     gen = (ROOT / "src" / "schedules" / "generate.py").read_text()
-    system = ast.literal_eval(re.search(r"SYS = (\(.*?\))\n\ndef schema_for", gen, re.S).group(1))
+    system = ast.literal_eval(re.search(r"SYS = (\(.*?\))\n\ndef no_school", gen, re.S).group(1))
     p = dict(np.load(ROOT / "counties" / "sanilac" / "schedules" / "sched_base.pop.npz", allow_pickle=True)); n = len(p["age"])
+    P = PL.load(); w = world_of(p)
     hh = collections.defaultdict(list)
-    for i, h in enumerate(p["hid"]): hh[int(h)].append(i)
+    for i, h in enumerate(p["hid"]):
+        if p["lives"][i] == "home": hh[int(h)].append(i)
     home = lambda i: p["lives"][i] == "home"
     picks = [next(i for i in range(n) if home(i) and p["employed"][i] and p["essential"][i] and 30 <= p["age"][i] <= 55
                   and p["hours"][i] >= 35 and p["arrive"][i] >= 0 and not p["weekend_work"][i]),
              next(i for i in range(n) if home(i) and p["age"][i] >= 65 and not p["employed"][i]),
              next(i for i in range(n) if home(i) and p["student"][i] and 15 <= p["age"][i] <= 17 and 11 <= p["grade"][i] <= 14)]
     data = ROOT / "counties" / "sanilac" / "data"
-    return dict(system=system, fall=(data / "situation_fall2020.txt").read_text().strip(),
-                nov18=(data / "situation_nov18.txt").read_text().strip(),
-                examples=[profiles.text(p, i, [int(p["age"][i])] + [int(p["age"][j]) for j in hh[int(p["hid"][i])] if j != i])
-                          for i in picks])
+    return dict(system=system, diary=(ROOT / "data" / "diary_facts_fall2020.txt").read_text().strip(),
+                fall=(data / "situation_fall2020.txt").read_text().strip(), nov18=(data / "situation_nov18.txt").read_text().strip(),
+                examples=[profiles.text(p, i, [j for j in hh[int(p["hid"][i])] if j != i], P, w) for i in picks])
 
 if __name__ == "__main__":
     facts = {name: dict(county(name), people=people(name), spread=spread(name)) for name in COUNTIES}

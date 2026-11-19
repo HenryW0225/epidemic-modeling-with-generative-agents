@@ -1,8 +1,8 @@
 Huron: fitting criterion (start 36 from the data; fit and forecast errors on the usual scale)
 criterion       model                     fitted   fit  forecast  forecast, Nov 18  order effect  runs
-least squares   SEIR                      0.2158    66       252
-least squares   SEIR told the order       0.2158    66       180
-least squares   agent model               1.1892    77       200               234        -33.2%   100
-log scale       SEIR                      0.1949   107       352
-log scale       SEIR told the order       0.1949   107       410
-log scale       agent model               1.0000   121       437               485        -32.1%   100
+least squares   SEIR                      0.1903    38       358
+least squares   SEIR told the order       0.1903    38       396
+least squares   agent model               1.5376    36       336               355        -10.1%   100
+log scale       SEIR                      0.1723    44       460
+log scale       SEIR told the order       0.1723    44       475
+log scale       agent model               1.4513    40       412               423         -8.7%   100

@@ -1,56 +1,68 @@
 {
   "home": {
-    "rate": 0.3331,
+    "rate": 0.3837,
     "sar_target": 0.211,
     "source": "Thompson et al. 2021, Clin Infect Dis 73:e754, Table 1: households",
-    "contact_pairs": 17577
+    "contact_pairs": 17585
   },
   "care home": {
-    "rate": 0.3331,
+    "rate": 0.3837,
     "sar_target": null,
     "source": "no pooled SAR exists (Thompson et al. 2021); residents live there, so same as home",
     "contact_pairs": 0
   },
   "work": {
-    "rate": 0.1924,
+    "rate": 0.2273,
     "sar_target": 0.019,
     "source": "Thompson et al. 2021: workplaces",
-    "contact_pairs": 12413
+    "contact_pairs": 8676
   },
   "healthcare": {
-    "rate": 0.3771,
+    "rate": 4.3414,
     "sar_target": 0.036,
     "source": "Thompson et al. 2021: healthcare settings",
-    "contact_pairs": 2558
+    "contact_pairs": 3051
   },
   "school": {
-    "rate": 0.4287,
+    "rate": 0.4818,
     "sar_target": 0.007,
     "source": "Hershow et al. 2021, MMWR 70:442: elementary schools with masks",
-    "contact_pairs": 29225
+    "contact_pairs": 26045
   },
-  "shop": {
-    "rate": 1.4408,
+  "store": {
+    "rate": 1.9651,
     "sar_target": 0.012,
     "source": "Thompson et al. 2021: casual close contacts",
-    "contact_pairs": 36533
+    "contact_pairs": 42519
+  },
+  "restaurant": {
+    "rate": 1.7435,
+    "sar_target": 0.012,
+    "source": "Thompson et al. 2021: casual close contacts (the people at other tables and the staff)",
+    "contact_pairs": 14833
   },
   "gathering": {
-    "rate": 13.3993,
+    "rate": 1.68,
     "sar_target": 0.059,
     "source": "Thompson et al. 2021: social gatherings with family and friends",
-    "contact_pairs": 111728
+    "contact_pairs": 56988
   },
   "church": {
-    "rate": 1.8893,
+    "rate": 1.6539,
     "sar_target": 0.012,
     "source": "Thompson et al. 2021: casual close contacts (a congregation is mostly casual contact)",
-    "contact_pairs": 1393
+    "contact_pairs": 1611
+  },
+  "recreation": {
+    "rate": 2.1384,
+    "sar_target": 0.012,
+    "source": "Thompson et al. 2021: casual close contacts",
+    "contact_pairs": 8209
   },
   "car": {
-    "rate": 6.9229,
+    "rate": 2.8624,
     "sar_target": 0.05,
     "source": "Thompson et al. 2021: travel",
-    "contact_pairs": 330
+    "contact_pairs": 482
   }
 }

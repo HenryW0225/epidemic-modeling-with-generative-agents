@@ -1,10 +1,12 @@
-home        SAR 21.1% -> risk  0.2868 per day together   (15,000 contact pairs)
-work        SAR  1.9% -> risk  0.1954 per day together   (13,555 contact pairs)
-healthcare  SAR  3.6% -> risk  0.3846 per day together   (2,347 contact pairs)
-school      SAR  0.7% -> risk  0.3845 per day together   (22,534 contact pairs)
-shop        SAR  1.2% -> risk  1.3490 per day together   (33,473 contact pairs)
-gathering   SAR  5.9% -> risk 12.0436 per day together   (103,154 contact pairs)
-church      SAR  1.2% -> risk  1.9096 per day together   (1,288 contact pairs)
-car         SAR  5.0% -> risk  6.0762 per day together   (254 contact pairs)
-care home   same as home -> risk  0.2868
--> /root/epi/counties/huron/results/risk_values.json
+home        SAR 21.1% -> risk   0.3188 per day together   (15,009 contact pairs)
+work        SAR  1.9% -> risk   0.2272 per day together   (8,611 contact pairs)
+healthcare  SAR  3.6% -> risk   3.3737 per day together   (1,876 contact pairs)
+school      SAR  0.7% -> risk   0.4210 per day together   (19,827 contact pairs)
+store       SAR  1.2% -> risk   3.2695 per day together   (69,565 contact pairs)
+restaurant  SAR  1.2% -> risk   1.7625 per day together   (14,617 contact pairs)
+gathering   SAR  5.9% -> risk   1.6194 per day together   (53,302 contact pairs)
+church      SAR  1.2% -> risk   1.5032 per day together   (1,391 contact pairs)
+recreation  SAR  1.2% -> risk   2.0459 per day together   (7,815 contact pairs)
+car         SAR  5.0% -> risk   2.0930 per day together   (439 contact pairs)
+care home   same as home -> risk   0.3188
+-> /root/epi_v2/counties/huron/results/risk_values.json

@@ -1,0 +1,68 @@
+{
+  "home": {
+    "rate": 0.3777,
+    "sar_target": 0.211,
+    "source": "Thompson et al. 2021, Clin Infect Dis 73:e754, Table 1: households",
+    "contact_pairs": 17586
+  },
+  "care home": {
+    "rate": 0.3777,
+    "sar_target": null,
+    "source": "no pooled SAR exists (Thompson et al. 2021); residents live there, so same as home",
+    "contact_pairs": 0
+  },
+  "work": {
+    "rate": 0.2212,
+    "sar_target": 0.019,
+    "source": "Thompson et al. 2021: workplaces",
+    "contact_pairs": 8598
+  },
+  "healthcare": {
+    "rate": 4.5744,
+    "sar_target": 0.036,
+    "source": "Thompson et al. 2021: healthcare settings",
+    "contact_pairs": 2939
+  },
+  "school": {
+    "rate": 0.463,
+    "sar_target": 0.007,
+    "source": "Hershow et al. 2021, MMWR 70:442: elementary schools with masks",
+    "contact_pairs": 25616
+  },
+  "store": {
+    "rate": 1.9937,
+    "sar_target": 0.012,
+    "source": "Thompson et al. 2021: casual close contacts",
+    "contact_pairs": 43882
+  },
+  "restaurant": {
+    "rate": 1.7468,
+    "sar_target": 0.012,
+    "source": "Thompson et al. 2021: casual close contacts (the people at other tables and the staff)",
+    "contact_pairs": 14159
+  },
+  "gathering": {
+    "rate": 1.6778,
+    "sar_target": 0.059,
+    "source": "Thompson et al. 2021: social gatherings with family and friends",
+    "contact_pairs": 57420
+  },
+  "church": {
+    "rate": 1.6565,
+    "sar_target": 0.012,
+    "source": "Thompson et al. 2021: casual close contacts (a congregation is mostly casual contact)",
+    "contact_pairs": 1557
+  },
+  "recreation": {
+    "rate": 2.1463,
+    "sar_target": 0.012,
+    "source": "Thompson et al. 2021: casual close contacts",
+    "contact_pairs": 8108
+  },
+  "car": {
+    "rate": 3.0292,
+    "sar_target": 0.05,
+    "source": "Thompson et al. 2021: travel",
+    "contact_pairs": 508
+  }
+}

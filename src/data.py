@@ -6,6 +6,8 @@ Michigan serosurvey against Michigan's own reported cases, interpolated per date
 take about two weeks after infection to show up, and cases are reported about 10 days after
 infection (REPORT_LAG), so a survey taken on day t is compared with the cases reported by day
 t - 4: both count the people infected before about day t - 14. Nothing in this file is fitted.
+The rates use every survey round, including those published after the forecast starts: the same
+for every model (the data as finally published, not as known at the time).
 """
 import csv, datetime as dt
 import numpy as np
@@ -16,9 +18,10 @@ STATE_POP = 10_077_331             # Michigan, 2020 Census
 START = dt.date(2020, 9, 16)       # weeks run Wednesday to Tuesday, aligned with the order
 END   = dt.date(2020, 12, 22)      # ends before the Dec 21 easing and Christmas can show up in cases
 MANDATE = dt.date(2020, 11, 18)    # Michigan's "pause" order (MDHHS, Nov 15), the single change
-FIT_END = MANDATE                  # fit on every week before the order (Sep 16 - Nov 17); because cases are
-                                   # reported ~10 days after infection, the last ~10 days of pre-order
-                                   # infections are still unseen, and the peak comes after the order
+FIT_END = MANDATE - dt.timedelta(days=14)   # the forecast starts two weeks before the order: every model is fitted
+                                   # on the 7 weeks Sep 16 - Nov 3 and forecasts the 7 weeks Nov 4 - Dec 22, so the
+                                   # first weeks of the forecast test the fall schedules alone (with the 10-day reporting
+                                   # delay, the order shows in reported cases from about Nov 28)
 # Days from infection to a reported case: about 5 to symptoms (Lauer et al. 2020, median 5.1; the
 # model's own latent + presymptomatic stages), a median 3-4 from symptoms to a test (CDC MMWR 2020:
 # 4 days from onset to specimen collection for health care personnel; outpatients felt unwell for

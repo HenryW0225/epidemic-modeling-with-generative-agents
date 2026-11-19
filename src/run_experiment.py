@@ -1,29 +1,33 @@
-"""The experiment: fit every model on the 9 weeks before Michigan's Nov 18 order, then forecast
-the 5 weeks after it without seeing them.
+"""The experiment: fit every model on the 7 weeks Sep 16 - Nov 3, then forecast the 7 weeks Nov 4 - Dec 22 without
+seeing them. Michigan's order took effect on Nov 18, two weeks into the forecast.
 
 Taken from the data, the same for every model: weekly infections (reported cases / detection rate),
 the share already immune, and the number infected at the start (the data's estimate of infections in
 the first fitted week); the 10-day reporting delay comes from published delays (data.py). Each model then fits ONE number by least
-squares on the same 9 weeks:
+squares on the same 7 weeks:
     agent model          the multiplier on every place's risk (fit_agent). 100 runs per version,
                          paired by random seed, so the version with the Nov 18 schedules is identical
-                         to the one without until Nov 18
+                         to the one without until Nov 18. Every run draws its own details of the places
+                         (who works, studies and socialises with whom: locations.py) and its own starting
+                         infections from its seed
     SEIR                 the transmission rate, with the agent model's disease periods (sir.fit)
     SEIR told the order  reference: the fitted SEIR with transmission cut from Nov 18 by a published
                          effect size (fixed in advance)
     (XGBoost is trained separately, on every Michigan county: src/xgb.py)
-Scores: RMSE in weekly infections on the 9 fitted weeks and on the 5 predicted weeks, and the
-order's effect on infections over the same 5 predicted weeks. Infections are simulated from 10 days
+Scores: RMSE in weekly infections on the 7 fitted weeks and on the 7 predicted weeks, and the
+order's effect on infections over the predicted weeks. Infections are simulated from 10 days
 before the first reported week (data.REPORT_LAG).
 
     COUNTY=sanilac python3 src/run_experiment.py      -> counties/sanilac/results/run_experiment.npz
+Stability: SEED0=100 runs seeds 100-199 instead (run_experiment_seeds100.npz); DRAW=2 uses the second draw of the
+schedules (run_experiment_d2.npz, with risk_values_d2.json from calibrate_risk.py run on that draw).
 """
 import datetime as dt, os, sys, time
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import county, data, locations, sim, sir
+import county, data, sim, sir
 
 def _cpus():
     """CPUs this process may use: a container's CPU quota when it has one (Linux cgroup v2: a rented box can report
@@ -37,7 +41,8 @@ def _cpus():
     return os.cpu_count()
 
 WORKERS = max(2, _cpus() - 2)                 # parallel simulations
-NRUN = 100                                   # runs per version: seeds 0-99, for the fit and the forecast
+NRUN = 100                                   # runs per version, for the fit and the forecast
+SEED0 = int(os.environ.get("SEED0", "0"))      # their seeds: SEED0 .. SEED0 + 99
 D = data.load()
 TARGET = D["infections_est"]; NW = len(TARGET); FIT = D["fit_weeks"]
 DAYS = NW * 7
@@ -53,23 +58,25 @@ START_INFECTED = int(round(TARGET[0]))
 # (Brauner et al. 2021, Science 371:eabd9338; 41 countries, spring 2020). Fixed in advance, not fitted.
 ORDER_CUT, ORDER_CUT_RANGE = 0.18, (-0.08, 0.40)
 G = {}
+OUT = county.MAIN if SEED0 == 0 else county.MAIN.with_name(county.MAIN.stem + f"_seeds{SEED0}.npz")
 
 def _init():
-    """Each worker loads the county's residents, places and the schedule sets once."""
+    """Each worker loads the county's residents (with their fixed places) and the schedule sets once."""
     pop = dict(np.load(county.POP_FILE, allow_pickle=True)); pop["n"] = len(pop["age"])
     G["pop"] = pop
-    G["loc"] = locations.assign(pop, np.random.default_rng(1))
     G["base"] = sim.load_schedules(county.SCHED_BASE)
     G["pol"] = sim.load_schedules(county.SCHED_POL)
+    G["risk"] = sim.risk_values()
 
 def _weekly(r):
     return r["daily_infections"][:DAYS].reshape(NW, 7).sum(1)
 
 def _run(args):
     kappa, seeds, immune, seed, arm, *ages = args          # ages: optional (lo, hi) of the starting infections
-    dz = sim.Disease(kappa=kappa, seeds=seeds, initial_immune=immune, seed_ages=ages[0] if ages else None)
+    dz = sim.Disease(kappa=kappa, seeds=seeds, initial_immune=immune, seed_ages=ages[0] if ages else None,
+                     risk=G["risk"])
     kw = dict(sched_after=G["pol"], switch_day=SWITCH) if arm == "policy" else {}
-    r = sim.simulate(G["pop"], G["loc"], G["base"], dz, SIM_START, DAYS,
+    r = sim.simulate(G["pop"], G["base"], dz, SIM_START, DAYS,
                      rng=np.random.default_rng(seed), record_where=(arm != "fit"), **kw)
     return _weekly(r), r["where"], r["attack"]
 
@@ -104,15 +111,15 @@ def fit_agent(pool, immune, seeds, ages=None, err=fit_error, log=print):
     """Least squares on the fitted weeks for the agent model's one fitted number, the multiplier on every
     place's risk, with `seeds` infected at the start. The model is random, so a multiplier's error is that
     of the mean of its runs (leaving out runs that died out, see alive):
-        coarse  0.5 to 5.66 in steps of x1.41, the first 20 runs (seeds 0-19), widened if the best is at an end
-        fine    steps of 9% (2^(1/8)) around the best, all 100 runs (seeds 0-99, the runs the forecast uses,
+        coarse  0.5 to 5.66 in steps of x1.41, the first 20 runs (seeds SEED0 to SEED0 + 19), widened if the best is at an end
+        fine    steps of 9% (2^(1/8)) around the best, all 100 runs (the runs the forecast uses,
                 so the error of the fit is the one reported), moved until the best is inside
         final   steps of 3% (2^(1/24)) around that best, all 100 runs, moved until the best is inside: the
                 multiplier is then known to about 1.5%, close to SEIR's, which is solved exactly
     ages: optional age range of the starting infections (check_start.py); err: the error of a multiplier's
     runs (check_fit_scale.py passes another). Returns (multiplier, its error, on_edge)."""
     def score(ks, reps):
-        jobs = [(k, seeds, immune, r, "fit", ages) for k in ks for r in range(reps)]
+        jobs = [(k, seeds, immune, SEED0 + r, "fit", ages) for k in ks for r in range(reps)]
         acc = {}
         for (k, *_), (w, *_) in zip(jobs, pool.map(_run, jobs)):
             acc.setdefault(k, []).append(w)
@@ -168,9 +175,9 @@ if __name__ == "__main__":
         print(f"ABM  fitted: multiplier {kappa}  fit RMSE {e2:.1f}   {'(AT THE GRID EDGE - check)' if edge else ''}")
         # ---- the same 100 runs per version, paired by seed; runs whose outbreak died out before the last
         # fitted week are dropped from both (the versions are identical until the change, so they drop the same)
-        res = {arm: pool.map(_run, [(kappa, START_INFECTED, immune, r, arm) for r in range(NRUN)])
+        res = {arm: pool.map(_run, [(kappa, START_INFECTED, immune, SEED0 + r, arm) for r in range(NRUN)])
                for arm in ("baseline", "policy")}
-    keep = alive(np.vstack([x[0] for x in res["baseline"]])); run_seeds = np.flatnonzero(keep)
+    keep = alive(np.vstack([x[0] for x in res["baseline"]])); run_seeds = SEED0 + np.flatnonzero(keep)
     print(f"ABM  runs that died out before the last fitted week (dropped): {NRUN - keep.sum()} of {NRUN}")
     arms = {}
     for arm, rr in res.items():
@@ -196,12 +203,12 @@ if __name__ == "__main__":
     print(f"effect of the order on infections over the {NW - FIT} predicted weeks: agent model {effect:+.1%} "
           f"(lower in {np.mean(p_tot[on] < b_tot[on]):.0%} of the {on.sum()} kept runs); "
           f"SEIR told an {ORDER_CUT:.0%} cut in transmission {seir_effect:+.1%}")
-    np.savez(county.MAIN, target=TARGET, reported=D["reported"], detection=D["detection"],
+    np.savez(OUT, target=TARGET, reported=D["reported"], detection=D["detection"],
              dates=np.array([str(x) for x in D["dates"]]), fit_weeks=FIT, mandate_week=D["mandate_week"],
              sir=sir_w, sir_order=sir_order, sir_order_lo=sir_order_lo, sir_order_hi=sir_order_hi,
              order_cut=ORDER_CUT, base=base, pol=pol,
              where_base=arms["baseline"]["where"], where_pol=arms["policy"]["where"],
              kappa=kappa, seeds=START_INFECTED, immune=immune, beta=beta, infectious=INFECTIOUS,
              order_effect=effect, seir_order_effect=seir_effect, run_seeds=run_seeds, n_runs=NRUN,
-             lag=LAG, risk=np.array(sim.Disease().risk), places=np.array(sim.PLACES))
-    print(f"saved {county.MAIN}   [{(time.time()-t0)/60:.0f} min]")
+             lag=LAG, risk=np.array(sim.Disease().risk), places=np.array(sim.PLACES), seed0=SEED0, draw=county.DRAW)
+    print(f"saved {OUT}   [{(time.time()-t0)/60:.0f} min]")

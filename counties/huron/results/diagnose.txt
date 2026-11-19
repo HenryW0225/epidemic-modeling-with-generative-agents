@@ -1,71 +1,78 @@
-Agent model, 100 runs per version (the main run's runs, same seeds). kappa 1.1892, start 36
-risk per day together, before kappa: home 0.2868, care home 0.2868, work 0.1954, healthcare 0.3846, school 0.3845, shop 1.349, gathering 12.0436, church 1.9096, car 6.0762
+Agent model, 100 runs per version (the main run's runs, same seeds). kappa 1.5376, start 36
+risk per day together, before kappa: home 0.3188, care home 0.3188, work 0.2272, healthcare 3.3737, school 0.421, store 3.2695, restaurant 1.7625, gathering 1.6194, church 1.5032, recreation 2.0459, car 2.093
 
 1. WHERE PEOPLE ARE INFECTED (share of infections in the window)
-                      home  care home       work healthcare     school       shop  gathering     church        car
-   baseline          22.2%       0.6%       2.8%       0.9%       1.3%       5.7%      66.2%       0.1%       0.2%
-   policy            24.5%       0.8%       3.0%       1.0%       1.2%       6.2%      62.9%       0.2%       0.2%
+                      home  care home       work healthcare     school      store restaurant  gathering     church recreation        car
+   baseline          25.5%       3.2%       7.2%       3.6%       1.5%      18.3%       3.0%      34.8%       0.3%       1.6%       1.1%
+   policy            26.6%       3.4%       7.3%       3.8%       1.2%      19.3%       2.6%      33.1%       0.3%       1.3%       1.1%
    by week reported, no change (infections per week):
-          09-16         11          0          1          0          0          1         27          0          0
-          09-23         12          1          1          0          1          2         38          0          0
-          09-30         16          1          2          0          1          4         57          0          0
-          10-07         24          1          3          1          1          6         76          0          0
-          10-14         31          1          4          1          2          8         96          0          0
-          10-21         38          1          5          2          2         11        116          0          1
-          10-28         48          1          6          2          3         13        145          0          0
-          11-04         58          1          8          3          4         17        181          0          1
-          11-11         73          2         10          3          5         19        222          0          1
-          11-18         88          2         11          4          6         24        269          1          1
-          11-25        107          3         14          5          7         29        324          1          1
-          12-02        138          4         14          4          4         30        384          1          1
-          12-09        147          5         19          6          9         39        441          1          1
-          12-16        168          5         22          6         11         42        490          1          1
-   Nov 18 schedules minus no change, the 5 predicted weeks: home -133 care home -2 work -21 healthcare -5 school -15 shop -37 gathering -746 church -1 car -1
+          09-16         11          0          2          1          1          4          1         12          0          1          0
+          09-23         10          1          2          1          1          5          1         13          0          0          0
+          09-30         11          1          3          2          1          8          1         14          0          1          0
+          10-07         13          2          4          3          1         10          2         18          0          1          1
+          10-14         16          2          5          3          1         13          2         21          0          1          1
+          10-21         19          3          6          3          1         15          2         25          0          1          1
+          10-28         23          4          7          4          1         18          3         32          0          2          1
+          11-04         29          4          8          5          2         22          4         39          0          2          1
+          11-11         35          5         11          6          2         27          4         46          0          2          2
+          11-18         41          6         13          7          2         34          5         56          0          3          2
+          11-25         51          6         15          7          3         39          6         69          0          3          2
+          12-02         61          7         14          6          1         41          6         97          1          3          2
+          12-09         68          9         21          9          5         47          8         91          1          5          3
+          12-16         76          9         22         10          5         52         10        102          1          5          3
+   Nov 18 schedules minus no change, the 7 predicted weeks: home -19 care home -1 work -9 healthcare -2 school -7 store -10 restaurant -11 gathering -79 church -0 recreation -6 car -1
 
 2. WHO GETS INFECTED (share of the group infected in the window)
                            people  no change   Nov 18   where (no change)
-   care-home resident, 65+     176      11.6%    10.8%   care home 100%
-   other institution resident     140       1.8%     1.5%   care home 75%, gathering 25%
-   group-home resident        199      25.4%    20.1%   gathering 70%, home 25%, car 4%
-   student                  5,200      10.7%     7.8%   gathering 60%, home 28%, school 9%
-   works from home            498      14.7%    11.1%   gathering 73%, home 24%, shop 3%
-   care-home staff            116      16.4%    13.3%   gathering 53%, care home 25%, home 18%
-   healthcare worker        1,236      15.0%    11.6%   gathering 56%, home 21%, healthcare 20%
-   shop or restaurant worker   1,559      20.1%    16.1%   gathering 46%, shop 38%, home 16%
-   education worker           468      15.8%    11.8%   gathering 67%, home 21%, school 9%
-   other worker             8,389      15.0%    11.5%   gathering 66%, home 20%, work 10%
-   under 5                  1,136       7.4%     6.0%   home 49%, gathering 49%, shop 2%
-   65+, not working         7,087      12.3%     9.9%   gathering 74%, home 22%, shop 4%
-   adult, not working       5,203      15.8%    12.5%   gathering 75%, home 22%, shop 3%
-   age 0-4                  1,350       7.5%     5.9%
-   age 5-17                 4,502      10.2%     7.6%
-   age 18-24                2,036      15.8%    12.1%
-   age 25-44                5,982      16.3%    12.6%
-   age 45-64                9,179      15.4%    12.0%
-   age 65-79                6,288      13.1%    10.6%
-   age 80-120               2,070      11.1%     8.8%
-   churchgoers              3,597      12.5%     9.9%
-   not churchgoers         27,810      13.9%    10.8%
-   household of 1           4,544      11.5%     8.9%
-   household of 2          11,434      14.4%    11.3%
-   household of 3-4        10,313      14.4%    11.1%
-   household of 5-99        4,601      13.2%    10.1%
+   nursing-home resident      276      19.8%    19.3%   care home 100%
+   other institution resident      40       0.0%     0.0%   
+   group-home resident        199       5.4%     5.1%   gathering 46%, home 23%, store 14%
+   student                  5,200       4.2%     3.8%   home 38%, gathering 36%, school 12%
+   works from home            498       5.5%     5.2%   gathering 46%, home 29%, store 18%
+   care-home staff             31      15.7%    15.7%   care home 68%, home 14%, gathering 12%
+   healthcare worker          255      26.4%    25.7%   healthcare 85%, gathering 6%, home 6%
+   store, restaurant or recreation staff     698      16.1%    15.0%   store 74%, gathering 11%, home 10%
+   education worker           205       5.9%     5.0%   gathering 31%, home 30%, school 17%
+   other worker            10,579       5.8%     5.3%   gathering 31%, home 27%, work 21%
+   under 5                  1,136       3.9%     3.4%   home 47%, gathering 44%, store 7%
+   65+, not working         7,087       4.9%     4.5%   gathering 48%, home 24%, store 21%
+   adult, not working       5,203       6.0%     5.6%   gathering 47%, home 26%, store 20%
+   age 0-4                  1,350       3.8%     3.4%
+   age 5-17                 4,502       4.0%     3.6%
+   age 18-24                2,036       6.3%     5.9%
+   age 25-44                5,982       6.9%     6.4%
+   age 45-64                9,179       6.4%     5.9%
+   age 65-79                6,288       5.6%     5.2%
+   age 80-120               2,070       5.5%     5.1%
+   churchgoers              3,597       5.7%     5.3%
+   not churchgoers         27,810       5.8%     5.4%
+   household of 1           4,544       3.9%     3.6%
+   household of 2          11,434       5.9%     5.4%
+   household of 3-4        10,313       6.2%     5.7%
+   household of 5-99        4,601       5.9%     5.5%
 
 3. TIME, CROWDING AND RISK (no change, fine health state, real calendar)
                hours/day  share of time  share of infections  others there   infections per 10k person-hours
-   home            19.35          80.6%                22.2%           1.6                              0.16
-   care home        0.26           1.1%                 0.6%          54.9                              0.33
-   work             1.72           7.2%                 2.8%           3.8                              0.23
-   healthcare       0.25           1.0%                 0.9%           4.2                              0.50
-   school           0.88           3.7%                 1.3%          16.7                              0.20
-   shop             0.65           2.7%                 5.7%           0.9                              1.23
-   gathering        0.86           3.6%                66.2%           5.2                             10.83
-   church           0.02           0.1%                 0.1%           0.9                              0.77
-   car              0.00           0.0%                 0.2%           0.0                              0.00
+   home            17.42          72.6%                25.5%           1.6                              0.09
+   care home        0.25           1.0%                 3.2%          66.1                              0.76
+   work             2.12           8.8%                 7.2%           1.9                              0.20
+   healthcare       0.05           0.2%                 3.6%           1.8                              3.95
+   school           0.76           3.2%                 1.5%          15.4                              0.12
+   store            0.51           2.1%                18.3%           1.6                              2.11
+   restaurant       0.26           1.1%                 3.0%           0.9                              0.68
+   gathering        2.45          10.2%                34.8%           2.6                              0.84
+   church           0.03           0.1%                 0.3%           0.9                              0.44
+   recreation       0.13           0.6%                 1.6%           1.0                              0.70
+   car              0.00           0.0%                 1.1%           0.0                              0.00
 
 4. WHAT THE AI AGENTS CHANGED (hours per day, healthy residents, average day of the week)
                          fall 2020   Nov 18   change
-   work                       2.47     2.45      -1%
-   school                     0.86     0.59     -32%
-   shops and errands          0.34     0.33      -3%
-   out with others            0.89     0.56     -37%
+   work                       2.51     2.45      -2%
+   school                     0.78     0.48     -39%
+   stores and errands         0.40     0.43      +9%
+   doctor                     0.00     0.00     -11%
+   eating out                 0.25     0.17     -34%
+   visits                     0.84     0.70     -17%
+   gatherings                 0.28     0.17     -38%
+   church                     0.03     0.03      -0%
+   recreation                 0.13     0.08     -41%

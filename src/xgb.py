@@ -1,17 +1,17 @@
 """XGBoost: a machine-learning forecaster trained on every Michigan county's case history.
 
-The same task as the other models: using only data up to Nov 17, 2020, forecast this county's
-weekly infections for the 5 weeks after Michigan's Nov 18 order.
+The same task as the other models: using only data up to Nov 3, 2020, forecast this county's
+weekly infections for the 7 weeks Nov 4 - Dec 22 (Michigan's order took effect on Nov 18).
 
     data      weekly reported cases (NYT) for all 83 Michigan counties, in the experiment's
-              Wednesday-to-Tuesday weeks, from the first full week of April 2020 to Nov 17
+              Wednesday-to-Tuesday weeks, from the first full week of April 2020 to Nov 3
     input     the last 4 weeks of cases per 100,000 residents (log scale)
-    output    cases per 100,000 h weeks later (log scale); one model for each h = 1..5
-    settings  tree depth and number of trees chosen on the last 5 weeks before the order
-              (validation), then refit on everything up to Nov 17; nothing after Nov 17 is used
-    scoring   forecast cases are turned into infections with the last fitted week's detection rate, the latest a
-              forecaster had on Nov 17 (the later weekly rates come from serosurveys taken after Nov 17), and scored
-              with the same error as every other model (changed 2026-11-16: it used each week's later rate)
+    output    cases per 100,000 h weeks later (log scale); one model for each h = 1..7
+    settings  tree depth and number of trees chosen on the last 5 weeks before the forecast starts
+              (validation), then refit on everything up to Nov 3; nothing after Nov 3 is used
+    scoring   forecast cases are turned into infections with the last fitted week's detection rate (that week's rate
+              in every model's target; the forecast weeks' own rates are not used), and scored with the same error as
+              every other model
 The order is not an input: no Michigan county had such an order in the training data.
 
 Runs in the project's native Python with XGBoost (see README):
@@ -24,7 +24,7 @@ import xgboost as xgb
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import county, data
 
-LAGS, HORIZONS, VALID_WEEKS = 4, range(1, 6), 5
+LAGS, VALID_WEEKS = 4, 5
 GRID = dict(max_depth=(2, 3, 4), n_estimators=(100, 300, 600))
 FIXED = dict(learning_rate=0.05, subsample=0.8, random_state=0, n_jobs=4)
 FIRST_WEEK = dt.date(2020, 4, 1)          # weeks before April are too sparse (first Michigan case: Mar 10)
@@ -56,8 +56,10 @@ def samples(rates, weeks, last_target, h):
 
 def main(out=county.RESULTS / "xgb.npz"):
     weeks, rates, pop = weekly_rates()
-    last_fit = data.MANDATE - dt.timedelta(1)                    # Nov 17: the last day any model may see
-    valid_from = data.MANDATE - dt.timedelta(7 * VALID_WEEKS)    # validation targets: the last 5 weeks before
+    D = data.load(); F, NW = D["fit_weeks"], len(D["dates"])
+    HORIZONS = range(1, NW - F + 1)                              # 1..7 weeks ahead
+    last_fit = data.FIT_END - dt.timedelta(1)                    # Nov 3: the last day any model may see
+    valid_from = data.FIT_END - dt.timedelta(7 * VALID_WEEKS)    # validation targets: the last 5 weeks before
     # settings: train on targets before the validation weeks, score on the validation weeks
     score = {}
     for depth, trees in itertools.product(GRID["max_depth"], GRID["n_estimators"]):
@@ -69,9 +71,8 @@ def main(out=county.RESULTS / "xgb.npz"):
             err.append(np.mean((m.predict(X[va]) - y[va]) ** 2))
         score[(depth, trees)] = float(np.sqrt(np.mean(err)))
     depth, trees = min(score, key=score.get)
-    # refit on everything up to Nov 17 and forecast this county from its last 4 fitted weeks
+    # refit on everything up to Nov 3 and forecast this county from its last 4 fitted weeks
     fips = next(r["fips"] for r in csv.DictReader(open(county.SHARED / "mi_county_pop2020.csv")) if r["county"] == data.COUNTY)
-    D = data.load(); F, NW = D["fit_weeks"], len(D["dates"])
     t_last = weeks.index(D["dates"][F - 1])
     x_now = np.log1p(rates[fips][t_last - LAGS + 1:t_last + 1])
     pred_cases = np.full(NW, np.nan)
@@ -79,7 +80,7 @@ def main(out=county.RESULTS / "xgb.npz"):
         X, y, _ = samples(rates, weeks, last_fit, h)
         m = xgb.XGBRegressor(max_depth=depth, n_estimators=trees, **FIXED).fit(X, y)
         pred_cases[F - 1 + h] = np.expm1(m.predict(x_now[None, :])[0]) * pop[fips] / 1e5
-    pred_inf = pred_cases / D["detection"][F - 1]                 # the last fitted week's rate, as of Nov 17
+    pred_inf = pred_cases / D["detection"][F - 1]                 # the last fitted week's rate
     T = D["infections_est"]
     rm = float(np.sqrt(np.mean((pred_inf[F:] - T[F:]) ** 2)))
     print(f"{data.COUNTY}: XGBoost trained on {len(rates)} Michigan counties, {weeks[0]} to {last_fit}; "

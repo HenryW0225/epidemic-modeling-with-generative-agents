@@ -1,9 +1,11 @@
 """Every result in one readable file, written from the result files (nothing typed by hand).
 
     python3 src/summarize.py      -> results/RESULTS.md
-The main numbers come from each county's run_experiment.npz, xgb.npz and diagnose.npz; each check's own output is
-copied as it is.
+The main numbers come from each county's run_experiment.npz, xgb.npz and diagnose.npz, the stability runs from
+run_experiment_seeds100.npz and run_experiment_d2.npz, the place risks from risk_values.json and risk_values_d2.json;
+each check's own output is copied as it is.
 """
+import json
 from pathlib import Path
 import numpy as np
 
@@ -29,11 +31,11 @@ def main():
            "Written by `src/summarize.py` from the result files; `results/run_all.log` records when they were made, "
            "the code version and the checksums of the inputs.", "",
            "Infections per week = reported cases (NYT) / detection rate (CDC Michigan serosurvey). Every model is fitted to "
-           "the 9 weeks before Michigan's Nov 18, 2020 order (reported Sep 16 - Nov 17) and forecasts the 5 weeks after "
-           "(Nov 18 - Dec 22). The agent model's forecast is the mean of its runs (100 per version, paired by seed; runs "
+           "the 7 weeks reported Sep 16 - Nov 3, 2020, and forecasts the 7 weeks Nov 4 - Dec 22; Michigan's order took effect "
+           "on Nov 18, two weeks into the forecast. The agent model's forecast is the mean of its runs (100 per version, paired by seed; runs "
            "whose outbreak died out before the last fitted week are dropped).", "",
            "## Forecast error (RMSE, infections per week)", "",
-           "| model | " + " | ".join(f"{n}, 9 fitted weeks | {n}, 5 predicted weeks" for n in COUNTIES) + " |",
+           "| model | " + " | ".join(f"{n}, 7 fitted weeks | {n}, 7 predicted weeks" for n in COUNTIES) + " |",
            "|---|" + "---|---|" * len(COUNTIES)]
     rows = (("agent model, Nov 18 schedules", "pol"), ("agent model, fall schedules throughout", "base"), ("SEIR", "sir"),
             ("XGBoost", "xgb"), ("reference: SEIR told the order (18% cut)", "sir_order"))
@@ -57,7 +59,7 @@ def main():
     def lower(r):
         F = int(r["fit_weeks"]); b, p = r["base"][:, F:].sum(1), r["pol"][:, F:].sum(1); on = b > 0
         return f"{float(r['order_effect']):+.1%} (lower in {np.mean(p[on] < b[on]):.0%} of the kept runs)"
-    row("effect of the order on infections over the 5 predicted weeks: agent model, Nov 18 schedules", lower)
+    row("effect of the order on infections over the 7 predicted weeks: agent model, Nov 18 schedules", lower)
     row("the same for SEIR told an 18% cut in transmission", lambda r: f"{float(r['seir_order_effect']):+.1%}")
     row("XGBoost: tree depth, trees (chosen by validation)",
         lambda r: ", ".join(str(int(np.load(r["dir"] / "xgb.npz")[k])) for k in ("depth", "trees")))
@@ -78,6 +80,34 @@ def main():
         out.append(f"- {n}, hours per day, healthy residents, fall 2020 -> after the order (school: high school and college students get their weekday without school): " +
                    ", ".join(f"{p} {a:.2f} -> {b:.2f} ({b / a - 1:+.0%})"
                              for p, a, b in zip(d["hours_places"], d["hours_fall"], d["hours_nov18"])))
+    out.append("")
+    out += ["## Stability", "",
+            "The whole fit and forecast repeated: with seeds 100-199 (other starting infections, coworkers, classmates, "
+            "friends and the places picked each day; `run_experiment_seeds100.npz`), and with the second draw of the "
+            "schedules (the same prompts, other sampling seeds; its own place risks, `risk_values_d2.json`; "
+            "`run_experiment_d2.npz`).", "",
+            "| | " + " | ".join(f"{n}: main run | {n}: seeds 100-199 | {n}: draw 2" for n in COUNTIES) + " |",
+            "|---|" + "---|---|---|" * len(COUNTIES)]
+    runs = {n: [r] + [dict(np.load(r["dir"] / f)) if (r["dir"] / f).exists() else None
+                      for f in ("run_experiment_seeds100.npz", "run_experiment_d2.npz")] for n, r in R.items()}
+    def stab(lab, f):
+        out.append(f"| {lab} | " + " | ".join("not run" if x is None else f(x) for n in R for x in runs[n]) + " |")
+    def err(k, a):
+        return lambda x: f"{rmse(x[k].mean(0), x['target'], *((0, int(x['fit_weeks'])) if a == 'fit' else (int(x['fit_weeks']), len(x['target'])))):.0f}"
+    stab("agent model, fitted: multiplier", lambda x: f"{float(x['kappa']):.4f}")
+    stab("runs kept", lambda x: f"{x['base'].shape[0]} of {int(x['n_runs'])}")
+    stab("RMSE, 7 fitted weeks", err("pol", "fit"))
+    stab("RMSE, 7 predicted weeks: Nov 18 schedules", err("pol", "pred"))
+    stab("RMSE, 7 predicted weeks: fall schedules throughout", err("base", "pred"))
+    stab("effect of the order on infections over the 7 predicted weeks", lambda x: f"{float(x['order_effect']):+.1%}")
+    out.append("")
+    for n, r in R.items():
+        for f, lab in (("risk_values.json", "draw 1"), ("risk_values_d2.json", "draw 2")):
+            p = r["dir"] / f
+            if p.exists():
+                v = json.loads(p.read_text())
+                out.append(f"- {n}, each place's risk per day together ({lab}, `calibrate_risk.py`): " +
+                           ", ".join(f"{k} {x['rate']:.4g}" for k, x in v.items()))
     out.append("")
     out += ["## Checks", "", "Each check changes one thing and keeps everything else as in the main run.", ""]
     for name, title in CHECKS:

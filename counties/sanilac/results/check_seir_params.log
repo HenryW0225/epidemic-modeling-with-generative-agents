@@ -1,2 +1,2 @@
-Sanilac: SEIR, one number fitted (start 36 from the data, periods fixed at 3 and 6.6 days): fit 67.5, forecast 406
-Sanilac: SEIR, all four fitted: fit 52.2 (23% better), latent 1.0 d, infectious 2.0 d, start 4.0, R0 1.21, forecast 620   <- periods at the edge of the allowed range
+Sanilac: SEIR, one number fitted (start 36 from the data, periods fixed at 3 and 6.6 days): fit 52.0, forecast 279
+Sanilac: SEIR, all four fitted: fit 14.4 (72% better), latent 7.0 d, infectious 14.0 d, start 0.2, R0 6.03, forecast 5884   <- periods at the edge of the allowed range

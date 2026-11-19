@@ -1,6 +1,6 @@
 #!/bin/bash
-# Every experiment for both counties, from the saved schedules: about 10 hours on the GPU box's 24 CPU cores, about a day on
-# this laptop, most of it the checks.
+# Every experiment for both counties, from the saved schedules (both draws): several hours on a box with 40+ CPU cores,
+# most of it the checks.
 #     ./run_all.sh
 # Each county step writes its output and log to counties/<county>/results/ (figures.py and summarize.py: results/); results/run_all.log
 # records when it ran, the code version and the checksums of every input. Stops at the first failure.
@@ -23,7 +23,7 @@ md5r(){ if command -v md5 > /dev/null; then md5 -r "$@"; else md5sum "$@"; fi; }
   # files only: a folder (data/atus2020, __pycache__) would stop the script here
   echo "code (sha256):"; shasum -a 256 run_all.sh $(find src -type f \( -name "*.py" -o -name "*.sh" \) | sort) | sed 's/^/  /'
   echo "inputs (md5):"; md5r $(find data $(for c in $COUNTIES; do echo counties/$c/data; done) -type f ! -name ".*" | sort) \
-    $(for c in $COUNTIES; do echo counties/$c/county.json counties/$c/schedules/sched_{base,pol}.{npy,pop.npz}; done) | sed 's/^/  /'
+    $(for c in $COUNTIES; do echo counties/$c/county.json; ls counties/$c/schedules/sched_{base,pol}{,_d2}.{npy,pop.npz} 2>/dev/null; done) | sed 's/^/  /'
 } >> $LOG
 
 step() {   # step <county> <name> <command...>
@@ -36,12 +36,16 @@ step() {   # step <county> <name> <command...>
   fi
 }
 
-# the main run for both counties first, then the checks
+# the main run for both counties first, then the stability run, the checks, and the second draw (STEPS=d2: only that)
+if [ "${STEPS:-all}" = all ]; then
 for c in $COUNTIES; do
   step $c calibrate_risk python3 src/calibrate_risk.py      # each place's risk, from measured attack rates
   step $c run_experiment python3 src/run_experiment.py      # fit the agent model and SEIR, forecast
   step $c xgb $XGB src/xgb.py                               # XGBoost
   step $c diagnose python3 src/diagnose.py                  # where and who, and what the agents changed
+done
+for c in $COUNTIES; do                                      # stability: other seeds (other people infected at the start,
+  step $c run_experiment_seeds100 env SEED0=100 python3 src/run_experiment.py   # other coworkers, friends, places)
 done
 for c in $COUNTIES; do
   step $c check_sar python3 src/check_sar.py
@@ -50,6 +54,13 @@ for c in $COUNTIES; do
   step $c check_place_split python3 src/check_place_split.py
   step $c check_fit_scale python3 src/check_fit_scale.py
 done
+fi
+if [ "${D2:-1}" = 1 ]; then                                  # stability: the second draw of the schedules (last: written
+  for c in $COUNTIES; do                                    # last; D2=0 leaves it for a later run with STEPS=d2)
+    step $c calibrate_risk_d2 env DRAW=2 python3 src/calibrate_risk.py
+    step $c run_experiment_d2 env DRAW=2 python3 src/run_experiment.py
+  done
+fi
 [ "$FIGURES" = 1 ] || { echo "$(date '+%H:%M') $COUNTIES done; figures when every county is done" | tee -a $LOG; exit 0; }
 python3 src/figures.py > results/figures.log 2>&1
 python3 src/summarize.py >> results/figures.log 2>&1

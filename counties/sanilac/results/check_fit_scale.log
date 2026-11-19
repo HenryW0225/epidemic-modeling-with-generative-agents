@@ -1,12 +1,12 @@
 Sanilac: fitting criterion (start 36 from the data; fit and forecast errors on the usual scale)
 criterion       model                     fitted   fit  forecast  forecast, Nov 18  order effect  runs
-least squares   SEIR                      0.2186    68       406
-least squares   SEIR told the order       0.2186    68       203
-least squares   agent model               1.0000    77       286               261        -34.0%   100
-   ABM  coarse 0: multiplier 1.0  fit RMSE 1.2 (20 runs)   grid 0.5-5.66
-   ABM  fine 0: multiplier 0.917  fit RMSE 1.1 (100 runs)   grid 0.8409-1.1892
-   ABM  final 0: multiplier 0.8909  fit RMSE 1.1 (100 runs)   grid 0.8909-0.9439   (at the edge: moving the grid)
-   ABM  final 1: multiplier 0.8909  fit RMSE 1.1 (100 runs)   grid 0.8655-0.917
-log scale       SEIR                      0.1962   118       369
-log scale       SEIR told the order       0.1962   118       410
-log scale       agent model               0.8909   123       405               451        -31.2%   100
+least squares   SEIR                      0.2036    52       279
+least squares   SEIR told the order       0.2036    52       304
+least squares   agent model               1.6291    51       297               308        -10.5%   100
+   ABM  coarse 0: multiplier 1.41  fit RMSE 0.9 (20 runs)   grid 0.5-5.66
+   ABM  fine 0: multiplier 1.293  fit RMSE 0.9 (100 runs)   grid 1.1857-1.6768
+   ABM  final 0: multiplier 1.3309  fit RMSE 0.9 (100 runs)   grid 1.2562-1.3309   (at the edge: moving the grid)
+   ABM  final 1: multiplier 1.3309  fit RMSE 0.9 (100 runs)   grid 1.293-1.3699
+log scale       SEIR                      0.1733    68       466
+log scale       SEIR told the order       0.1733    68       479
+log scale       agent model               1.3309    70       479               482         -7.4%   100

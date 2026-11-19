@@ -1,8 +1,8 @@
-model,Sanilac fitted 9 weeks,Sanilac forecast 5 weeks,Huron fitted 9 weeks,Huron forecast 5 weeks
-"agent model, Nov 18 schedules",77,261,77,234
-"agent model, fall schedules throughout",77,286,77,200
-SEIR,68,406,66,252
-XGBoost,,158,,258
-reference: SEIR told the order (18% cut),68,203,66,180
+model,Sanilac fitted 7 weeks,Sanilac forecast 7 weeks,Huron fitted 7 weeks,Huron forecast 7 weeks
+"agent model, Nov 18 schedules",51,308,36,355
+"agent model, fall schedules throughout",51,297,36,336
+SEIR,52,279,38,358
+XGBoost,,429,,422
+reference: SEIR told the order (18% cut),52,304,38,396
 
--> /root/epi/results/RESULTS.md
+-> /root/epi_v2/results/RESULTS.md
