@@ -136,9 +136,17 @@ Drawn anew in every run (`locations.py`):
 | church | congregations of about 70: the churchgoing households of a ZIP code area; paired each half hour | National Congregations Study (median congregation) |
 | car | carpools of the ACS size (JWRIP) with others going to the same work block; bus riders 30 to a bus; empty seats unsimulated riders; only on days at work | ACS |
 
-People we do not simulate (coworkers, staff, classmates and riders who live outside the county) are taken to be as
-infectious as the county's own workers at work (or students at school) at that time. The risk belongs to the place:
-a cashier at work is among the store's people, a teacher at work in a classroom.
+People we do not simulate (coworkers, staff, classmates and riders who live outside the county) are as infectious as
+Michigan's people at the time (`outside.py`, since version 3; version 2 took them to be as infectious as the county's
+own workers at work or students at school, `OUTSIDE=0`). Michigan's infections a day are the state's weekly reported
+cases (NYT) divided by the same detection rate as the county's, moved back by the 10-day reporting delay and spread
+evenly over the week; the share infectious on a day counts the infections of the days from 3 to 3 + the infectious
+time (6.6 days in Sanilac, 6.8 in Huron) before it, over Michigan's population; at work and at school this is times
+the share of an infection's infectiousness spent there against a healthy person's (0.64 and 0.56 in Sanilac, 0.63 and
+0.55 in Huron: the stages' lengths and infectiousness, and how much work or school the residents' own schedules keep
+on mild, sick and recovering weekdays). Only weeks reported in full before the forecast starts are used; later days
+keep the last known week's level, so a forecast uses nothing a forecaster would not have had then. Nothing is fitted.
+The risk belongs to the place: a cashier at work is among the store's people, a teacher at work in a classroom.
 
 ### Transmission (`sim.py`, `calibrate_risk.py`)
 Each kind of place has a risk (a transmission rate per day together) and one fitted multiplier
@@ -197,6 +205,10 @@ average about half a day longer than its mean.
 - SEIR told the order (reference): the fitted SEIR with transmission cut 18% from Nov 18, the
   published effect of closing high-risk businesses such as bars and restaurants (Brauner et al.
   2021; 95% range -8% to 40%). Fixed in advance.
+- SEIR with infections from outside (reference, `outside.py`): new infections beta S [(1 - eps) I / N + eps x
+  Michigan's share infectious, as the agent model's], with eps the share of the residents' contact, weighted by each
+  place's risk, that is with people we do not simulate in the agent model's places (one draw, the healthy week: 0.048
+  in Sanilac, 0.058 in Huron); the rate refitted. Also told the order.
 
 ## Fit, forecast and scores (`run_experiment.py`)
 
@@ -214,6 +226,9 @@ average about half a day longer than its mean.
 - Scores: RMSE in weekly infections on the 7 fitted weeks and on the 7 predicted weeks; the report also splits the
   predicted weeks into the 3 before the order can reach reported cases (reported Nov 4-24, when the two versions are
   identical) and the 4 after (`report/facts.py`).
+- The old test: the same with version 1's windows, every model fitted to the 9 weeks to Nov 17 and forecasting the
+  5 weeks from the order, Nov 18 - Dec 22 (`FIT_END=2020-11-18` for `run_experiment.py` and `xgb.py`; results with
+  `_fit1118` in their names).
 - Stability: the whole fit and forecast repeated with seeds 100-199 (other starting infections and other places),
   and with the second draw of the schedules (the same prompts, other sampling seeds; its own place risks).
 - The order's effect: infections over the 7 predicted weeks, Nov 18 schedules vs no change, over
@@ -229,6 +244,9 @@ average about half a day longer than its mean.
 | `check_place_split.py` | can the 7 weeks set each place's risk? | separate multipliers for homes and everywhere else, 0.5-2 times the fitted one (5 x 5), the same 100 runs; the middle point is the main fit |
 | `check_sar.py` | is the fitted level plausible? | each place's attack rate at the fitted multiplier, against its measured range |
 | `check_fit_scale.py` | does the fitting criterion matter? | both models' one number refitted on a log scale |
+| `SEASON=1` (`run_experiment.py`) | does transmission that follows the season help? | every risk, and SEIR's rate, times 1 + 0.267 cos(2 pi (days since Jan 1) / 365.25), Gavenčiak et al. 2022 (PLoS Comput Biol 18:e1010435): 42.1% lower at the summer trough than on Jan 1, nothing fitted (`season.py`); on the main test and the old test (`run_experiment_season.npz`, `run_experiment_season_fit1118.npz`). Tried as the main run on Nov 20 and not kept: it fits the 7 weeks better, but on the old test every model with it overshoots December far more (PROJECT_HISTORY.md section 9) |
+| `FIT_END=2020-11-18` (`run_experiment.py`, `xgb.py`) | does the start of the forecast matter? | version 1's windows: fitted to Nov 17, forecasting the 5 weeks from the order |
+| `OUTSIDE=0` (`run_experiment.py`) | what do the infections from outside change? | the people we do not simulate as infectious as the county's own workers at work or students at school, as in version 2, on both tests (`run_experiment_nooutside.npz`, `run_experiment_nooutside_fit1118.npz`) |
 
 ## The two counties
 
@@ -350,11 +368,25 @@ Schedule files, never edited (MD5): counties/sanilac/schedules/sched_base.npy: 0
 ## Known limitations
 
 - The fall schedules describe one typical week, the same from September to November, and the fitted weeks were
-  mostly flat: every model fitted to them (the agent model and SEIR alike) grew too slowly for the November wave.
-  The next version: a week for each month, written by the LLM.
+  flat for five weeks and then rose fast: every model fitted to them (the agent model and SEIR alike) grew too slowly
+  for the November wave. More contact does not explain the rise: in the 2020 diaries the share of days with time with
+  others away from home was 33% in September, 30% in October and 19% on Nov 1-17 (`compare_atus.facts()` with
+  `WINDOW` set to each month). Transmission that follows the season fits the rise better but makes every model
+  overshoot December far more on the old test (PROJECT_HISTORY.md section 9), so it is not used.
+- Infections from outside the county do not explain the fast rise of late October: from the week reported Oct 14 to
+  the week reported Nov 4, cases rose 8.1-fold in Sanilac and 7.2-fold in Huron but 2.8-fold in Michigan. With them
+  the fit is about the same as without, while the forecasts improve (PROJECT_HISTORY.md section 10). During a
+  forecast Michigan's level is held at the last week reported before it, so it follows neither the state's later
+  rise nor its fall in December.
+- No model catches the December fall: real infections halved after the week reported Dec 2 (Sanilac) and Dec 9
+  (Huron), while the agent model's and SEIR's forecasts were still rising (XGBoost's fell from the first week, far
+  below the wave).
 - The forecast depends strongly on the number infected at the start, which the 7 fitted weeks cannot pin down
-  (`check_start.py`): from 2 to 64 instead of the data's 36, the agent model's error with the order ranges from 242
-  to 1,188 in Sanilac (SEIR: 270 to 2,859); started the same way, the agent model beat SEIR in 13 of 14 tests.
+  (`check_start.py`): from 2 to 64 instead of the data's 36, the agent model's error with the order ranges from 206
+  to 347 in Sanilac and 181 to 392 in Huron (SEIR: 270 to 2,859 and 235 to 1,682); started the same way, the agent
+  model beat SEIR in 12 of 14 tests (not from 32 in Sanilac, 302 against 270, or from 16 in Huron, 270 against 235).
+  Both models fit best from 2; from there the agent model forecasts better than from the data's number (213 and 181
+  against 262 and 329) and SEIR far worse (2,859 and 1,682 against 279 and 358). Both keep the data's number.
 - One LLM (Qwen3.8-27B) and two draws of its answers: the second draw tests the LLM's own randomness, not another
   model's habits.
 - How strongly the agents respond to the order depends on how plainly the prompt states the change: stating the

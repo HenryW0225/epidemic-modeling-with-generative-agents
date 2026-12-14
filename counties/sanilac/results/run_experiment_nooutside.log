@@ -1,0 +1,20 @@
+reported weeks 2020-09-16 .. 2020-12-16 (14), fit on first 7; infections simulated from 2020-09-06 (10-day reporting delay), change on day 73
+already immune 0.99%  (134 reported cases before Sep 16 / detection 33%)
+infected at the start 36  (the data's estimate for the first fitted week), both models
+SEIR fitted: transmission rate 0.2036 per day (R0 1.35)  fit RMSE 52.0   latent 3 d, infectious 6.61 d   
+ABM  coarse 0: multiplier 1.41  fit RMSE 66.7 (20 runs)   grid 0.5-5.66
+ABM  fine 0: multiplier 1.6768  fit RMSE 51.9 (100 runs)   grid 1.1857-1.6768   (at the edge: moving the grid)
+ABM  fine 1: multiplier 1.6768  fit RMSE 51.9 (100 runs)   grid 1.41-1.9941
+ABM  final 0: multiplier 1.6291  fit RMSE 50.8 (100 runs)   grid 1.6291-1.7259   (at the edge: moving the grid)
+ABM  final 1: multiplier 1.6291  fit RMSE 50.8 (100 runs)   grid 1.5827-1.6768
+ABM  fitted: multiplier 1.6291  fit RMSE 50.8   
+ABM  runs that died out before the last fitted week (dropped): 0 of 100
+
+RMSE, infections per week            7 fitted weeks   7 predicted weeks
+  SEIR                                            52               279
+  agent model, no change                          51               297
+  agent model, Nov 18 schedules                   51               308
+  (ref) SEIR told the order, 18% cut              52               304
+versions identical in the first 10 weeks, before the change can reach reported cases: True
+effect of the order on infections over the 7 predicted weeks: agent model -10.5% (lower in 91% of the 100 kept runs); SEIR told an 18% cut in transmission -24.0%
+saved /root/epi_v2/counties/sanilac/results/run_experiment.npz   [55 min]

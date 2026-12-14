@@ -101,36 +101,36 @@
     71
    ],
    "agent": [
-    40,
     43,
-    51,
-    65,
-    81,
-    101,
-    126,
-    157,
-    191,
-    229,
-    274,
-    334,
-    375,
-    427
+    48,
+    61,
+    77,
+    94,
+    119,
+    154,
+    198,
+    245,
+    292,
+    342,
+    397,
+    431,
+    472
    ],
    "agent_order": [
-    40,
     43,
-    51,
-    65,
-    81,
-    101,
-    126,
-    157,
-    191,
-    229,
-    263,
-    290,
-    313,
-    336
+    48,
+    61,
+    77,
+    94,
+    119,
+    154,
+    198,
+    245,
+    292,
+    328,
+    347,
+    354,
+    363
    ],
    "seir_order": [
     37,
@@ -179,6 +179,38 @@
     170,
     143,
     119
+   ],
+   "seir_outside": [
+    39,
+    47,
+    58,
+    71,
+    86,
+    107,
+    135,
+    174,
+    214,
+    259,
+    307,
+    359,
+    413,
+    468
+   ],
+   "seir_outside_order": [
+    39,
+    47,
+    58,
+    71,
+    86,
+    107,
+    135,
+    174,
+    214,
+    259,
+    272,
+    263,
+    265,
+    265
    ]
   },
   "rmse": {
@@ -195,16 +227,16 @@
     "after": 503
    },
    "agent": {
-    "fit": 51,
-    "pred": 297,
-    "before": 253,
-    "after": 326
+    "fit": 52,
+    "pred": 252,
+    "before": 201,
+    "after": 285
    },
    "agent_order": {
-    "fit": 51,
-    "pred": 308,
-    "before": 253,
-    "after": 344
+    "fit": 52,
+    "pred": 262,
+    "before": 201,
+    "after": 299
    },
    "seir_order": {
     "fit": 52,
@@ -223,56 +255,68 @@
     "pred": 358,
     "before": 232,
     "after": 429
+   },
+   "seir_outside": {
+    "fit": 52,
+    "pred": 278,
+    "before": 229,
+    "after": 309
+   },
+   "seir_outside_order": {
+    "fit": 52,
+    "pred": 308,
+    "before": 229,
+    "after": 356
    }
   },
   "weeks_before_order": 3,
   "first_order_week": "2020-11-25",
   "resampled": {
    "agent": [
-    283,
-    312
+    244,
+    261
    ],
    "agent_order": [
-    293,
-    324
+    253,
+    270
    ],
    "effect": [
-    -11.8,
-    -9.1
+    -11.6,
+    -9.5
    ]
   },
   "band": {
    "lo": [
-    25,
-    22,
-    19,
+    24,
+    24,
     26,
-    29,
-    41,
-    44,
-    55,
-    60,
-    77,
-    83,
-    96,
-    94,
-    92
+    39,
+    47,
+    61,
+    81,
+    107,
+    138,
+    183,
+    223,
+    224,
+    253,
+    266
    ],
    "hi": [
-    58,
-    72,
-    86,
-    119,
-    162,
-    198,
-    235,
-    303,
-    357,
-    418,
-    498,
-    493,
-    513,
-    546
+    65,
+    75,
+    99,
+    123,
+    171,
+    215,
+    252,
+    310,
+    361,
+    425,
+    461,
+    477,
+    467,
+    465
    ]
   },
   "immune": 0.99,
@@ -280,11 +324,11 @@
   "beta": 0.2036,
   "R0": 1.35,
   "infectious_days": 6.61,
-  "kappa": 1.6291,
+  "kappa": 1.5827,
   "runs": 100,
   "runs_started": 100,
   "order_effect": -10.5,
-  "runs_lower": 91,
+  "runs_lower": 94,
   "seir_order_effect": -24.0,
   "order_cut": 0.18,
   "xgb": {
@@ -301,57 +345,57 @@
   "inside_band": 3,
   "attack": {
    "real": 9.7,
-   "agent": 6.1,
-   "agent_order": 5.6
+   "agent": 7.3,
+   "agent_order": 6.7
   },
   "where_share": {
-   "home": 29.0,
-   "care home": 4.0,
-   "work": 7.6,
+   "home": 28.9,
+   "care home": 4.3,
+   "work": 8.1,
    "healthcare": 4.0,
-   "school": 2.1,
-   "store": 10.5,
-   "restaurant": 3.2,
-   "gathering": 35.8,
+   "school": 2.3,
+   "store": 10.1,
+   "restaurant": 3.1,
+   "gathering": 35.6,
    "church": 0.3,
-   "recreation": 1.8,
-   "car": 1.7
+   "recreation": 1.7,
+   "car": 1.6
   },
   "where_groups": {
    "home and care homes": {
-    "share": 32.9,
-    "change": -32
+    "share": 33.2,
+    "change": -37
    },
    "visits and gatherings": {
-    "share": 35.8,
-    "change": -116
+    "share": 35.6,
+    "change": -141
    },
    "eating out": {
-    "share": 3.2,
-    "change": -15
+    "share": 3.1,
+    "change": -16
    },
    "stores, church, recreation": {
-    "share": 12.6,
-    "change": -20
+    "share": 12.1,
+    "change": -29
    },
    "work, school, health care, car": {
-    "share": 15.4,
-    "change": -25
+    "share": 16.0,
+    "change": -27
    }
   },
-  "where_total_change": -208,
+  "where_total_change": -250,
   "where_change": {
-   "home": -28,
-   "care home": -4,
-   "work": -9,
-   "healthcare": -2,
-   "school": -12,
-   "store": -9,
-   "restaurant": -15,
-   "gathering": -116,
+   "home": -38,
+   "care home": 1,
+   "work": -5,
+   "healthcare": -3,
+   "school": -17,
+   "store": -15,
+   "restaurant": -16,
+   "gathering": -141,
    "church": -1,
-   "recreation": -11,
-   "car": -1
+   "recreation": -13,
+   "car": -2
   },
   "hours": {
    "work": {
@@ -403,152 +447,152 @@
   "who": {
    "nursing-home resident": {
     "people": 408,
-    "no_change": 20.5,
-    "order": 19.6,
-    "where": "care home 100%"
+    "no_change": 26.2,
+    "order": 26.5,
+    "where": "care home 100%, healthcare 0%"
    },
    "group-home resident": {
     "people": 257,
-    "no_change": 6.1,
-    "order": 5.5,
-    "where": "gathering 43%, home 26%, store 9%"
+    "no_change": 7.7,
+    "order": 6.8,
+    "where": "gathering 44%, home 26%, healthcare 9%"
    },
    "student": {
     "people": 7670,
-    "no_change": 4.7,
-    "order": 4.3,
-    "where": "home 41%, gathering 35%, school 13%"
+    "no_change": 5.8,
+    "order": 5.2,
+    "where": "home 41%, gathering 35%, school 14%"
    },
    "works from home": {
     "people": 703,
-    "no_change": 5.5,
-    "order": 4.8,
-    "where": "gathering 48%, home 33%, store 12%"
+    "no_change": 6.4,
+    "order": 5.8,
+    "where": "gathering 48%, home 33%, store 11%"
    },
    "care-home staff": {
     "people": 88,
-    "no_change": 20.8,
-    "order": 20.5,
-    "where": "care home 78%, gathering 9%, home 8%"
+    "no_change": 26.8,
+    "order": 27.1,
+    "where": "care home 80%, gathering 8%, home 7%"
    },
    "healthcare worker": {
     "people": 229,
-    "no_change": 38.1,
-    "order": 37.1,
-    "where": "healthcare 89%, home 5%, gathering 4%"
+    "no_change": 45.6,
+    "order": 43.9,
+    "where": "healthcare 90%, home 5%, gathering 4%"
    },
    "store, restaurant or recreation staff": {
     "people": 1130,
-    "no_change": 12.0,
-    "order": 11.2,
+    "no_change": 13.9,
+    "order": 12.7,
     "where": "store 56%, home 18%, gathering 17%"
    },
    "education worker": {
     "people": 282,
-    "no_change": 6.4,
-    "order": 5.6,
-    "where": "gathering 35%, home 29%, school 22%"
+    "no_change": 7.8,
+    "order": 7.0,
+    "where": "gathering 35%, home 28%, school 23%"
    },
    "other worker": {
     "people": 13637,
-    "no_change": 6.3,
-    "order": 5.8,
-    "where": "gathering 31%, home 30%, work 22%"
+    "no_change": 7.5,
+    "order": 6.9,
+    "where": "gathering 31%, home 30%, work 23%"
    },
    "under 5": {
     "people": 1708,
-    "no_change": 4.3,
-    "order": 3.9,
-    "where": "home 49%, gathering 45%, store 4%"
+    "no_change": 5.2,
+    "order": 4.7,
+    "where": "home 50%, gathering 44%, store 3%"
    },
    "65+, not working": {
     "people": 7497,
-    "no_change": 4.9,
-    "order": 4.4,
+    "no_change": 5.7,
+    "order": 5.1,
     "where": "gathering 52%, home 26%, store 12%"
    },
    "adult, not working": {
     "people": 7002,
-    "no_change": 6.2,
-    "order": 5.6,
-    "where": "gathering 50%, home 30%, store 12%"
+    "no_change": 7.2,
+    "order": 6.5,
+    "where": "gathering 50%, home 30%, store 11%"
    },
    "age 0-4": {
     "people": 2018,
-    "no_change": 4.3,
-    "order": 3.9,
+    "no_change": 5.2,
+    "order": 4.7,
     "where": null
    },
    "age 5-17": {
     "people": 6678,
-    "no_change": 4.5,
-    "order": 4.2,
+    "no_change": 5.5,
+    "order": 5.0,
     "where": null
    },
    "age 18-24": {
     "people": 3019,
-    "no_change": 6.8,
-    "order": 6.2,
+    "no_change": 8.1,
+    "order": 7.3,
     "where": null
    },
    "age 25-44": {
     "people": 8153,
-    "no_change": 7.3,
-    "order": 6.7,
+    "no_change": 8.7,
+    "order": 8.0,
     "where": null
    },
    "age 45-64": {
     "people": 11860,
-    "no_change": 6.7,
-    "order": 6.1,
+    "no_change": 7.9,
+    "order": 7.3,
     "where": null
    },
    "age 65-79": {
     "people": 6713,
-    "no_change": 5.6,
-    "order": 5.1,
-    "where": null
-   },
-   "age 80-120": {
-    "people": 2170,
-    "no_change": 6.5,
-    "order": 5.9,
-    "where": null
-   },
-   "churchgoers": {
-    "people": 4633,
-    "no_change": 6.1,
-    "order": 5.5,
-    "where": null
-   },
-   "not churchgoers": {
-    "people": 35978,
-    "no_change": 6.1,
-    "order": 5.6,
-    "where": null
-   },
-   "household of 1": {
-    "people": 4693,
-    "no_change": 4.0,
-    "order": 3.6,
-    "where": null
-   },
-   "household of 2": {
-    "people": 13306,
-    "no_change": 5.9,
-    "order": 5.4,
-    "where": null
-   },
-   "household of 3-4": {
-    "people": 14114,
     "no_change": 6.6,
     "order": 6.1,
     "where": null
    },
+   "age 80-120": {
+    "people": 2170,
+    "no_change": 7.6,
+    "order": 7.0,
+    "where": null
+   },
+   "churchgoers": {
+    "people": 4633,
+    "no_change": 7.3,
+    "order": 6.6,
+    "where": null
+   },
+   "not churchgoers": {
+    "people": 35978,
+    "no_change": 7.3,
+    "order": 6.7,
+    "where": null
+   },
+   "household of 1": {
+    "people": 4693,
+    "no_change": 4.7,
+    "order": 4.2,
+    "where": null
+   },
+   "household of 2": {
+    "people": 13306,
+    "no_change": 7.0,
+    "order": 6.3,
+    "where": null
+   },
+   "household of 3-4": {
+    "people": 14114,
+    "no_change": 7.8,
+    "order": 7.1,
+    "where": null
+   },
    "household of 5-99": {
     "people": 7833,
-    "no_change": 6.2,
-    "order": 5.8,
+    "no_change": 7.7,
+    "order": 7.0,
     "where": null
    }
   },
@@ -712,81 +756,81 @@
     {
      "name": "start 2",
      "start": 2,
-     "rate": 2.671,
-     "fit": 22,
-     "forecast": 1525,
-     "order": 1188,
-     "effect": -13.9,
-     "runs": 69
+     "rate": 1.834,
+     "fit": 38,
+     "forecast": 256,
+     "order": 213,
+     "effect": -11.5,
+     "runs": 100
     },
     {
      "name": "start 4",
      "start": 4,
-     "rate": 2.378,
-     "fit": 29,
-     "forecast": 1096,
-     "order": 817,
-     "effect": -14.4,
-     "runs": 90
+     "rate": 1.782,
+     "fit": 39,
+     "forecast": 244,
+     "order": 213,
+     "effect": -12.0,
+     "runs": 100
     },
     {
      "name": "start 8",
      "start": 8,
-     "rate": 2.119,
-     "fit": 33,
-     "forecast": 575,
-     "order": 404,
-     "effect": -13.8,
-     "runs": 99
+     "rate": 1.776,
+     "fit": 42,
+     "forecast": 242,
+     "order": 206,
+     "effect": -12.1,
+     "runs": 100
     },
     {
      "name": "start 16",
      "start": 16,
-     "rate": 1.943,
-     "fit": 41,
-     "forecast": 377,
-     "order": 268,
-     "effect": -12.8,
+     "rate": 1.726,
+     "fit": 45,
+     "forecast": 234,
+     "order": 217,
+     "effect": -12.4,
      "runs": 100
     },
     {
      "name": "start 32",
      "start": 32,
-     "rate": 1.726,
-     "fit": 49,
-     "forecast": 252,
-     "order": 242,
-     "effect": -12.5,
+     "rate": 1.538,
+     "fit": 50,
+     "forecast": 289,
+     "order": 302,
+     "effect": -10.0,
      "runs": 100
     },
     {
      "name": "from the data (main run)",
      "start": 36,
-     "rate": 1.629,
-     "fit": 51,
-     "forecast": 297,
-     "order": 308,
+     "rate": 1.583,
+     "fit": 52,
+     "forecast": 252,
+     "order": 262,
      "effect": -10.5,
      "runs": 100
     },
     {
      "name": "start 64",
      "start": 64,
-     "rate": 1.451,
-     "fit": 61,
-     "forecast": 362,
-     "order": 372,
-     "effect": -8.0,
+     "rate": 1.41,
+     "fit": 59,
+     "forecast": 333,
+     "order": 347,
+     "effect": -8.9,
      "runs": 100
     },
     {
      "name": "young adults (20-29)",
      "start": 36,
      "rate": 1.538,
-     "fit": 53,
-     "forecast": 333,
-     "order": 348,
-     "effect": -10.4,
+     "fit": 52,
+     "forecast": 278,
+     "order": 291,
+     "effect": -9.7,
      "runs": 100
     }
    ],
@@ -864,72 +908,84 @@
    ],
    "grid": [
     [
-     87,
-     82,
-     63,
-     126,
-     1031
+     80,
+     72,
+     53,
+     107,
+     671
     ],
     [
-     86,
-     79,
-     55,
-     160,
-     1268
+     78,
+     68,
+     52,
+     135,
+     766
     ],
     [
-     84,
-     73,
-     51,
-     254,
-     1496
+     75,
+     64,
+     52,
+     183,
+     902
     ],
     [
-     81,
-     66,
+     70,
      60,
-     365,
-     1854
+     61,
+     259,
+     1182
     ],
     [
-     76,
-     60,
-     102,
-     529,
-     2383
+     68,
+     58,
+     93,
+     356,
+     1528
     ]
    ],
-   "best": 51,
+   "best": 52,
    "near": [
     {
      "home": 1.0,
      "other": 1.0,
-     "fit": 51,
-     "forecast": 308
+     "fit": 52,
+     "forecast": 262
     },
     {
      "home": 0.71,
      "other": 1.0,
-     "fit": 55,
-     "forecast": 381
-    },
-    {
-     "home": 2.0,
-     "other": 0.71,
-     "fit": 60,
-     "forecast": 423
-    },
-    {
-     "home": 1.41,
-     "other": 1.0,
-     "fit": 60,
-     "forecast": 205
+     "fit": 52,
+     "forecast": 319
     },
     {
      "home": 0.5,
      "other": 1.0,
-     "fit": 63,
-     "forecast": 435
+     "fit": 53,
+     "forecast": 362
+    },
+    {
+     "home": 2.0,
+     "other": 0.71,
+     "fit": 58,
+     "forecast": 348
+    },
+    {
+     "home": 1.41,
+     "other": 0.71,
+     "fit": 60,
+     "forecast": 397
+    },
+    {
+     "home": 1.41,
+     "other": 1.0,
+     "fit": 61,
+     "forecast": 201
+    },
+    {
+     "home": 1.0,
+     "other": 0.71,
+     "fit": 64,
+     "forecast": 428
     }
    ]
   },
@@ -939,7 +995,7 @@
     "measured": 21.1,
     "lo": 17.4,
     "hi": 24.8,
-    "fitted": 29.3,
+    "fitted": 28.8,
     "verdict": "above"
    },
    {
@@ -947,7 +1003,7 @@
     "measured": 1.9,
     "lo": 0.0,
     "hi": 3.9,
-    "fitted": 3.1,
+    "fitted": 3.0,
     "verdict": "inside"
    },
    {
@@ -955,7 +1011,7 @@
     "measured": 3.6,
     "lo": 1.0,
     "hi": 6.9,
-    "fitted": 5.3,
+    "fitted": 5.2,
     "verdict": "inside"
    },
    {
@@ -963,7 +1019,7 @@
     "measured": 5.9,
     "lo": 3.8,
     "hi": 8.1,
-    "fitted": 9.2,
+    "fitted": 8.9,
     "verdict": "above"
    },
    {
@@ -1003,7 +1059,7 @@
     "measured": 5.0,
     "lo": 0.3,
     "hi": 9.8,
-    "fitted": 7.5,
+    "fitted": 7.4,
     "verdict": "inside"
    },
    {
@@ -1028,10 +1084,10 @@
      "forecast": 304
     },
     "agent model": {
-     "fitted": 1.6291,
-     "fit": 51,
-     "forecast": 297,
-     "order": 308,
+     "fitted": 1.5827,
+     "fit": 52,
+     "forecast": 252,
+     "order": 262,
      "effect": -10.5
     }
    },
@@ -1047,46 +1103,727 @@
      "forecast": 479
     },
     "agent model": {
-     "fitted": 1.3309,
-     "fit": 70,
-     "forecast": 479,
-     "order": 482,
-     "effect": -7.4
+     "fitted": 1.1225,
+     "fit": 69,
+     "forecast": 446,
+     "order": 451,
+     "effect": -5.8
     }
    }
   },
   "stability": {
    "seeds100": {
-    "kappa": 1.6291,
+    "kappa": 1.5376,
     "runs": 100,
     "rmse": {
      "agent": {
-      "fit": 52,
-      "pred": 306
+      "fit": 51,
+      "pred": 281
      },
      "agent_order": {
-      "fit": 52,
-      "pred": 319
+      "fit": 51,
+      "pred": 294
      }
     },
-    "order_effect": -11.8,
-    "runs_lower": 92
+    "order_effect": -9.7,
+    "runs_lower": 94
    },
    "draw2": {
     "kappa": 1.5827,
     "runs": 100,
     "rmse": {
      "agent": {
-      "fit": 51,
-      "pred": 317
+      "fit": 52,
+      "pred": 251
      },
      "agent_order": {
-      "fit": 51,
-      "pred": 330
+      "fit": 52,
+      "pred": 262
      }
     },
-    "order_effect": -10.4,
-    "runs_lower": 89
+    "order_effect": -9.3,
+    "runs_lower": 93
+   }
+  },
+  "outside": {
+   "eps": 0.048,
+   "at_work": 0.64,
+   "at_school": 0.56,
+   "share_first": 0.166,
+   "share_last": 0.818,
+   "rise_from": "2020-10-14",
+   "rise_to": "2020-11-04",
+   "state_rise": 2.8,
+   "county_rise": 8.1
+  },
+  "old_test": {
+   "fit_weeks": 9,
+   "predicted_weeks": 5,
+   "kappa": 1.7259,
+   "order_effect": -13.0,
+   "forecast": {
+    "agent_order": [
+     50,
+     59,
+     77,
+     97,
+     124,
+     160,
+     208,
+     285,
+     393,
+     507,
+     598,
+     660,
+     692,
+     718
+    ],
+    "agent": [
+     50,
+     59,
+     77,
+     97,
+     124,
+     160,
+     208,
+     285,
+     393,
+     507,
+     621,
+     768,
+     837,
+     918
+    ],
+    "seir": [
+     41,
+     54,
+     71,
+     95,
+     125,
+     165,
+     217,
+     283,
+     366,
+     469,
+     593,
+     737,
+     898,
+     1067
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     482,
+     599,
+     471,
+     399,
+     365
+    ],
+    "seir_order": [
+     41,
+     54,
+     71,
+     95,
+     125,
+     165,
+     217,
+     283,
+     366,
+     469,
+     523,
+     533,
+     561,
+     583
+    ],
+    "seir_outside": [
+     43,
+     56,
+     72,
+     93,
+     120,
+     156,
+     204,
+     276,
+     374,
+     486,
+     610,
+     743,
+     880,
+     1012
+    ],
+    "seir_outside_order": [
+     43,
+     56,
+     72,
+     93,
+     120,
+     156,
+     204,
+     276,
+     374,
+     486,
+     539,
+     543,
+     566,
+     580
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 69,
+     "pred": 234
+    },
+    "agent": {
+     "fit": 69,
+     "pred": 333
+    },
+    "seir": {
+     "fit": 68,
+     "pred": 406
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 158
+    },
+    "seir_order": {
+     "fit": 68,
+     "pred": 203
+    },
+    "seir_outside": {
+     "fit": 67,
+     "pred": 380
+    },
+    "seir_outside_order": {
+     "fit": 67,
+     "pred": 196
+    }
+   }
+  },
+  "nooutside": {
+   "fit_weeks": 7,
+   "predicted_weeks": 7,
+   "kappa": 1.6291,
+   "order_effect": -10.5,
+   "forecast": {
+    "agent_order": [
+     40,
+     43,
+     51,
+     65,
+     81,
+     101,
+     126,
+     157,
+     191,
+     229,
+     263,
+     290,
+     313,
+     336
+    ],
+    "agent": [
+     40,
+     43,
+     51,
+     65,
+     81,
+     101,
+     126,
+     157,
+     191,
+     229,
+     274,
+     334,
+     375,
+     427
+    ],
+    "seir": [
+     37,
+     46,
+     58,
+     72,
+     90,
+     112,
+     138,
+     171,
+     210,
+     257,
+     313,
+     377,
+     450,
+     531
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     185,
+     148,
+     120,
+     108,
+     109,
+     84,
+     71
+    ],
+    "seir_order": [
+     37,
+     46,
+     58,
+     72,
+     90,
+     112,
+     138,
+     171,
+     210,
+     257,
+     276,
+     273,
+     281,
+     287
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 51,
+     "pred": 308
+    },
+    "agent": {
+     "fit": 51,
+     "pred": 297
+    },
+    "seir": {
+     "fit": 52,
+     "pred": 279
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 429
+    },
+    "seir_order": {
+     "fit": 52,
+     "pred": 304
+    }
+   }
+  },
+  "nooutside_old_test": {
+   "fit_weeks": 9,
+   "predicted_weeks": 5,
+   "kappa": 1.7818,
+   "order_effect": -14.6,
+   "forecast": {
+    "agent_order": [
+     46,
+     52,
+     69,
+     94,
+     122,
+     161,
+     212,
+     275,
+     355,
+     447,
+     527,
+     598,
+     638,
+     688
+    ],
+    "agent": [
+     46,
+     52,
+     69,
+     94,
+     122,
+     161,
+     212,
+     275,
+     355,
+     447,
+     549,
+     702,
+     790,
+     904
+    ],
+    "seir": [
+     41,
+     54,
+     71,
+     95,
+     125,
+     165,
+     217,
+     283,
+     366,
+     469,
+     593,
+     737,
+     898,
+     1067
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     482,
+     599,
+     471,
+     399,
+     365
+    ],
+    "seir_order": [
+     41,
+     54,
+     71,
+     95,
+     125,
+     165,
+     217,
+     283,
+     366,
+     469,
+     523,
+     533,
+     561,
+     583
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 67,
+     "pred": 235
+    },
+    "agent": {
+     "fit": 67,
+     "pred": 328
+    },
+    "seir": {
+     "fit": 68,
+     "pred": 406
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 158
+    },
+    "seir_order": {
+     "fit": 68,
+     "pred": 203
+    }
+   }
+  },
+  "season": {
+   "fit_weeks": 7,
+   "predicted_weeks": 7,
+   "kappa": 1.4938,
+   "order_effect": -12.4,
+   "forecast": {
+    "agent_order": [
+     36,
+     37,
+     46,
+     58,
+     75,
+     98,
+     132,
+     188,
+     252,
+     329,
+     403,
+     465,
+     516,
+     577
+    ],
+    "agent": [
+     36,
+     37,
+     46,
+     58,
+     75,
+     98,
+     132,
+     188,
+     252,
+     329,
+     420,
+     545,
+     635,
+     746
+    ],
+    "seir": [
+     34,
+     40,
+     51,
+     65,
+     85,
+     114,
+     157,
+     220,
+     313,
+     449,
+     646,
+     923,
+     1294,
+     1754
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     185,
+     148,
+     120,
+     108,
+     109,
+     84,
+     71
+    ],
+    "seir_order": [
+     34,
+     40,
+     51,
+     65,
+     85,
+     114,
+     157,
+     220,
+     313,
+     449,
+     567,
+     658,
+     790,
+     934
+    ],
+    "seir_outside": [
+     35,
+     42,
+     52,
+     65,
+     83,
+     112,
+     156,
+     223,
+     310,
+     428,
+     586,
+     791,
+     1047,
+     1348
+    ],
+    "seir_outside_order": [
+     35,
+     42,
+     52,
+     65,
+     83,
+     112,
+     156,
+     223,
+     310,
+     428,
+     515,
+     570,
+     652,
+     737
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 46,
+     "pred": 236
+    },
+    "agent": {
+     "fit": 46,
+     "pred": 265
+    },
+    "seir": {
+     "fit": 45,
+     "pred": 644
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 429
+    },
+    "seir_order": {
+     "fit": 45,
+     "pred": 294
+    },
+    "seir_outside": {
+     "fit": 45,
+     "pred": 467
+    },
+    "seir_outside_order": {
+     "fit": 45,
+     "pred": 231
+    }
+   }
+  },
+  "season_old_test": {
+   "fit_weeks": 9,
+   "predicted_weeks": 5,
+   "kappa": 1.6768,
+   "order_effect": -15.0,
+   "forecast": {
+    "agent_order": [
+     40,
+     44,
+     58,
+     75,
+     97,
+     133,
+     187,
+     280,
+     429,
+     613,
+     793,
+     956,
+     1087,
+     1215
+    ],
+    "agent": [
+     40,
+     44,
+     58,
+     75,
+     97,
+     133,
+     187,
+     280,
+     429,
+     613,
+     832,
+     1139,
+     1338,
+     1563
+    ],
+    "seir": [
+     35,
+     43,
+     55,
+     73,
+     98,
+     136,
+     192,
+     276,
+     402,
+     590,
+     862,
+     1243,
+     1737,
+     2307
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     482,
+     599,
+     471,
+     399,
+     365
+    ],
+    "seir_order": [
+     35,
+     43,
+     55,
+     73,
+     98,
+     136,
+     192,
+     276,
+     402,
+     590,
+     757,
+     886,
+     1067,
+     1255
+    ],
+    "seir_outside": [
+     36,
+     44,
+     56,
+     72,
+     95,
+     129,
+     182,
+     271,
+     410,
+     597,
+     845,
+     1162,
+     1543,
+     1953
+    ],
+    "seir_outside_order": [
+     36,
+     44,
+     56,
+     72,
+     95,
+     129,
+     182,
+     271,
+     410,
+     597,
+     743,
+     839,
+     972,
+     1100
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 62,
+     "pred": 509
+    },
+    "agent": {
+     "fit": 62,
+     "pred": 713
+    },
+    "seir": {
+     "fit": 59,
+     "pred": 1089
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 158
+    },
+    "seir_order": {
+     "fit": 59,
+     "pred": 513
+    },
+    "seir_outside": {
+     "fit": 61,
+     "pred": 906
+    },
+    "seir_outside_order": {
+     "fit": 61,
+     "pred": 431
+    }
    }
   },
   "people": {
@@ -1300,36 +2037,36 @@
     79
    ],
    "agent": [
-    33,
-    34,
-    41,
-    52,
-    64,
-    77,
-    95,
-    117,
-    140,
-    168,
-    202,
-    240,
-    266,
-    295
+    36,
+    38,
+    45,
+    55,
+    67,
+    83,
+    106,
+    141,
+    169,
+    201,
+    234,
+    275,
+    293,
+    320
    ],
    "agent_order": [
-    33,
-    34,
-    41,
-    52,
-    64,
-    77,
-    95,
-    117,
-    140,
-    168,
-    192,
-    206,
-    222,
-    238
+    36,
+    38,
+    45,
+    55,
+    67,
+    83,
+    106,
+    141,
+    169,
+    201,
+    223,
+    238,
+    246,
+    259
    ],
    "seir_order": [
     34,
@@ -1378,6 +2115,38 @@
     93,
     76,
     62
+   ],
+   "seir_outside": [
+    35,
+    40,
+    47,
+    55,
+    64,
+    76,
+    94,
+    118,
+    141,
+    166,
+    191,
+    217,
+    243,
+    268
+   ],
+   "seir_outside_order": [
+    35,
+    40,
+    47,
+    55,
+    64,
+    76,
+    94,
+    118,
+    141,
+    166,
+    169,
+    160,
+    159,
+    156
    ]
   },
   "rmse": {
@@ -1394,16 +2163,16 @@
     "after": 494
    },
    "agent": {
-    "fit": 36,
-    "pred": 336,
-    "before": 292,
-    "after": 365
+    "fit": 35,
+    "pred": 308,
+    "before": 263,
+    "after": 338
    },
    "agent_order": {
-    "fit": 36,
-    "pred": 355,
-    "before": 292,
-    "after": 396
+    "fit": 35,
+    "pred": 329,
+    "before": 263,
+    "after": 370
    },
    "seir_order": {
     "fit": 38,
@@ -1422,56 +2191,68 @@
     "pred": 433,
     "before": 304,
     "after": 509
+   },
+   "seir_outside": {
+    "fit": 37,
+    "pred": 347,
+    "before": 292,
+    "after": 383
+   },
+   "seir_outside_order": {
+    "fit": 37,
+    "pred": 386,
+    "before": 292,
+    "after": 443
    }
   },
   "weeks_before_order": 3,
   "first_order_week": "2020-11-25",
   "resampled": {
    "agent": [
-    320,
-    352
+    300,
+    316
    ],
    "agent_order": [
-    340,
-    371
+    322,
+    336
    ],
    "effect": [
-    -11.6,
-    -8.6
+    -10.8,
+    -8.3
    ]
   },
   "band": {
    "lo": [
-    19,
-    13,
-    16,
-    17,
-    23,
-    26,
     22,
-    29,
-    32,
-    42,
-    48,
-    58,
-    59,
-    54
+    20,
+    23,
+    28,
+    30,
+    40,
+    57,
+    81,
+    101,
+    118,
+    138,
+    156,
+    164,
+    170
    ],
    "hi": [
-    47,
-    55,
-    67,
-    93,
-    117,
-    156,
-    192,
-    223,
-    293,
+    57,
+    60,
+    81,
+    105,
+    122,
+    148,
+    169,
+    216,
+    249,
+    300,
+    318,
     340,
-    386,
-    417,
-    442,
-    444
+    327,
+    354
    ]
   },
   "immune": 1.98,
@@ -1479,11 +2260,11 @@
   "beta": 0.1903,
   "R0": 1.29,
   "infectious_days": 6.76,
-  "kappa": 1.5376,
+  "kappa": 1.4938,
   "runs": 100,
   "runs_started": 100,
-  "order_effect": -10.1,
-  "runs_lower": 86,
+  "order_effect": -9.5,
+  "runs_lower": 92,
   "seir_order_effect": -22.2,
   "order_cut": 0.18,
   "xgb": {
@@ -1497,59 +2278,59 @@
    "date": "2020-12-09",
    "value": 737
   },
-  "inside_band": 1,
+  "inside_band": 0,
   "attack": {
    "real": 12.4,
-   "agent": 5.8,
-   "agent_order": 5.4
+   "agent": 6.6,
+   "agent_order": 6.1
   },
   "where_share": {
-   "home": 25.5,
-   "care home": 3.2,
-   "work": 7.2,
-   "healthcare": 3.6,
+   "home": 25.0,
+   "care home": 4.0,
+   "work": 8.2,
+   "healthcare": 4.1,
    "school": 1.5,
-   "store": 18.3,
-   "restaurant": 3.0,
-   "gathering": 34.8,
-   "church": 0.3,
+   "store": 17.3,
+   "restaurant": 2.9,
+   "gathering": 34.0,
+   "church": 0.2,
    "recreation": 1.6,
    "car": 1.1
   },
   "where_groups": {
    "home and care homes": {
-    "share": 28.7,
-    "change": -20
+    "share": 29.1,
+    "change": -18
    },
    "visits and gatherings": {
-    "share": 34.8,
-    "change": -79
+    "share": 34.0,
+    "change": -90
    },
    "eating out": {
-    "share": 3.0,
-    "change": -11
+    "share": 2.9,
+    "change": -12
    },
    "stores, church, recreation": {
-    "share": 20.1,
-    "change": -16
+    "share": 19.1,
+    "change": -22
    },
    "work, school, health care, car": {
-    "share": 13.4,
-    "change": -19
+    "share": 14.9,
+    "change": -14
    }
   },
-  "where_total_change": -144,
+  "where_total_change": -156,
   "where_change": {
    "home": -19,
-   "care home": -1,
-   "work": -9,
+   "care home": 1,
+   "work": -3,
    "healthcare": -2,
-   "school": -7,
-   "store": -10,
-   "restaurant": -11,
-   "gathering": -79,
+   "school": -8,
+   "store": -14,
+   "restaurant": -12,
+   "gathering": -90,
    "church": 0,
-   "recreation": -6,
+   "recreation": -8,
    "car": -1
   },
   "hours": {
@@ -1602,8 +2383,8 @@
   "who": {
    "nursing-home resident": {
     "people": 276,
-    "no_change": 19.8,
-    "order": 19.3,
+    "no_change": 28.1,
+    "order": 28.5,
     "where": "care home 100%"
    },
    "other institution resident": {
@@ -1614,146 +2395,146 @@
    },
    "group-home resident": {
     "people": 199,
-    "no_change": 5.4,
-    "order": 5.1,
-    "where": "gathering 46%, home 23%, store 14%"
+    "no_change": 6.2,
+    "order": 5.5,
+    "where": "gathering 43%, home 25%, store 14%"
    },
    "student": {
     "people": 5200,
-    "no_change": 4.2,
-    "order": 3.8,
-    "where": "home 38%, gathering 36%, school 12%"
+    "no_change": 4.7,
+    "order": 4.3,
+    "where": "home 38%, gathering 35%, school 12%"
    },
    "works from home": {
     "people": 498,
-    "no_change": 5.5,
+    "no_change": 6.0,
     "order": 5.2,
-    "where": "gathering 46%, home 29%, store 18%"
+    "where": "gathering 45%, home 28%, store 19%"
    },
    "care-home staff": {
     "people": 31,
-    "no_change": 15.7,
-    "order": 15.7,
-    "where": "care home 68%, home 14%, gathering 12%"
+    "no_change": 22.5,
+    "order": 22.5,
+    "where": "care home 75%, home 11%, gathering 10%"
    },
    "healthcare worker": {
     "people": 255,
-    "no_change": 26.4,
-    "order": 25.7,
-    "where": "healthcare 85%, gathering 6%, home 6%"
+    "no_change": 32.8,
+    "order": 31.7,
+    "where": "healthcare 86%, home 5%, gathering 5%"
    },
    "store, restaurant or recreation staff": {
     "people": 698,
-    "no_change": 16.1,
-    "order": 15.0,
-    "where": "store 74%, gathering 11%, home 10%"
+    "no_change": 17.4,
+    "order": 16.0,
+    "where": "store 73%, gathering 11%, home 11%"
    },
    "education worker": {
     "people": 205,
-    "no_change": 5.9,
-    "order": 5.0,
-    "where": "gathering 31%, home 30%, school 17%"
+    "no_change": 6.2,
+    "order": 5.4,
+    "where": "gathering 35%, home 31%, school 16%"
    },
    "other worker": {
     "people": 10579,
-    "no_change": 5.8,
-    "order": 5.3,
-    "where": "gathering 31%, home 27%, work 21%"
+    "no_change": 6.6,
+    "order": 6.2,
+    "where": "gathering 30%, home 26%, work 24%"
    },
    "under 5": {
     "people": 1136,
-    "no_change": 3.9,
-    "order": 3.4,
-    "where": "home 47%, gathering 44%, store 7%"
+    "no_change": 4.3,
+    "order": 3.9,
+    "where": "home 47%, gathering 44%, store 6%"
    },
    "65+, not working": {
     "people": 7087,
-    "no_change": 4.9,
-    "order": 4.5,
-    "where": "gathering 48%, home 24%, store 21%"
+    "no_change": 5.3,
+    "order": 4.8,
+    "where": "gathering 48%, home 23%, store 21%"
    },
    "adult, not working": {
     "people": 5203,
-    "no_change": 6.0,
-    "order": 5.6,
-    "where": "gathering 47%, home 26%, store 20%"
+    "no_change": 6.7,
+    "order": 6.1,
+    "where": "gathering 47%, home 27%, store 19%"
    },
    "age 0-4": {
     "people": 1350,
-    "no_change": 3.8,
-    "order": 3.4,
+    "no_change": 4.3,
+    "order": 3.9,
     "where": null
    },
    "age 5-17": {
     "people": 4502,
-    "no_change": 4.0,
-    "order": 3.6,
+    "no_change": 4.4,
+    "order": 4.0,
     "where": null
    },
    "age 18-24": {
     "people": 2036,
-    "no_change": 6.3,
-    "order": 5.9,
+    "no_change": 7.2,
+    "order": 6.6,
     "where": null
    },
    "age 25-44": {
     "people": 5982,
-    "no_change": 6.9,
-    "order": 6.4,
+    "no_change": 7.9,
+    "order": 7.3,
     "where": null
    },
    "age 45-64": {
     "people": 9179,
-    "no_change": 6.4,
-    "order": 5.9,
+    "no_change": 7.2,
+    "order": 6.7,
     "where": null
    },
    "age 65-79": {
     "people": 6288,
-    "no_change": 5.6,
-    "order": 5.2,
+    "no_change": 6.3,
+    "order": 5.8,
     "where": null
    },
    "age 80-120": {
     "people": 2070,
-    "no_change": 5.5,
-    "order": 5.1,
+    "no_change": 6.4,
+    "order": 6.0,
     "where": null
    },
    "churchgoers": {
     "people": 3597,
-    "no_change": 5.7,
-    "order": 5.3,
+    "no_change": 6.3,
+    "order": 5.9,
     "where": null
    },
    "not churchgoers": {
     "people": 27810,
-    "no_change": 5.8,
-    "order": 5.4,
+    "no_change": 6.6,
+    "order": 6.1,
     "where": null
    },
    "household of 1": {
     "people": 4544,
-    "no_change": 3.9,
-    "order": 3.6,
+    "no_change": 4.4,
+    "order": 4.0,
     "where": null
    },
    "household of 2": {
     "people": 11434,
-    "no_change": 5.9,
-    "order": 5.4,
+    "no_change": 6.5,
+    "order": 6.0,
     "where": null
    },
    "household of 3-4": {
     "people": 10313,
-    "no_change": 6.2,
-    "order": 5.7,
+    "no_change": 7.0,
+    "order": 6.5,
     "where": null
    },
    "household of 5-99": {
     "people": 4601,
-    "no_change": 5.9,
-    "order": 5.5,
+    "no_change": 6.6,
+    "order": 6.1,
     "where": null
    }
   },
@@ -1917,81 +2698,81 @@
     {
      "name": "start 2",
      "start": 2,
-     "rate": 2.378,
-     "fit": 24,
-     "forecast": 662,
-     "order": 502,
-     "effect": -11.4,
-     "runs": 73
+     "rate": 1.829,
+     "fit": 28,
+     "forecast": 193,
+     "order": 181,
+     "effect": -11.8,
+     "runs": 100
     },
     {
      "name": "start 4",
      "start": 4,
-     "rate": 2.245,
-     "fit": 25,
-     "forecast": 505,
-     "order": 369,
-     "effect": -12.3,
-     "runs": 90
+     "rate": 1.726,
+     "fit": 29,
+     "forecast": 222,
+     "order": 234,
+     "effect": -9.2,
+     "runs": 100
     },
     {
      "name": "start 8",
      "start": 8,
-     "rate": 2.0,
-     "fit": 27,
-     "forecast": 276,
-     "order": 203,
-     "effect": -11.4,
-     "runs": 96
+     "rate": 1.677,
+     "fit": 30,
+     "forecast": 232,
+     "order": 254,
+     "effect": -10.4,
+     "runs": 100
     },
     {
      "name": "start 16",
      "start": 16,
-     "rate": 1.834,
-     "fit": 30,
-     "forecast": 211,
-     "order": 196,
-     "effect": -11.4,
-     "runs": 99
+     "rate": 1.629,
+     "fit": 31,
+     "forecast": 247,
+     "order": 270,
+     "effect": -10.2,
+     "runs": 100
     },
     {
      "name": "start 32",
      "start": 32,
-     "rate": 1.583,
-     "fit": 35,
-     "forecast": 287,
-     "order": 306,
-     "effect": -9.1,
+     "rate": 1.494,
+     "fit": 33,
+     "forecast": 315,
+     "order": 333,
+     "effect": -8.9,
      "runs": 100
     },
     {
      "name": "from the data (main run)",
      "start": 36,
-     "rate": 1.538,
-     "fit": 36,
-     "forecast": 336,
-     "order": 355,
-     "effect": -10.1,
+     "rate": 1.494,
+     "fit": 35,
+     "forecast": 308,
+     "order": 329,
+     "effect": -9.5,
      "runs": 100
     },
     {
      "name": "start 64",
      "start": 64,
-     "rate": 1.37,
-     "fit": 42,
-     "forecast": 409,
-     "order": 419,
-     "effect": -7.7,
+     "rate": 1.331,
+     "fit": 40,
+     "forecast": 380,
+     "order": 392,
+     "effect": -7.9,
      "runs": 100
     },
     {
      "name": "young adults (20-29)",
      "start": 36,
      "rate": 1.494,
-     "fit": 37,
-     "forecast": 368,
-     "order": 383,
-     "effect": -9.1,
+     "fit": 35,
+     "forecast": 303,
+     "order": 323,
+     "effect": -8.9,
      "runs": 100
     }
    ],
@@ -2069,72 +2850,78 @@
    ],
    "grid": [
     [
-     64,
-     60,
-     43,
-     100,
-     934
-    ],
-    [
-     63,
-     58,
-     39,
-     136,
-     1038
-    ],
-    [
-     61,
-     55,
+     59,
+     53,
      36,
-     189,
-     1229
+     92,
+     597
     ],
     [
      58,
      50,
-     41,
-     268,
-     1520
+     35,
+     111,
+     702
     ],
     [
      55,
-     44,
+     46,
+     35,
+     146,
+     820
+    ],
+    [
+     50,
+     42,
+     42,
+     195,
+     984
+    ],
+    [
+     46,
+     39,
      60,
-     384,
-     1796
+     271,
+     1187
     ]
    ],
-   "best": 36,
+   "best": 35,
    "near": [
-    {
-     "home": 1.0,
-     "other": 1.0,
-     "fit": 36,
-     "forecast": 355
-    },
     {
      "home": 0.71,
      "other": 1.0,
+     "fit": 35,
+     "forecast": 362
+    },
+    {
+     "home": 1.0,
+     "other": 1.0,
+     "fit": 35,
+     "forecast": 329
+    },
+    {
+     "home": 0.5,
+     "other": 1.0,
+     "fit": 36,
+     "forecast": 397
+    },
+    {
+     "home": 2.0,
+     "other": 0.71,
      "fit": 39,
      "forecast": 417
     },
     {
      "home": 1.41,
-     "other": 1.0,
-     "fit": 41,
-     "forecast": 265
-    },
-    {
-     "home": 0.5,
-     "other": 1.0,
-     "fit": 43,
-     "forecast": 450
-    },
-    {
-     "home": 2.0,
      "other": 0.71,
-     "fit": 44,
-     "forecast": 474
+     "fit": 42,
+     "forecast": 438
+    },
+    {
+     "home": 1.41,
+     "other": 1.0,
+     "fit": 42,
+     "forecast": 273
     }
    ]
   },
@@ -2144,7 +2931,7 @@
     "measured": 21.1,
     "lo": 17.4,
     "hi": 24.8,
-    "fitted": 28.4,
+    "fitted": 27.9,
     "verdict": "above"
    },
    {
@@ -2152,7 +2939,7 @@
     "measured": 1.9,
     "lo": 0.0,
     "hi": 3.9,
-    "fitted": 2.9,
+    "fitted": 2.8,
     "verdict": "inside"
    },
    {
@@ -2160,7 +2947,7 @@
     "measured": 3.6,
     "lo": 1.0,
     "hi": 6.9,
-    "fitted": 5.1,
+    "fitted": 5.0,
     "verdict": "inside"
    },
    {
@@ -2168,7 +2955,7 @@
     "measured": 5.9,
     "lo": 3.8,
     "hi": 8.1,
-    "fitted": 8.7,
+    "fitted": 8.5,
     "verdict": "above"
    },
    {
@@ -2208,7 +2995,7 @@
     "measured": 5.0,
     "lo": 0.3,
     "hi": 9.8,
-    "fitted": 7.3,
+    "fitted": 7.1,
     "verdict": "inside"
    },
    {
@@ -2216,7 +3003,7 @@
     "measured": 0.7,
     "lo": 0.3,
     "hi": 1.6,
-    "fitted": 1.1,
+    "fitted": 1.0,
     "verdict": "inside"
    }
   ],
@@ -2233,11 +3020,11 @@
      "forecast": 396
     },
     "agent model": {
-     "fitted": 1.5376,
-     "fit": 36,
-     "forecast": 336,
-     "order": 355,
-     "effect": -10.1
+     "fitted": 1.4938,
+     "fit": 35,
+     "forecast": 308,
+     "order": 329,
+     "effect": -9.5
     }
    },
    "log scale": {
@@ -2252,46 +3039,727 @@
      "forecast": 475
     },
     "agent model": {
-     "fitted": 1.4513,
-     "fit": 40,
-     "forecast": 412,
-     "order": 423,
-     "effect": -8.7
+     "fitted": 1.2562,
+     "fit": 43,
+     "forecast": 424,
+     "order": 432,
+     "effect": -7.4
     }
    }
   },
   "stability": {
    "seeds100": {
-    "kappa": 1.5376,
+    "kappa": 1.41,
     "runs": 100,
     "rmse": {
      "agent": {
       "fit": 36,
-      "pred": 349
+      "pred": 355
      },
      "agent_order": {
       "fit": 36,
-      "pred": 365
+      "pred": 369
      }
     },
-    "order_effect": -9.0,
+    "order_effect": -8.0,
     "runs_lower": 86
    },
    "draw2": {
-    "kappa": 1.5827,
+    "kappa": 1.4938,
     "runs": 100,
     "rmse": {
      "agent": {
-      "fit": 37,
-      "pred": 357
+      "fit": 34,
+      "pred": 333
      },
      "agent_order": {
-      "fit": 37,
-      "pred": 373
+      "fit": 34,
+      "pred": 352
      }
     },
-    "order_effect": -9.2,
-    "runs_lower": 80
+    "order_effect": -9.6,
+    "runs_lower": 96
+   }
+  },
+  "outside": {
+   "eps": 0.058,
+   "at_work": 0.63,
+   "at_school": 0.55,
+   "share_first": 0.17,
+   "share_last": 0.836,
+   "rise_from": "2020-10-14",
+   "rise_to": "2020-11-04",
+   "state_rise": 2.8,
+   "county_rise": 7.2
+  },
+  "old_test": {
+   "fit_weeks": 9,
+   "predicted_weeks": 5,
+   "kappa": 1.7259,
+   "order_effect": -11.4,
+   "forecast": {
+    "agent_order": [
+     40,
+     47,
+     62,
+     83,
+     111,
+     143,
+     191,
+     261,
+     358,
+     462,
+     552,
+     606,
+     639,
+     664
+    ],
+    "agent": [
+     40,
+     47,
+     62,
+     83,
+     111,
+     143,
+     191,
+     261,
+     358,
+     462,
+     570,
+     700,
+     752,
+     814
+    ],
+    "seir": [
+     40,
+     52,
+     69,
+     91,
+     120,
+     157,
+     204,
+     263,
+     337,
+     426,
+     530,
+     647,
+     772,
+     896
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     496,
+     458,
+     324,
+     357,
+     196
+    ],
+    "seir_order": [
+     40,
+     52,
+     69,
+     91,
+     120,
+     157,
+     204,
+     263,
+     337,
+     426,
+     468,
+     470,
+     487,
+     497
+    ],
+    "seir_outside": [
+     42,
+     54,
+     70,
+     89,
+     114,
+     147,
+     192,
+     256,
+     344,
+     442,
+     548,
+     658,
+     766,
+     864
+    ],
+    "seir_outside_order": [
+     42,
+     54,
+     70,
+     89,
+     114,
+     147,
+     192,
+     256,
+     344,
+     442,
+     484,
+     483,
+     497,
+     504
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 59,
+     "pred": 162
+    },
+    "agent": {
+     "fit": 59,
+     "pred": 213
+    },
+    "seir": {
+     "fit": 66,
+     "pred": 252
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 258
+    },
+    "seir_order": {
+     "fit": 66,
+     "pred": 180
+    },
+    "seir_outside": {
+     "fit": 63,
+     "pred": 237
+    },
+    "seir_outside_order": {
+     "fit": 63,
+     "pred": 172
+    }
+   }
+  },
+  "nooutside": {
+   "fit_weeks": 7,
+   "predicted_weeks": 7,
+   "kappa": 1.5376,
+   "order_effect": -10.1,
+   "forecast": {
+    "agent_order": [
+     33,
+     34,
+     41,
+     52,
+     64,
+     77,
+     95,
+     117,
+     140,
+     168,
+     192,
+     206,
+     222,
+     238
+    ],
+    "agent": [
+     33,
+     34,
+     41,
+     52,
+     64,
+     77,
+     95,
+     117,
+     140,
+     168,
+     202,
+     240,
+     266,
+     295
+    ],
+    "seir": [
+     34,
+     40,
+     48,
+     57,
+     67,
+     80,
+     94,
+     111,
+     130,
+     151,
+     176,
+     203,
+     234,
+     266
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     105,
+     167,
+     139,
+     123,
+     116,
+     100,
+     79
+    ],
+    "seir_order": [
+     34,
+     40,
+     48,
+     57,
+     67,
+     80,
+     94,
+     111,
+     130,
+     151,
+     156,
+     148,
+     147,
+     146
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 36,
+     "pred": 355
+    },
+    "agent": {
+     "fit": 36,
+     "pred": 336
+    },
+    "seir": {
+     "fit": 38,
+     "pred": 358
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 422
+    },
+    "seir_order": {
+     "fit": 38,
+     "pred": 396
+    }
+   }
+  },
+  "nooutside_old_test": {
+   "fit_weeks": 9,
+   "predicted_weeks": 5,
+   "kappa": 1.7765,
+   "order_effect": -11.3,
+   "forecast": {
+    "agent_order": [
+     39,
+     45,
+     62,
+     87,
+     118,
+     162,
+     217,
+     291,
+     377,
+     477,
+     563,
+     626,
+     672,
+     711
+    ],
+    "agent": [
+     39,
+     45,
+     62,
+     87,
+     118,
+     162,
+     217,
+     291,
+     377,
+     477,
+     584,
+     718,
+     791,
+     867
+    ],
+    "seir": [
+     40,
+     52,
+     69,
+     91,
+     120,
+     157,
+     204,
+     263,
+     337,
+     426,
+     530,
+     647,
+     772,
+     896
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     496,
+     458,
+     324,
+     357,
+     196
+    ],
+    "seir_order": [
+     40,
+     52,
+     69,
+     91,
+     120,
+     157,
+     204,
+     263,
+     337,
+     426,
+     468,
+     470,
+     487,
+     497
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 62,
+     "pred": 174
+    },
+    "agent": {
+     "fit": 62,
+     "pred": 237
+    },
+    "seir": {
+     "fit": 66,
+     "pred": 252
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 258
+    },
+    "seir_order": {
+     "fit": 66,
+     "pred": 180
+    }
+   }
+  },
+  "season": {
+   "fit_weeks": 7,
+   "predicted_weeks": 7,
+   "kappa": 1.4938,
+   "order_effect": -10.4,
+   "forecast": {
+    "agent_order": [
+     32,
+     32,
+     38,
+     48,
+     62,
+     82,
+     117,
+     166,
+     227,
+     300,
+     369,
+     433,
+     493,
+     565
+    ],
+    "agent": [
+     32,
+     32,
+     38,
+     48,
+     62,
+     82,
+     117,
+     166,
+     227,
+     300,
+     385,
+     500,
+     584,
+     686
+    ],
+    "seir": [
+     31,
+     36,
+     42,
+     52,
+     65,
+     83,
+     108,
+     143,
+     194,
+     264,
+     363,
+     497,
+     677,
+     903
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     105,
+     167,
+     139,
+     123,
+     116,
+     100,
+     79
+    ],
+    "seir_order": [
+     31,
+     36,
+     42,
+     52,
+     65,
+     83,
+     108,
+     143,
+     194,
+     264,
+     319,
+     356,
+     415,
+     480
+    ],
+    "seir_outside": [
+     31,
+     36,
+     42,
+     50,
+     62,
+     79,
+     107,
+     149,
+     200,
+     265,
+     349,
+     453,
+     581,
+     729
+    ],
+    "seir_outside_order": [
+     31,
+     36,
+     42,
+     50,
+     62,
+     79,
+     107,
+     149,
+     200,
+     265,
+     307,
+     329,
+     367,
+     405
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 30,
+     "pred": 212
+    },
+    "agent": {
+     "fit": 30,
+     "pred": 209
+    },
+    "seir": {
+     "fit": 33,
+     "pred": 273
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 422
+    },
+    "seir_order": {
+     "fit": 33,
+     "pred": 249
+    },
+    "seir_outside": {
+     "fit": 32,
+     "pred": 240
+    },
+    "seir_outside_order": {
+     "fit": 32,
+     "pred": 260
+    }
+   }
+  },
+  "season_old_test": {
+   "fit_weeks": 9,
+   "predicted_weeks": 5,
+   "kappa": 1.6768,
+   "order_effect": -12.5,
+   "forecast": {
+    "agent_order": [
+     36,
+     40,
+     53,
+     71,
+     94,
+     124,
+     180,
+     265,
+     396,
+     557,
+     727,
+     875,
+     998,
+     1102
+    ],
+    "agent": [
+     36,
+     40,
+     53,
+     71,
+     94,
+     124,
+     180,
+     265,
+     396,
+     557,
+     755,
+     1022,
+     1181,
+     1351
+    ],
+    "seir": [
+     34,
+     42,
+     54,
+     71,
+     96,
+     131,
+     184,
+     262,
+     377,
+     545,
+     781,
+     1099,
+     1491,
+     1909
+    ],
+    "xgb": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     496,
+     458,
+     324,
+     357,
+     196
+    ],
+    "seir_order": [
+     34,
+     42,
+     54,
+     71,
+     96,
+     131,
+     184,
+     262,
+     377,
+     545,
+     686,
+     789,
+     928,
+     1064
+    ],
+    "seir_outside": [
+     36,
+     43,
+     55,
+     70,
+     91,
+     124,
+     174,
+     256,
+     383,
+     552,
+     769,
+     1038,
+     1343,
+     1649
+    ],
+    "seir_outside_order": [
+     36,
+     43,
+     55,
+     70,
+     91,
+     124,
+     174,
+     256,
+     383,
+     552,
+     677,
+     753,
+     857,
+     950
+    ]
+   },
+   "rmse": {
+    "agent_order": {
+     "fit": 50,
+     "pred": 377
+    },
+    "agent": {
+     "fit": 50,
+     "pred": 520
+    },
+    "seir": {
+     "fit": 52,
+     "pred": 801
+    },
+    "xgb": {
+     "fit": null,
+     "pred": 258
+    },
+    "seir_order": {
+     "fit": 52,
+     "pred": 342
+    },
+    "seir_outside": {
+     "fit": 51,
+     "pred": 667
+    },
+    "seir_outside_order": {
+     "fit": 51,
+     "pred": 285
+    }
    }
   },
   "people": {
@@ -2652,7 +4120,7 @@
      0.42105695010028565,
      0.2410122165268876
     ],
-    "away_corr": 0.9734107307864119
+    "away_corr": 0.9734107307864116
    },
    "weekend": {
     "at_home": [
@@ -2814,7 +4282,7 @@
      0.4655478042086002,
      0.39302535046255627
     ],
-    "away_corr": 0.8751850678604781
+    "away_corr": 0.8751850678604783
    },
    "church": [
     0.11699451052150046,
@@ -2849,6 +4317,39 @@
   "window": [
    "20200901",
    "20201103"
+  ],
+  "by_month": [
+   {
+    "window": [
+     "20200901",
+     "20200930"
+    ],
+    "days_with_others": 0.3274,
+    "n": 109
+   },
+   {
+    "window": [
+     "20201001",
+     "20201031"
+    ],
+    "days_with_others": 0.3034,
+    "n": 124
+   },
+   {
+    "window": [
+     "20201101",
+     "20201117"
+    ],
+    "days_with_others": 0.1885,
+    "n": 63
+   }
   ]
+ },
+ "season": {
+  "gamma": 0.267,
+  "lower": 42.1,
+  "first_day": "2020-09-06",
+  "last_day": "2020-12-12",
+  "rise": 41
  }
 }

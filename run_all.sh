@@ -47,6 +47,18 @@ done
 for c in $COUNTIES; do                                      # stability: other seeds (other people infected at the start,
   step $c run_experiment_seeds100 env SEED0=100 python3 src/run_experiment.py   # other coworkers, friends, places)
 done
+for c in $COUNTIES; do                                      # the old test: version 1's fit window (fitted to Nov 17,
+  step $c run_experiment_fit1118 env FIT_END=2020-11-18 python3 src/run_experiment.py   # forecasting the 5 weeks from
+  step $c xgb_fit1118 env FIT_END=2020-11-18 $XGB src/xgb.py                            # the order)
+done
+for c in $COUNTIES; do                                      # the season (season.py), tried and not kept: on both tests
+  step $c run_experiment_season env SEASON=1 python3 src/run_experiment.py
+  step $c run_experiment_season_fit1118 env SEASON=1 FIT_END=2020-11-18 python3 src/run_experiment.py
+done
+for c in $COUNTIES; do                                      # without the infections from outside (outside.py): the people
+  step $c run_experiment_nooutside env OUTSIDE=0 python3 src/run_experiment.py   # we do not simulate as infectious as the
+  step $c run_experiment_nooutside_fit1118 env OUTSIDE=0 FIT_END=2020-11-18 python3 src/run_experiment.py   # county's own
+done                                                        # (version 2), on both tests
 for c in $COUNTIES; do
   step $c check_sar python3 src/check_sar.py
   step $c check_seir_params python3 src/check_seir_params.py

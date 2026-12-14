@@ -26,7 +26,7 @@ def _run(a):
     dz = sim.Disease(kappa=P["kappa"], risk=risk, seeds=P["seeds"], initial_immune=P["immune"])
     kw = dict(sched_after=X.G["pol"], switch_day=X.SWITCH) if arm == "policy" else {}
     r = sim.simulate(X.G["pop"], X.G["base"], dz, X.SIM_START, X.DAYS,
-                     rng=np.random.default_rng(seed), record_where=False, **kw)
+                     rng=np.random.default_rng(seed), record_where=False, outside=X.G["outside"], **kw)
     return X._weekly(r)
 
 def _init(kappa, seeds, immune):

@@ -1,0 +1,23 @@
+reported weeks 2020-09-16 .. 2020-12-16 (14), fit on first 7; infections simulated from 2020-09-06 (10-day reporting delay), change on day 73
+already immune 0.99%  (134 reported cases before Sep 16 / detection 33%)
+infected at the start 36  (the data's estimate for the first fitted week), both models
+SEIR fitted: transmission rate 0.2073 per day (R0 1.37)  fit RMSE 44.6   latent 3 d, infectious 6.61 d   
+outside the county: Michigan infectious 0.166% on day 0, 0.818% on the last day (held from the last week reported before Nov 04); at work x0.64, at school x0.56; SEIR's share of contact with them 0.048
+SEIR with them fitted: transmission rate 0.1981 per day  fit RMSE 44.6   
+ABM  coarse 0: multiplier 1.41  fit RMSE 51.8 (20 runs)   grid 0.5-5.66
+ABM  fine 0: multiplier 1.5376  fit RMSE 46.2 (100 runs)   grid 1.1857-1.6768
+ABM  final 0: multiplier 1.4938  fit RMSE 45.9 (100 runs)   grid 1.4938-1.5827   (at the edge: moving the grid)
+ABM  final 1: multiplier 1.4938  fit RMSE 45.9 (100 runs)   grid 1.4513-1.5376
+ABM  fitted: multiplier 1.4938  fit RMSE 45.9   
+ABM  runs that died out before the last fitted week (dropped): 0 of 100
+
+RMSE, infections per week            7 fitted weeks   7 predicted weeks
+  SEIR                                            45               644
+  agent model, no change                          46               265
+  agent model, Nov 18 schedules                   46               236
+  (ref) SEIR told the order, 18% cut              45               294
+  (ref) SEIR, infections from outside             45               467
+  (ref) the same, told the order                  45               231
+versions identical in the first 10 weeks, before the change can reach reported cases: True
+effect of the order on infections over the 7 predicted weeks: agent model -12.4% (lower in 98% of the 100 kept runs); SEIR told an 18% cut in transmission -29.8%
+saved /root/epi/counties/sanilac/results/run_experiment_season.npz   [23 min]

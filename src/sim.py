@@ -38,6 +38,7 @@ from pathlib import Path
 import numpy as np
 from county import RESULTS, DRAW
 import locations as L
+import season
 
 RISK_FILE = RESULTS / ("risk_values.json" if DRAW == 1 else f"risk_values_d{DRAW}.json")   # written by calibrate_risk.py
 PLACES = L.PLACES
@@ -199,13 +200,16 @@ class World:
             here[idx[order]] = base + u_s * CAP[t] + np.minimum(rank // size, CAP[t] - 1)
         return here
 
-    def foi(self, here, shed, letters):
+    def foi(self, here, shed, letters, outside=None):
         """Each person's exposure in this half hour, before the place's risk: the infectiousness-weighted share of the
         people there, counting the people we do not simulate as infectious as the county's workers at work or students
-        at school at this time."""
+        at school at this time, or as given (outside: (at work, at school), the check in outside.py)."""
         inf = np.bincount(here, shed, self.n_places); tot = np.bincount(here, minlength=self.n_places).astype(float)
-        w, s = letters == W, letters == SC
-        sw = shed[w].mean() if w.any() else 0.0; ss = shed[s].mean() if s.any() else 0.0
+        if outside is None:
+            w, s = letters == W, letters == SC
+            sw = shed[w].mean() if w.any() else 0.0; ss = shed[s].mean() if s.any() else 0.0
+        else:
+            sw, ss = outside
         v = self.virt * (tot > 0)
         inf = inf + v * np.where(self.vkind == L.VIRT_WORKER, sw, np.where(self.vkind == L.VIRT_STUDENT, ss, 0.0))
         return inf[here] / np.maximum(tot + v, 1.0)[here]
@@ -270,13 +274,15 @@ def seed_states(dz, rng, ages):
     return st, tm
 
 def simulate(pop, sched, dz: Disease, start, days, rng=None, record_where=True, sched_after=None, switch_day=None,
-             world=None):
+             world=None, outside=None):
     """sched is (n, 15 days, 48 blocks), the days of src/schedules/generate.py DAYS.
 
     sched_after / switch_day: from switch_day onward everyone follows the schedules generated under the new rules.
     world: the run's places (World); drawn from rng when not given, so a run's places are part of its seed.
     record_where: also record the kind of place of each infection, from its own random stream (recording never changes
-    a run)."""
+    a run).
+    outside: the check in outside.py: how infectious the people we do not simulate are each day (outside.series: arrays
+    "work" and "school", one value a day); None: as the county's own workers and students (the main run)."""
     rng = np.random.default_rng() if rng is None else rng
     rng_where = np.random.default_rng(int(rng.integers(2 ** 62)))   # drawn whether or not we record
     world = world or World(pop, np.random.default_rng(int(rng.integers(2 ** 62))))
@@ -313,17 +319,19 @@ def simulate(pop, sched, dz: Disease, start, days, rng=None, record_where=True, 
 
     for t in range(days):
         date = start + dt.timedelta(days=t)
+        s_day = season.factor(date)                      # the season's effect on every contact that day (season.py)
         after = sched_after is not None and switch_day is not None and t >= switch_day
         healthy, weekend = day_slots(date, student, remote if after else None)
         shed = shed_of[state]
         day = day_letters(sched_after if after else sched, rows, healthy, sched_idx[state], weekend)   # (n, 48)
         ctx = world.day(day, rng)                       # drawn every day, so a run does not depend on who is infectious
-        if shed.any():
+        out_t = None if outside is None else (outside["work"][t], outside["school"][t])
+        if shed.any() or outside is not None:
             foi = np.zeros(n); foi_by = np.zeros((n, NP)) if record_where else None
             for b in range(BLOCKS):
                 lt = day[:, b].astype(np.int64)
                 here = world.place_now(lt, ctx)
-                f = rate[world.ptype[here]] * world.foi(here, shed, lt) * DT
+                f = rate[world.ptype[here]] * world.foi(here, shed, lt, out_t) * DT
                 foi += f
                 if record_where: foi_by[rows, world.ptype[here]] += f
             # commuting: only people who share a vehicle, only on days they go to work
@@ -331,14 +339,14 @@ def simulate(pop, sched, dz: Disease, start, days, rng=None, record_where=True, 
             if at_work.any():
                 ti = transit[at_work]
                 inf = np.bincount(ti, shed[at_work], world.n_places); tot = np.bincount(ti, minlength=world.n_places)
-                sw = shed[at_work].mean()
+                sw = shed[at_work].mean() if outside is None else out_t[0]
                 f = np.zeros(n)
                 f[at_work] = rate[L.CAR] * (inf[ti] + tv[at_work] * sw) / np.maximum(tot[ti] + tv[at_work], 1.0) \
                              * (commute_min[at_work] / 1440.0)
                 foi += f
                 if record_where: foi_by[:, L.CAR] += f
 
-            hit = np.flatnonzero((state == S) & (rng.random(n) < -np.expm1(-foi * susc)))
+            hit = np.flatnonzero((state == S) & (rng.random(n) < -np.expm1(-foi * s_day * susc)))
             if hit.size:
                 if record_where:
                     wgt = foi_by[hit]; wgt = wgt / np.maximum(wgt.sum(1, keepdims=True), 1e-12)

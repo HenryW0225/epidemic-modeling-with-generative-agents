@@ -20,7 +20,7 @@ def _one(args):
     dz = sim.Disease(kappa=kappa, seeds=seeds, initial_immune=immune, risk=X.G["risk"])
     kw = dict(sched_after=X.G["pol"], switch_day=X.SWITCH) if arm == "policy" else {}
     r = sim.simulate(X.G["pop"], X.G["base"], dz, X.SIM_START, X.DAYS,
-                     rng=np.random.default_rng(seed), record_where=True, **kw)
+                     rng=np.random.default_rng(seed), record_where=True, outside=X.G["outside"], **kw)
     return r["infected_day"].astype(np.int16), r["infected_where"]
 
 def roles(pop, loc):
@@ -126,6 +126,8 @@ if __name__ == "__main__":
             ok = (day >= 0) & (where >= 0)
             np.add.at(m, (day[ok] // 7, where[ok]), 1)
         wk[arm] = m / nrun
+    assert np.allclose(wk["baseline"].sum(1), r["base"].mean(0)) and np.allclose(wk["policy"].sum(1), r["pol"].mean(0)), \
+        "not the main run's runs"
     say("\n1. WHERE PEOPLE ARE INFECTED (share of infections in the window)")
     say(f"   {'':12s}" + "".join(f"{s:>11s}" for s in SETTINGS))
     for arm in wk:

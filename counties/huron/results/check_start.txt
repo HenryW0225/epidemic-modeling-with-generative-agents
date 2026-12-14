@@ -1,13 +1,13 @@
 Huron: number infected at the start (main run: 36, from the data); only the transmission level refitted
 agent model                   start  multiplier    fit   forecast, no change  forecast, Nov 18  order effect   runs
-start 2                           2       2.378     24                   662               502        -11.4%     73
-start 4                           4       2.245     25                   505               369        -12.3%     90
-start 8                           8       2.000     27                   276               203        -11.4%     96
-start 16                         16       1.834     30                   211               196        -11.4%     99
-start 32                         32       1.583     35                   287               306         -9.1%    100
-from the data (main run)         36       1.538     36                   336               355        -10.1%    100
-start 64                         64       1.370     42                   409               419         -7.7%    100
-young adults (20-29)             36       1.494     37                   368               383         -9.1%    100
+start 2                           2       1.829     28                   193               181        -11.8%    100
+start 4                           4       1.726     29                   222               234         -9.2%    100
+start 8                           8       1.677     30                   232               254        -10.4%    100
+start 16                         16       1.629     31                   247               270        -10.2%    100
+start 32                         32       1.494     33                   315               333         -8.9%    100
+from the data (main run)         36       1.494     35                   308               329         -9.5%    100
+start 64                         64       1.331     40                   380               392         -7.9%    100
+young adults (20-29)             36       1.494     35                   303               323         -8.9%    100
 
 SEIR                          start    rate/day    fit              forecast
 start 2                           2      0.3064     23                  1682

@@ -21,13 +21,20 @@ before the first reported week (data.REPORT_LAG).
     COUNTY=sanilac python3 src/run_experiment.py      -> counties/sanilac/results/run_experiment.npz
 Stability: SEED0=100 runs seeds 100-199 instead (run_experiment_seeds100.npz); DRAW=2 uses the second draw of the
 schedules (run_experiment_d2.npz, with risk_values_d2.json from calibrate_risk.py run on that draw).
+The people the residents meet whom we do not simulate (coworkers and classmates from outside the county, other riders,
+nursing staff from elsewhere) are as infectious as Michigan's people at the time (outside.py); SEIR given the same
+infections from outside is a reference row.
+Checks: FIT_END=2020-11-18 fits to the 9 weeks up to the order and forecasts the 5 after it, version 1's test
+(run_experiment_fit1118.npz); SEASON=1 adds the season to transmission (season.py; run_experiment_season.npz);
+OUTSIDE=0 makes the people we do not simulate as infectious as the county's own, as in version 2
+(run_experiment_nooutside.npz).
 """
 import datetime as dt, os, sys, time
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import county, data, sim, sir
+import county, data, outside, season, sim, sir
 
 def _cpus():
     """CPUs this process may use: a container's CPU quota when it has one (Linux cgroup v2: a rented box can report
@@ -58,7 +65,9 @@ START_INFECTED = int(round(TARGET[0]))
 # (Brauner et al. 2021, Science 371:eabd9338; 41 countries, spring 2020). Fixed in advance, not fitted.
 ORDER_CUT, ORDER_CUT_RANGE = 0.18, (-0.08, 0.40)
 G = {}
-OUT = county.MAIN if SEED0 == 0 else county.MAIN.with_name(county.MAIN.stem + f"_seeds{SEED0}.npz")
+OUTSIDE = outside.ON                         # infections from outside the county (outside.py); OUTSIDE=0: version 2
+OUT = county.MAIN.with_name(county.MAIN.stem + (f"_seeds{SEED0}" if SEED0 else "") + season.TAG
+                            + outside.TAG + data.FIT_TAG + ".npz")
 
 def _init():
     """Each worker loads the county's residents (with their fixed places) and the schedule sets once."""
@@ -67,6 +76,7 @@ def _init():
     G["base"] = sim.load_schedules(county.SCHED_BASE)
     G["pol"] = sim.load_schedules(county.SCHED_POL)
     G["risk"] = sim.risk_values()
+    G["outside"] = outside.series(SIM_START, DAYS, pop, G["base"]) if OUTSIDE else None
 
 def _weekly(r):
     return r["daily_infections"][:DAYS].reshape(NW, 7).sum(1)
@@ -77,7 +87,7 @@ def _run(args):
                      risk=G["risk"])
     kw = dict(sched_after=G["pol"], switch_day=SWITCH) if arm == "policy" else {}
     r = sim.simulate(G["pop"], G["base"], dz, SIM_START, DAYS,
-                     rng=np.random.default_rng(seed), record_where=(arm != "fit"), **kw)
+                     rng=np.random.default_rng(seed), record_where=(arm != "fit"), outside=G["outside"], **kw)
     return _weekly(r), r["where"], r["attack"]
 
 def initial_immunity():
@@ -168,6 +178,21 @@ if __name__ == "__main__":
     sir_w = seir()
     print(f"SEIR fitted: transmission rate {beta:.4f} per day (R0 {beta * INFECTIOUS:.2f})  fit RMSE {fit_rmse(sir_w):.1f}"
           f"   latent {sir.LATENT:g} d, infectious {INFECTIOUS:.2f} d   {'(AT A BOUND - check)' if b_edge else ''}")
+    extra = {}
+    if OUTSIDE:                                  # outside.py; SEIR given the same infections from outside (a reference)
+        pop1 = dict(np.load(county.POP_FILE, allow_pickle=True)); base1 = sim.load_schedules(county.SCHED_BASE)
+        ox = outside.series(SIM_START, DAYS, pop1, base1); eps = outside.eps(pop1, base1, sim.risk_values())
+        kw_o = dict(outside=ox["all"], eps=eps)
+        beta_o, bo_edge = sir.fit(TARGET, FIT, data.POP, DAYS, immune, INFECTIOUS, START_INFECTED, **kw_o)
+        seir_o = lambda cut=0.0: sir.weekly(sir.run(beta_o, data.POP, DAYS, immune, START_INFECTED, INFECTIOUS,
+                                                    cut=cut, cut_day=SWITCH, **kw_o), NW)
+        extra = dict(sir_outside=seir_o(), sir_outside_order=seir_o(ORDER_CUT), beta_outside=beta_o, eps=eps,
+                     outside_share=ox["all"], at_work=ox["at_work"], at_school=ox["at_school"])
+        print(f"outside the county: Michigan infectious {ox['all'][0]:.3%} on day 0, {ox['all'][-1]:.3%} on the last day "
+              f"(held from the last week reported before {data.FIT_END:%b %d}); at work x{ox['at_work']:.2f}, "
+              f"at school x{ox['at_school']:.2f}; SEIR's share of contact with them {eps:.3f}")
+        print(f"SEIR with them fitted: transmission rate {beta_o:.4f} per day  fit RMSE {fit_rmse(extra['sir_outside']):.1f}"
+              f"   {'(AT A BOUND - check)' if bo_edge else ''}")
 
     with Pool(WORKERS, initializer=_init) as pool:
         # ---- agent model: the multiplier fitted by least squares on the same weeks
@@ -192,6 +217,9 @@ if __name__ == "__main__":
     print(f"\nRMSE, infections per week            {FIT} fitted weeks   {NW - FIT} predicted weeks")
     rows = [("SEIR", sir_w), ("agent model, no change", base.mean(0)), ("agent model, Nov 18 schedules", pol.mean(0))]
     rows += [(f"(ref) SEIR told the order, {ORDER_CUT:.0%} cut", sir_order)]
+    if OUTSIDE:
+        rows += [("(ref) SEIR, infections from outside", extra["sir_outside"]),
+                 ("(ref) the same, told the order", extra["sir_outside_order"])]
     for name, w in rows:
         print(f"  {name:36s}{err(w, 0, FIT):>14.0f}{err(w, FIT, NW):>18.0f}")
     sw = SWITCH // 7
@@ -210,5 +238,6 @@ if __name__ == "__main__":
              where_base=arms["baseline"]["where"], where_pol=arms["policy"]["where"],
              kappa=kappa, seeds=START_INFECTED, immune=immune, beta=beta, infectious=INFECTIOUS,
              order_effect=effect, seir_order_effect=seir_effect, run_seeds=run_seeds, n_runs=NRUN,
-             lag=LAG, risk=np.array(sim.Disease().risk), places=np.array(sim.PLACES), seed0=SEED0, draw=county.DRAW)
+             lag=LAG, risk=np.array(sim.Disease().risk), places=np.array(sim.PLACES), seed0=SEED0, draw=county.DRAW,
+             **extra)
     print(f"saved {OUT}   [{(time.time()-t0)/60:.0f} min]")

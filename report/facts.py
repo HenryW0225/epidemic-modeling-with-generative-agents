@@ -66,6 +66,17 @@ def parse_fit_scale(t):
         out.setdefault(crit, {})[model] = row
     return out
 
+def window(name, run_file, xgb_file):
+    """Another test or model, each model's errors: run_file (agent model and SEIR) with xgb_file; None if not run."""
+    d = results(name); f, g = d / run_file, d / xgb_file
+    if not (f.exists() and g.exists()): return None
+    r, x = np.load(f), np.load(g); T, F, NW = r["target"], int(r["fit_weeks"]), len(r["target"])
+    models = dict(agent_order=r["pol"].mean(0), agent=r["base"].mean(0), seir=r["sir"], xgb=x["xgb"], seir_order=r["sir_order"])
+    if "sir_outside" in r.files: models.update(seir_outside=r["sir_outside"], seir_outside_order=r["sir_outside_order"])
+    return dict(fit_weeks=F, predicted_weeks=NW - F, kappa=round(float(r["kappa"]), 4), order_effect=round(float(r["order_effect"]) * 100, 1),
+                forecast={k: [None if np.isnan(v) else round(float(v)) for v in w] for k, w in models.items()},
+                rmse={k: dict(fit=None if k == "xgb" else round(rmse(w, T, 0, F)), pred=round(rmse(w, T, F, NW))) for k, w in models.items()})
+
 def parse_who(t):
     part = t[t.index("2. WHO GETS INFECTED"):t.index("3. TIME, CROWDING")]
     return {m[1]: dict(people=int(m[2].replace(",", "")), no_change=float(m[3]), order=float(m[4]), where=m[5])
@@ -174,6 +185,11 @@ def diaries(A=None):
     _, _, _, _, _, ca = modules("Sanilac")
     out["facts"] = {k: (round(v, 6) if isinstance(v, float) else v) for k, v in ca.facts().items()}
     out["window"] = list(ca.WINDOW)
+    w0, out["by_month"] = ca.WINDOW, []          # the same diaries month by month, up to the order (why the season)
+    for a, b in (("20200901", "20200930"), ("20201001", "20201031"), ("20201101", "20201117")):
+        ca.WINDOW = (a, b); f = ca.facts()
+        out["by_month"].append(dict(window=[a, b], days_with_others=round(f["days_with_others"], 4), n=f["n"]))
+    ca.WINDOW = w0
     return out
 
 def stability(name):
@@ -196,7 +212,8 @@ def county(name):
     T, F, NW = r["target"], int(r["fit_weeks"]), len(r["target"])
     pop = int(np.load(ROOT / "counties" / name.lower() / "schedules" / "sched_base.pop.npz", allow_pickle=True)["age"].size)
     models = dict(seir=r["sir"], xgb=x["xgb"], agent=r["base"].mean(0), agent_order=r["pol"].mean(0),
-                  seir_order=r["sir_order"], seir_order_lo=r["sir_order_lo"], seir_order_hi=r["sir_order_hi"])
+                  seir_order=r["sir_order"], seir_order_lo=r["sir_order_lo"], seir_order_hi=r["sir_order_hi"],
+                  seir_outside=r["sir_outside"], seir_outside_order=r["sir_outside_order"])
     lo, hi = np.percentile(r["pol"], [2.5, 97.5], 0)
     S = list(dg["settings"]); base_w, pol_w = dg["weekly_by_setting_base"], dg["weekly_by_setting_pol"]
     share = base_w.sum(0) / base_w.sum(); change = pol_w[F:].sum(0) - base_w[F:].sum(0)
@@ -245,12 +262,59 @@ def county(name):
         check_seir_params=parse_seir_params((d / "check_seir_params.txt").read_text()),
         check_place_split=parse_place_split((d / "check_place_split.txt").read_text()),
         check_sar=parse_sar((d / "check_sar.txt").read_text()),
-        check_fit_scale=parse_fit_scale((d / "check_fit_scale.txt").read_text()), stability=stability(name))
+        check_fit_scale=parse_fit_scale((d / "check_fit_scale.txt").read_text()), stability=stability(name),
+        outside=outside_facts(name),
+        old_test=window(name, "run_experiment_fit1118.npz", "xgb_fit1118.npz"),
+        nooutside=window(name, "run_experiment_nooutside.npz", "xgb.npz"),
+        nooutside_old_test=window(name, "run_experiment_nooutside_fit1118.npz", "xgb_fit1118.npz"),
+        season=window(name, "run_experiment_season.npz", "xgb.npz"),
+        season_old_test=window(name, "run_experiment_season_fit1118.npz", "xgb_fit1118.npz"))
+
+def outside_facts(name):
+    """The infections from outside the county (outside.py), checked: every result file has them except version 2's
+    (_nooutside: run_experiment.py saves SEIR's reference with them only when they are on). And how fast the state's
+    cases rose against the county's over the three weeks before the forecast (the weeks the fit cannot follow)."""
+    import datetime as dt
+    for f in sorted(results(name).glob("run_experiment*.npz")):
+        assert ("eps" in np.load(f).files) == ("_nooutside" not in f.name), f"{name}: {f.name} does not match its name"
+    r = np.load(results(name) / "run_experiment.npz"); F = int(r["fit_weeks"])
+    modules(name); import data, importlib; importlib.reload(data)
+    w = [dt.date.fromisoformat(str(d)) for d in r["dates"]]
+    week = lambda cum, d: cum[max(x for x in cum if x <= d + dt.timedelta(6))] - cum[max(x for x in cum if x < d)]
+    st = data._cum(None); a, b = F - 3, F
+    assert np.allclose([week(data._cum(data.COUNTY), d) for d in w], r["reported"]), f"{name}: the county's weeks differ"
+    return dict(eps=round(float(r["eps"]), 3), at_work=round(float(r["at_work"]), 2), at_school=round(float(r["at_school"]), 2),
+                share_first=round(float(r["outside_share"][0]) * 100, 3), share_last=round(float(r["outside_share"][-1]) * 100, 3),
+                rise_from=str(w[a]), rise_to=str(w[b]), state_rise=round(week(st, w[b]) / week(st, w[a]), 1),
+                county_rise=round(float(r["reported"][b] / r["reported"][a]), 1))
+
+def season_facts(name):
+    """The season of each result file, checked: SEIR's stored curve must come out again with season.py's factor, none
+    for the main run and the published strength for the season runs (run_all.sh: SEASON=1)."""
+    import datetime as dt, importlib
+    cty = modules(name)[0]
+    import data, season, sir
+    importlib.reload(data); importlib.reload(sir)
+    g0 = season.GAMMA
+    for f, g in (("run_experiment.npz", 0.0), ("run_experiment_season.npz", season.PUBLISHED),
+                 ("run_experiment_season_fit1118.npz", season.PUBLISHED), ("run_experiment_fit1118.npz", 0.0),
+                 ("run_experiment_nooutside.npz", 0.0), ("run_experiment_nooutside_fit1118.npz", 0.0)):
+        if not (results(name) / f).exists(): continue
+        r = np.load(results(name) / f); NW = len(r["target"]); season.GAMMA = g
+        w = sir.weekly(sir.run(float(r["beta"]), cty.POP, NW * 7, float(r["immune"]), int(r["seeds"]), float(r["infectious"])), NW)
+        season.GAMMA = g0
+        assert np.allclose(w, r["sir"], rtol=1e-3), f"{name}: {f} was not made with the season its name says"
+    r = np.load(results(name) / "run_experiment.npz"); last = len(r["target"]) * 7 - 1
+    d0 = dt.date.fromisoformat(str(r["dates"][0])) - dt.timedelta(days=int(r["lag"])); P = season.PUBLISHED
+    rise = lambda: (1 + P * np.cos(2 * np.pi * ((d0 - dt.date(d0.year, 1, 1)).days + last) / 365.25)) / \
+                   (1 + P * np.cos(2 * np.pi * (d0 - dt.date(d0.year, 1, 1)).days / 365.25)) - 1
+    return dict(gamma=P, lower=round(2 * P / (1 + P) * 100, 1), first_day=str(d0),
+                last_day=str(d0 + dt.timedelta(days=last)), rise=round(float(rise()) * 100))
 
 def run_record():
     t = (ROOT / "results" / "run_all.log").read_text()
     steps = re.findall(r"^\d\d:\d\d (\w+) (\w+) done \((\d+) min\)", t, re.M)
-    return dict(started=re.search(r"started (.*)", t)[1], versions=t.splitlines()[2],
+    return dict(started=re.search(r"started (.*)", t)[1], versions=re.search(r"^python3 .*$", t, re.M)[0],
                 schedules={path: md5 for md5, path in re.findall(r"^\s+([0-9a-f]{32})\s+(counties/\w+/schedules/sched_\w+\.npy)", t, re.M)},
                 minutes=sum(int(s[2]) for s in steps), steps=[dict(county=s[0], step=s[1], minutes=int(s[2])) for s in steps])
 
@@ -280,6 +344,7 @@ def prompts():
 if __name__ == "__main__":
     facts = {name: dict(county(name), people=people(name), spread=spread(name)) for name in COUNTIES}
     facts["run"] = run_record(); facts["prompts"] = prompts(); facts["diaries"] = diaries()
+    facts["season"] = [season_facts(name) for name in COUNTIES][0]
     out = Path(__file__).resolve().parent / "facts.json"
     out.write_text(json.dumps(facts, indent=1))
     print("->", out)

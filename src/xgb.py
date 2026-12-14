@@ -54,7 +54,7 @@ def samples(rates, weeks, last_target, h):
             X.append(z[t - LAGS + 1:t + 1]); y.append(z[t + h]); tw.append(weeks[t + h])
     return np.array(X), np.array(y), np.array(tw)
 
-def main(out=county.RESULTS / "xgb.npz"):
+def main(out=county.RESULTS / f"xgb{data.FIT_TAG}.npz"):
     weeks, rates, pop = weekly_rates()
     D = data.load(); F, NW = D["fit_weeks"], len(D["dates"])
     HORIZONS = range(1, NW - F + 1)                              # 1..7 weeks ahead

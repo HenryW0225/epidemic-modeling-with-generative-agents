@@ -16,7 +16,9 @@ keeps the path. Numbers come from the run logs and the notes kept at the time. S
 | November 11-15 | schedules rebuilt | whole weeks, diary-calibrated, census-weighted counties |
 | November 15-17 | final schedules and their first analysis | reviewed; one fairness fix; mixed result |
 | November 17-18 | cleanup and the clean rerun | one main track; version 1's results of record |
-| November 17-19 | version 2 | real places, the prompt cleaned, the forecast from two weeks before the order, two draws; the results of record |
+| November 17-19 | version 2 | real places, the prompt cleaned, the forecast from two weeks before the order, two draws |
+| November 20-21 | Wael's review | the diagnosis; version 1's test rerun; the season tried and dropped; version 2 stays the results of record |
+| November 24-25 | version 3 | the people we do not simulate as infectious as Michigan's; better forecasts on both tests, the same fit; every run redone (about even with SEIR across random runs; the start check turned around); the results of record |
 
 ## 1. The start (September 2026)
 
@@ -243,6 +245,88 @@ model should be tested for stability. Every decision below was made before any v
   draw-1 headers of `results/run_all.log` list its earlier checksum; it reads the results only. The figures, RESULTS.md
   and the report's facts were made on the Texas box from both boxes' results (`results/run_all.log`, last line).
 
+## 9. Wael's review: the diagnosis, and the season tried (November 20-21)
+
+Wael's review of version 2 (November 20): the fit to the first 7 weeks was very off; he suggested a risk for each
+kind of place, the number infected at the start, and who is infected at the start; version 1's figures caught the
+trend much better. Henry agreed version 2 looked worse and asked for the diagnosis and a fix.
+
+- **The test, not the model.** Version 2 rerun on version 1's test (fitted to Nov 17, the 5 weeks from the order
+  forecast; `FIT_END=2020-11-18`, no season): better than version 1 on the same test in both counties (table G0).
+  The drop came from starting the forecast on Nov 4: the fitted weeks are flat for 5 weeks and then take off, and
+  one number held constant over time cannot follow both (the agent model and SEIR alike: fit 51 and 52 in Sanilac).
+- **Wael's three suggestions had been checked in version 2** (`check_start.py`, `check_place_split.py`). Separate
+  risks for homes and everywhere else never fit better than one multiplier (the best of the 25 is the main fit;
+  splits that fit almost as well forecast 205 to 423 in Sanilac). Fitting the number infected at the start would pick
+  2, which fits best and forecasts worst (Sanilac: fit 22, forecast 1,188, against 51 and 308). Starting with everyone
+  aged 20-29 fits and forecasts slightly worse (53 and 348).
+- **The detection rate is not the cause.** It swings with the survey rounds (45.0% at the round of Oct 11, 22.8% on Nov 4,
+  35.5% on Dec 1). With one rate for every week (31.7%, the mean of the 11 rounds) SEIR fits a little better (46 and 32
+  against 52 and 38) and forecasts no better (303 and 382 against 279 and 358). Kept as it was.
+- **More contact is not the cause.** The 2020 diaries by month (`compare_atus.facts()`, one window at a time;
+  non-metropolitan, not holidays): days with time with others away from home 33% in September (109 diaries), 30% in
+  October (124), 19% on Nov 1-17 (63) and 28% on Nov 18 - Dec 31 (144). A week of schedules for each month (the
+  next version planned in section 8) would not have made the wave, so it was dropped.
+- **The wave came from outside.** Michigan's cases per 100,000 a week rose from 89 to 510 between the weeks
+  reported Oct 7 and Nov 11, Sanilac's from 12 to 232 and Huron's from 51 to 315; the two counties then peaked in
+  the week reported Dec 2 (685 and 812) while the state fell. No model here has infections from outside the county:
+  people we do not simulate are as infectious as the county's own. Recorded as a limitation.
+- **The season, tried and dropped** (`season.py`, `SEASON=1`; Gavenčiak et al. 2022: transmission 42.1% lower at the
+  summer trough than on January 1, the same factor for SEIR and the agent model, nothing fitted). On the main test
+  it fits better (51 to 44, 36 to 30) and improves the agent model's forecast in Huron (355 to 215; Sanilac 308 to
+  319), mostly by making SEIR worse in Sanilac (279 to 644). Henry made it the main track on November 20 and the
+  checks were rerun with it on the box ssh9. On version 1's test it made every model overshoot December far more
+  (the agent model with the order: 235 to 628 in Sanilac, 174 to 447 in Huron): it keeps raising transmission while
+  the real infections fell. It helped only the test it was chosen on, so on November 21 Henry kept version 2 as the
+  main track and the season became a check (table G). The box was destroyed before its files were copied: the
+  seasonal runs on version 1's test are in the archive's `season-tried-2026-11-21/NOTES.md` (from the logs), and
+  `run_all.sh` remakes them.
+- Version 2 stays the results of record (table F), with two checks added: version 1's test (table G0) and the
+  season (table G). Nothing about the schedules, places, windows or procedures changed.
+
+## 10. Version 3: people from outside the county (November 24-25)
+
+Henry's reply to Wael (November 24) proposed one more change: the people we do not simulate (coworkers of residents
+who work outside the county, coworkers from other counties, other riders, classmates outside the county and at college,
+nursing staff from elsewhere) as infectious as the rest of Michigan at the time, instead of as the county's own
+(`outside.py`; `OUTSIDE=1` then, the default since; `OUTSIDE=0` gives version 2): Michigan's reported cases / the same detection rate, only weeks reported before the forecast
+starts (later days hold the last one), counting only infectiousness at work or school (the residents' own schedules on
+mild, sick and recovering days: x0.64 at work, x0.56 at school in Sanilac). Nothing fitted. SEIR gets the same
+infections as a reference row (a share 0.048 of contact with them in Sanilac, from the agent model's places).
+
+- Checked before the runs: with the change off, a Sanilac run reproduces version 2's run 0 exactly. A quick SEIR version
+  (laptop) barely changed the fit and improved the forecast mostly on version 1's test (Sanilac 406 to 312-350).
+- The rule, set before any result: kept as the main track only if it lowers the agent model's forecast error (with the
+  order) on both tests in both counties; otherwise reported as a check. Not combined with the other fixes: each failed
+  for a reason this change does not touch.
+- Run on the box ssh5 (40 CPUs) with the two season runs on version 1's test lost on November 21
+  (`results/box_log_2026-11-24.txt`).
+- The result (table H): with the order, the agent model's forecast error fell on both tests in both counties, on the
+  main test from 308 to 262 (Sanilac) and from 355 to 329 (Huron), on version 1's test from 235 to 234 and from 174 to
+  162. The fit barely changed (51 to 52 and 36 to 35; 67 to 69 and 62 to 59). The rule was met, though Sanilac's gain on
+  version 1's test is negligible; Henry kept it as version 3 (November 24), and every other run was redone with it on
+  November 25.
+- Why the fit does not change: from the week reported Oct 14 to the week reported Nov 4, cases rose 8.1-fold in Sanilac
+  and 7.2-fold in Huron but 2.8-fold in Michigan.
+- Why the forecast changes: during a forecast Michigan's level is held at the last week reported before it, a steady
+  source on top of the county's own spread. On version 1's test that week (reported Nov 11) is near the state's peak, so
+  Sanilac's forecast rises more: closer in the first forecast weeks (the first week's error 115 to 55) and further off
+  in the last two, when real infections halved (240 and 359 to 294 and 389).
+- The agent model with them beats SEIR given the same infections on both tests in both counties (main test: 262 against
+  278 and 329 against 347; version 1's test: 234 against 380 and 162 against 237).
+- Every other run redone with it on November 25 (table H; the box ssh5, 02:30-17:00 UTC). Against SEIR the agent model
+  is now about even: better in the main run and with the second draw, slightly worse with seeds 100-199 (294 and 369
+  against 279 and 358). With seeds 100-199 the change helped Sanilac (319 to 294) but not Huron (365 to 369).
+- Started the same way, the agent model beat SEIR in 12 of 14 tests (not from 32 in Sanilac, 302 against 270, or from
+  16 in Huron, 270 against 235); the main runs, version 2's one loss, now both win.
+- The start check turned around: both models still fit best from 2 infections, but the agent model now forecasts
+  better from there than from the data's number (213 and 181 against 262 and 329), where in version 2 it forecast far
+  worse (1,188 and 502). With the infections from outside, a run started from 2 needs a far smaller multiplier
+  (Sanilac: 1.834 against 2.671). SEIR from 2 is as before (2,859 and 1,682). Both models keep the data's number.
+- On a log scale the agent model with the order now beats SEIR in both counties (451 and 432 against 466 and 460). The order's
+  effect held: 6% to 12% across every run and check. The season, rerun with the change, again improves the main test
+  (now in both counties: 236 and 212) and makes version 1's test far worse (509 and 377); still not kept.
+
 ## Results of each run
 
 ### A. November 9: the first version's schedules (archived)
@@ -327,7 +411,7 @@ others -37% in both counties; 78% of the infections removed were at gatherings a
   than it in both counties. Its infections level off as soon as the order can reach them; real infections stayed
   high until the week reported Dec 2 (Sanilac) and Dec 9 (Huron), then about halved.
 
-### F. November 18-19: version 2 (the results of record)
+### F. November 18-19: version 2 (the results of record until November 25; superseded by H)
 
 `run_all.sh` on the two GPU boxes, draw 1 and draw 2; figures, RESULTS.md and the report from both boxes' results.
 
@@ -379,6 +463,92 @@ social-gathering rate; result files in the archive (`v2-before-restaurant-fix-20
 - Real infections rose to 787 in the week reported Dec 2, then halved; every model was below them from the week
   reported Nov 18 to the week reported Dec 2.
 
+### G0. November 20: version 2 on version 1's test (the diagnosis)
+
+Version 2's code, schedules and seeds without the season, fitted to the 9 weeks to Nov 17 and forecasting the 5 weeks
+from the order (`FIT_END=2020-11-18`, results `*_fit1118.npz`); on the box ssh9 (24 CPUs). Version 1 on the same
+test from table E.
+
+| model | Sanilac, 9 fitted weeks | Sanilac, 5 forecast | Huron, 9 fitted | Huron, 5 forecast |
+|---|---|---|---|---|
+| agent model, Nov 18 schedules | 67 | 235 | 62 | 174 |
+| agent model, fall schedules throughout | 67 | 328 | 62 | 237 |
+| SEIR | 68 | 406 | 66 | 252 |
+| XGBoost | - | 158 | - | 258 |
+| SEIR told the order (18% cut) | 68 | 203 | 66 | 180 |
+| version 1, agent model, Nov 18 schedules (table E) | 77 | 261 | 77 | 234 |
+| version 1, agent model, fall schedules (table E) | 77 | 286 | 77 | 200 |
+
+- Multipliers 1.7818 and 1.7765; every run kept. The order's effect -14.6% (lower in 96% of the paired runs) and
+  -11.3% (99%); version 1: -34.0% and -33.2%. XGBoost: depth 4, 100 trees in both.
+
+### G. November 20-21: the season, tried and not kept
+
+The seasonal main run on the box ssh9 (November 20; `run_experiment_season.npz`), then version 1's test with the
+season (November 21; result files lost with the box, numbers from its logs). XGBoost has no season (as in tables F
+and G0).
+
+| model | Sanilac, 7 fitted | Sanilac, 7 forecast | Huron, 7 fitted | Huron, 7 forecast | Sanilac, 9 fitted | Sanilac, 5 forecast | Huron, 9 fitted | Huron, 5 forecast |
+|---|---|---|---|---|---|---|---|---|
+| agent model, Nov 18 schedules | 44 | 319 | 30 | 215 | 58 | 628 | 48 | 447 |
+| agent model, fall schedules throughout | 44 | 441 | 30 | 248 | 58 | 878 | 48 | 609 |
+| SEIR | 45 | 644 | 33 | 273 | 59 | 1,089 | 52 | 801 |
+| XGBoost | - | 429 | - | 422 | - | 158 | - | 258 |
+| SEIR told the order (18% cut) | 45 | 294 | 33 | 249 | 59 | 513 | 52 | 342 |
+
+- Main test: multipliers 1.6768 and 1.5827, every run kept; the order's effect -13.9% (lower in 99% of the paired
+  runs) and -11.6% (94%); SEIR told the order -29.8% and -28.6%. The first 3 forecast weeks: 145 and 199 (version 2:
+  253 and 292).
+- Version 1's test: Sanilac's multiplier 1.7765; every run kept; the order's effect -15.9% (100%) and -12.6% (98%).
+- `check_sar.py` at the seasonal multipliers: home and gatherings above their measured ranges, every other place
+  inside, as in version 2.
+
+### H. November 24-25: version 3 (the results of record)
+
+The main run and version 1's test on the box ssh5 on November 24 (`results/box_log_2026-11-24.txt`), every other
+step on November 25 (`results/box_log_v3_2026-11-25.txt`; its two diagnose failures are only the plot, as the box has
+no Matplotlib: `diagnose.png` was drawn on the laptop from `diagnose.npz`). XGBoost as in table F.
+
+| model | Sanilac, 7 fitted weeks | Sanilac, 7 forecast | first 3 / last 4 | Huron, 7 fitted weeks | Huron, 7 forecast | first 3 / last 4 |
+|---|---|---|---|---|---|---|
+| agent model, Nov 18 schedules | 52 | 262 | 201 / 299 | 35 | 329 | 263 / 370 |
+| agent model, fall schedules throughout | 52 | 252 | 201 / 285 | 35 | 308 | 263 / 338 |
+| SEIR | 52 | 279 | 232 / 311 | 38 | 358 | 304 / 394 |
+| XGBoost | - | 429 | 305 / 503 | - | 422 | 302 / 494 |
+| SEIR told the order (18% cut) | 52 | 304 | 232 / 349 | 38 | 396 | 304 / 454 |
+| SEIR with the same infections from outside | 52 | 278 | 229 / 309 | 37 | 347 | 292 / 383 |
+| the same, told the order | 52 | 308 | 229 / 356 | 37 | 386 | 292 / 443 |
+
+Version 1's test (`FIT_END=2020-11-18`):
+
+| model | Sanilac, 9 fitted | Sanilac, 5 forecast | Huron, 9 fitted | Huron, 5 forecast |
+|---|---|---|---|---|
+| agent model, Nov 18 schedules | 69 | 234 | 59 | 162 |
+| agent model, fall schedules throughout | 69 | 333 | 59 | 213 |
+| SEIR | 68 | 406 | 66 | 252 |
+| XGBoost | - | 158 | - | 258 |
+| SEIR told the order (18% cut) | 68 | 203 | 66 | 180 |
+| SEIR with the same infections from outside | 67 | 380 | 63 | 237 |
+| the same, told the order | 67 | 196 | 63 | 172 |
+
+- Sanilac: multiplier 1.5827; the order's effect -10.5% (lower in 94% of the paired runs), SEIR told the order -24.0%. Michigan's share infectious 0.166% on the first simulated day, 0.818% on the last; x0.64 at work, x0.56 at school; SEIR's share of contact with them 0.048. Seeds 100-199: forecast 294 / 281, effect -9.7%, multiplier 1.5376. Draw 2: forecast 262 / 251, effect -9.3%, multiplier 1.5827.
+  Where (no order, all 14 weeks): visits and gatherings 35.6%, home and care homes 33.2%, work, school, health care, car 16.0%, stores, church, recreation 12.1%, eating out 3.1%
+  Start check (with the order / SEIR): 2: 213 / 2859, 4: 213 / 1918, 8: 206 / 1077, 16: 217 / 481, 32: 302 / 270, 36: 262 / 279, 64: 347 / 381; everyone aged 20-29: 291
+  Attack rates at the fitted multiplier: home 28.8% and gatherings 8.9% above their measured ranges, every other place inside
+  Log scale: SEIR 466, agent model 446 / 451
+  Separate risks for homes: the best of the 25 is the main fit (52); splits that fit almost as well forecast 201 to 428
+- Huron: multiplier 1.4938; the order's effect -9.5% (lower in 92% of the paired runs), SEIR told the order -22.2%. Michigan's share infectious 0.170% and 0.836%; x0.63 at work, x0.55 at school; SEIR's share 0.058. Seeds 100-199: forecast 369 / 355, effect -8.0%, multiplier 1.4100. Draw 2: forecast 352 / 333, effect -9.6%, multiplier 1.4938.
+  Where (no order, all 14 weeks): visits and gatherings 34.0%, home and care homes 29.1%, stores, church, recreation 19.1%, work, school, health care, car 14.9%, eating out 2.9%
+  Start check (with the order / SEIR): 2: 181 / 1682, 4: 234 / 993, 8: 254 / 461, 16: 270 / 235, 32: 333 / 336, 36: 329 / 358, 64: 392 / 446; everyone aged 20-29: 323
+  Attack rates at the fitted multiplier: home 27.9% and gatherings 8.5% above, every other place inside
+  Log scale: SEIR 460, agent model 424 / 432
+  Separate risks for homes: the best is the main fit (35, tied with homes x0.71, which forecasts 362); splits that fit almost as well forecast 273 to 438
+- Both: the schedules' hours as in table F; SEIR with all four numbers fitted as in table F (SEIR alone, unchanged).
+- The season (`SEASON=1`, tried and not kept): the agent model with the order 236 and 212 on the main test (fit 46 and
+  30), 509 and 377 on version 1's test (fit 62 and 50); SEIR 644 and 273, and 1,089 and 801.
+- Version 2 against version 3, the agent model with the order: main test 308 / 262 and 355 / 329; seeds 100-199
+  319 / 294 and 365 / 369; draw 2 330 / 262 and 373 / 352; version 1's test 235 / 234 and 174 / 162.
+
 ## Where things are
 
 - This repository: the method (METHODS.md), code (`src/`, `run_all.sh`), inputs (`data/`, `counties/`), the
@@ -389,5 +559,7 @@ social-gathering rate; result files in the archive (`v2-before-restaurant-fix-20
   (every prompt test, `GATE_REPORT_tests.txt`, the superseded runs from the box, unused situation texts, the
   final run's orchestration logs), `report-long-2026-11-16/` (the 12-page report), `removed-2026-11-17/` (the
   side tracks taken out on November 17), `results-final-schedules-2026-11-17/` (table D's result files),
-  `version1-final-2026-11-17/` (version 1's final schedules, results of record and report) and
-  `v2-before-restaurant-fix-2026-11-18/` (table F0's result files).
+  `version1-final-2026-11-17/` (version 1's final schedules, results of record and report),
+  `v2-before-restaurant-fix-2026-11-18/` (table F0's result files), `season-tried-2026-11-21/` (table G: the
+  season's scripts, its numbers on version 1's test, the report draft written for it) and
+  `version2-final-2026-11-24/` (version 2's results of record, its checks of November 20-24 and its report).

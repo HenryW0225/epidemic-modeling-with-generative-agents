@@ -29,7 +29,7 @@ counties/<county>/
     schedules/               the LLM-written schedules, two draws (never edited), the population and places they were
                              written for, the 1,000-person gate (gate/, Sanilac), and the GPU run's log
     results/                 everything the run writes for the county, with each step's log
-results/                     both counties: RESULTS.md, the figures, table1.csv, run_all.log
+results/                     both counties: RESULTS.md, the figures, table1.csv, the runs' logs
 report/                      the Word report: facts.py reads the results, build_report.js writes the .docx
 ```
 
@@ -46,12 +46,17 @@ stops at the first failure, and records in `results/run_all.log` when it ran, th
 inputs' checksums. One step for one county: `COUNTY=sanilac python3 src/run_experiment.py`. One county at a
 time, with the same results: `COUNTIES=sanilac FIGURES=0 ./run_all.sh`, then `COUNTIES=huron ./run_all.sh`.
 
-Python 3.11 with NumPy, SciPy and Matplotlib. The results of record were run on the two GPU boxes that wrote the
+Python 3.11 with NumPy, SciPy and Matplotlib. Version 2's results were run on the two GPU boxes that wrote the
 schedules, one county each (Sanilac on the Texas box, Huron on the Los Angeles box), with the same package versions as
 this laptop: `COUNTIES=<county> FIGURES=0 D2=0 ./run_all.sh` once the first draw was written, then
 `COUNTIES=<county> FIGURES=0 STEPS=d2 ./run_all.sh` for the second (both with
 `PATH=/venv/analysis/bin:$PATH XGB=/venv/xgb/bin/python`). The two boxes' logs are joined in `results/run_all.log`, and
-`figures.py` and `summarize.py` then ran on the Texas box. A run gives the same numbers on the same kind of processor;
+`figures.py` and `summarize.py` then ran on the Texas box. Version 3 (the results of record since November 25) ran
+on one 40-CPU box with Python 3.12.3, NumPy 2.4.6 and SciPy 1.17.1: the main run and the old test on November 24
+(`results/box_log_2026-11-24.txt`), every other step on November 25, one at a time as run_all.sh runs them
+(`results/box_log_v3_2026-11-25.txt`; the box has no Matplotlib, so `diagnose.png` was drawn on the laptop from
+`diagnose.npz`). Version 2's runs (`run_experiment_nooutside*.npz`) and XGBoost's come from `results/run_all.log`.
+A run gives the same numbers on the same kind of processor;
 on another, rounding in the last digits can change individual runs (XGBoost's forecasts differ between the two boxes in
 the 8th digit). XGBoost runs in `.venv-xgb`, a native (Apple silicon) Python 3.9 with xgboost 2.1.4, numpy 2.0.2 and
 scikit-learn 1.6.1 (the same on the boxes), because this Mac's main Python runs under Rosetta; its OpenMP library is
@@ -69,7 +74,9 @@ run_all.sh uses the usual python3.
 | `sim.py` | the agent simulation |
 | `sir.py` | SEIR |
 | `calibrate_risk.py` | each kind of place's risk, from its measured secondary attack rate |
-| `run_experiment.py` | the main run: fits the agent model and SEIR, forecasts, the reference rows |
+| `run_experiment.py` | the main run: fits the agent model and SEIR, forecasts, the reference rows; also the stability runs (`SEED0`, `DRAW`) and three checks: version 1's test (`FIT_END=2020-11-18`), the season (`SEASON=1`) and version 2's unsimulated people (`OUTSIDE=0`) |
+| `outside.py` | the infections from outside the county: the people we do not simulate as infectious as Michigan's people at the time (since version 3) |
+| `season.py` | the check with transmission that follows the season (Gavenčiak et al. 2022); off in the main run |
 | `xgb.py` | XGBoost |
 | `diagnose.py` | where and who gets infected, and how time in each place changed after the order |
 | `check_start.py` | check: how many and who are infected at the start |

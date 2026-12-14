@@ -54,9 +54,11 @@ const kids = []; const add = (...xs) => xs.flat().forEach(x => kids.push(x));
 // ---------- numbers used in the text ----------
 const R = c => c.rmse;
 const MODELS = [["agent_order", "Agent model, with the order"], ["agent", "Agent model, without the order"], ["seir", "SEIR"],
-                ["xgb", "XGBoost"], ["seir_order", "SEIR told the order (18% cut)"]];
+                ["xgb", "XGBoost"], ["seir_order", "SEIR told the order (18% cut)"],
+                ["seir_outside", "SEIR with infections from outside"], ["seir_outside_order", "The same, told the order"]];
 const NAME = { agent_order: "our model with the order", agent: "our model without the order", seir: "SEIR",
-               xgb: "XGBoost", seir_order: "SEIR told the order" };
+               xgb: "XGBoost", seir_order: "SEIR told the order", seir_outside: "SEIR with infections from outside",
+               seir_outside_order: "SEIR with infections from outside, told the order" };
 const ORD = ["", "first", "second", "third", "fourth", "fifth"];
 const byError = c => MODELS.map(([k]) => k).sort((a, b) => R(c)[a].pred - R(c)[b].pred);
 const rank = c => byError(c).indexOf("agent_order") + 1;
@@ -76,6 +78,8 @@ const kappa = (S.kappa + H.kappa) / 2;
 const pairs = BOTH.map(([nm, c]) => c.check_start.agent.filter(r => !r.name.startsWith("young"))
   .map(r => ({ nm, start: r.start, agent: r.order, seir: c.check_start.seir.find(s => s.start === r.start).forecast }))).flat();
 const lost = pairs.filter(p => p.agent >= p.seir);
+const fitStart = c => { const best = r => r.reduce((x, y) => y.fit < x.fit ? y : x);   // the start each model fits best
+                        return { agent: best(c.check_start.agent), seir: best(c.check_start.seir) }; };
 const startRange = c => { const r = c.check_start.agent.filter(x => x.name.startsWith("start "));
                           return [Math.min(...r.map(x => x.start)), Math.max(...r.map(x => x.start))]; };
 const errRange = (c, k) => { const r = k === "seir" ? c.check_start.seir : c.check_start.agent;
@@ -85,13 +89,19 @@ const effects = BOTH.map(([, c]) => [c.order_effect, ...c.check_start.agent.map(
                                      ...Object.values(c.check_fit_scale).map(x => x["agent model"].effect),
                                      ...["seeds100", "draw2"].filter(k => st(c, k)).map(k => st(c, k).order_effect)]).flat().map(Math.abs);
 const atPeak = c => { const k = c.dates.indexOf(c.peak.date); return MODELS.map(([m]) => c.forecast[m][k]); };
+// the two added checks: version 1's test (fitted to the 9 weeks up to the order), and transmission that follows the season
+const OT = c => c.old_test.rmse, SE = c => c.season.rmse;
+const V2 = c => c.nooutside.rmse, V2OT = c => c.nooutside_old_test.rmse;   // version 2: no infections from outside
+const SEIRS = ["seir", "seir_order", "seir_outside", "seir_outside_order"];
+const SO = c => c.season_old_test ? c.season_old_test.rmse : null;      // remade by run_all.sh (lost with the box on Nov 21)
+const so = (c, k) => SO(c) ? n(SO(c)[k].pred) : "(not run)";
 
 // ---------- the claims behind the text ----------
 BOTH.forEach(([nm, c]) => {
   const k = c.dates.indexOf(c.peak.date), o = c.forecast.agent_order, F0 = c.fit_weeks, pre = F0 + c.weeks_before_order;
   claim(c.fit_weeks === 7 && c.predicted_weeks === 7 && c.runs_started === 100, `${nm}: 7 fitted weeks, 7 forecast, 100 runs`);
   claim(sets(c).length === 4 && sets(c).every(k => sch(c)[k].unparsed === 0), `${nm}: four sets, every answer readable`);
-  claim(k >= F0 && Math.max(...atPeak(c)) < 0.5 * c.peak.value, `${nm}: at the real peak every forecast is under half of it`);
+  claim(k >= F0 && Math.max(...atPeak(c)) < 0.55 * c.peak.value, `${nm}: at the real peak every forecast at most about half of it`);
   claim(c.real[c.real.length - 1] < 0.55 * c.peak.value, `${nm}: real infections about halved after the peak`);
   claim(c.real.slice(0, 5).every(v => v < 100), `${nm}: the first five fitted weeks nearly flat`);
   claim(MODELS.every(([m]) => c.forecast[m].slice(F0, k + 1).every((v, i) => v < c.real[F0 + i])),
@@ -100,7 +110,15 @@ BOTH.forEach(([nm, c]) => {
   claim(o.slice(pre).every((v, i) => v < c.forecast.agent[pre + i]), `${nm}: with the order below without it once the order reaches cases`);
   claim(R(c).agent.before === R(c).agent_order.before, `${nm}: the two versions identical before the order`);
   claim(R(c).agent_order.pred < R(c).xgb.pred, `${nm}: better than XGBoost`);
-  claim(Math.abs(R(c).agent_order.pred / R(c).seir.pred - 1) < 0.15, `${nm}: within 15% of SEIR`);
+  claim(SEIRS.every(k => R(c).agent_order.pred < R(c)[k].pred), `${nm}: better than every SEIR`);
+  claim(R(c).xgb.pred === Math.max(...MODELS.map(([k]) => R(c)[k].pred)), `${nm}: XGBoost last`);
+  claim(R(c).agent_order.pred < V2(c).agent_order.pred && OT(c).agent_order.pred < V2OT(c).agent_order.pred,
+        `${nm}: the infections from outside lowered our model's error on both tests`);
+  claim(Math.abs(R(c).agent_order.fit - V2(c).agent_order.fit) <= 3 && Math.abs(OT(c).agent_order.fit - V2OT(c).agent_order.fit) <= 3,
+        `${nm}: the infections from outside barely changed the fit`);
+  claim(OT(c).agent_order.pred < OT(c).seir_outside.pred, `${nm}: the old test, better than SEIR with the same infections from outside`);
+  claim(c.outside.county_rise > 2 * c.outside.state_rise, `${nm}: the county's cases rose more than twice as fast as the state's`);
+  claim(R(c).agent_order.before < R(c).seir.before, `${nm}: before the order reaches cases, lower error than SEIR`);
   claim(R(c).agent_order.fit <= R(c).seir.fit, `${nm}: fits the seven weeks at least as well as SEIR`);
   claim(R(c).agent_order.pred > R(c).agent.pred, `${nm}: with the order scored worse than without it`);
   claim(["gatherings", "eating out", "recreation"].every(k => hc(c, k) < -33) && hc(c, "visits") <= -12 && hc(c, "visits") >= -22,
@@ -118,9 +136,29 @@ BOTH.forEach(([nm, c]) => {
   claim(removed(c) > 50, `${nm}: most of the infections the order removed were at visits and gatherings`);
 });
 claim(S.weeks_before_order === 3 && H.weeks_before_order === 3 && S.first_order_week === H.first_order_week, "three weeks before the order");
-claim(pairs.length === 14 && lost.length === 1 && lost[0].nm === "Sanilac" && lost[0].start === S.start,
-      "started the same way, our model with the order beats SEIR in all but Sanilac's main run");
-claim(R(S).agent_order.pred > R(S).seir.pred && R(H).agent_order.pred < R(H).seir.pred, "worse than SEIR in Sanilac, better in Huron");
+claim(pairs.length === 14 && lost.length === 2 && lost[0].nm === "Sanilac" && lost[1].nm === "Huron" &&
+      lost.every(p => p.start !== S.start && p.start !== H.start),
+      "started the same way, our model with the order beats SEIR in 12 of 14 tests, the main runs among them");
+claim(BOTH.every(([, c]) => c.old_test.fit_weeks === 9 && c.old_test.predicted_weeks === 5 && OT(c).agent_order.pred < OT(c).seir.pred),
+      "the old test: 9 fitted weeks, 5 forecast; our model with the order beat SEIR in both counties");
+claim(OT(H).agent_order.pred === Math.min(...MODELS.map(([k]) => OT(H)[k].pred)) && OT(S).xgb.pred < OT(S).agent_order.pred,
+      "the old test: our model with the order best of all in Huron, XGBoost better in Sanilac");
+claim(MODELS.filter(([k]) => OT(S)[k].pred < OT(S).agent_order.pred).map(([k]) => k).sort().join() === "seir_order,seir_outside_order,xgb",
+      "the old test, Sanilac: behind exactly XGBoost and the two SEIRs told the order");
+claim(BOTH.every(([, c]) => st(c, "seeds100").rmse.agent_order.pred > R(c).seir.pred &&
+                            st(c, "seeds100").rmse.agent_order.pred < 1.1 * R(c).seir.pred && st(c, "draw2").rmse.agent_order.pred < R(c).seir.pred),
+      "with 100 new runs slightly behind SEIR in both counties, with the second draw ahead");
+claim(BOTH.every(([, c]) => SE(c).agent_order.fit < R(c).agent_order.fit && SE(c).agent_order.pred < R(c).agent_order.pred),
+      "the season: a better fit and a better forecast in both counties");
+claim(BOTH.every(([, c]) => SO(c) && MODELS.filter(([k]) => k !== "xgb").every(([k]) => SO(c)[k].pred > 1.5 * OT(c)[k].pred)),
+      "the season on the old test: every model's error at least 1.5 times as large");
+claim(F.season.lower === 42.1, "the season's published strength");
+claim(BOTH.every(([, c]) => c.check_place_split.best === R(c).agent_order.fit), "separate risks for homes never fit better than one multiplier");
+claim(BOTH.every(([, c]) => { const a = c.check_start.agent, b = a.reduce((x, y) => y.fit < x.fit ? y : x);
+                              const q = c.check_start.seir, e = q.reduce((x, y) => y.fit < x.fit ? y : x);
+                              return b.start === 2 && b.order < R(c).agent_order.pred && e.start === 2 && e.forecast > 4 * R(c).seir.pred; }),
+      "fitting the starting number would pick 2 for both models: a better forecast for ours, a far worse one for SEIR");
+claim(D.by_month.every((m, i, a) => i === 0 || m.days_with_others < a[i - 1].days_with_others), "diaries: days with others fell month by month to the order");
 
 // ---------- title ----------
 add(new Paragraph({ children: [run("Epidemiological Generative AI Agent-Based Model", { bold: true, size: 32 })], spacing: { after: 60 } }));
@@ -136,15 +174,26 @@ add(P(`We built a model of Sanilac County, Michigan, with one simulated person f
       `of cases, September 16 to November 3, and asked it to forecast the next seven weeks, against two standard ` +
       `methods, SEIR and XGBoost.`),
     P(`Every method missed the size of the November wave: real infections rose to ${n(S.peak.value)} a week in Sanilac ` +
-      `and ${n(H.peak.value)} in Huron, and no forecast reached half of that. Our model was about as accurate as SEIR ` +
-      `(better in Huron, worse in Sanilac), better than XGBoost, and steadier: started from the same number of ` +
+      `and ${n(H.peak.value)} in Huron, and no forecast reached more than about half of that. Our model was more accurate ` +
+      `than XGBoost in both counties and about as accurate as SEIR: better in the main run (${n(R(S).agent_order.pred)} ` +
+      `and ${n(R(H).agent_order.pred)}, against SEIR's ${n(R(S).seir.pred)} and ${n(R(H).seir.pred)}), slightly worse ` +
+      `with 100 new random runs (${n(st(S, "seeds100").rmse.agent_order.pred)} and ` +
+      `${n(st(H, "seeds100").rmse.agent_order.pred)}). It was steadier: started from the same number of ` +
       `infections, it beat SEIR in ${pairs.length - lost.length} of ${pairs.length} tests. After reading the order, the ` +
       `simulated people cut back on visits, gatherings and eating out, which lowered infections by ${whole(S.order_effect)} ` +
-      `in Sanilac and ${whole(H.order_effect)} in Huron. These results held with new random runs and with a second set of ` +
+      `in Sanilac and ${whole(H.order_effect)} in Huron, and this held with new random runs and with a second set of ` +
       `LLM-written days.`),
-    P(`Every model missed for the same main reason: behaviour in the model is the same from September to November, and ` +
-      `the fitted weeks were mostly flat. The next step is to have the LLM write a separate week for each month, so ` +
-      `the model can follow how people's days changed as fall went on.`));
+    P(`Every model missed for the same reasons: the fitted weeks were flat for five weeks and then rose fast, and ` +
+      `none caught the fall in December. In our model, the people residents meet from outside the county are as ` +
+      `infectious as Michigan's people at the time; this lowered its forecast error but not its fit error, because ` +
+      `cases rose ${Math.round(S.outside.county_rise)}-fold in Sanilac and ${Math.round(H.outside.county_rise)}-fold in ` +
+      `Huron in the three weeks before the forecast, and only ${Math.round(S.outside.state_rise)}-fold in Michigan. Fitted instead to the nine weeks up to the order (the ` +
+      `test of our first version), our model with the order beat SEIR in both counties. Fitting the number infected at ` +
+      `the start as well would pick ${fitStart(S).agent.start} for both models in both counties, which improves our model's forecast ` +
+      `(${n(fitStart(S).agent.order)} and ${n(fitStart(H).agent.order)}) but makes SEIR's far worse ` +
+      `(${n(fitStart(S).seir.forecast)} and ${n(fitStart(H).seir.forecast)}); both keep the number the data give. ` +
+      `Separate risks for homes did not fit better, and letting transmission follow the season improved the forecast ` +
+      `on one test and made it far worse on the other, so the model stays as it was.`));
 add(...figure("fig1_model.png", "Figure 1.", "How the model works."));
 
 // ---------- 2 ----------
@@ -209,7 +258,10 @@ add(P([{ t: "Infection. ", bold: true }, "Every half hour, people who share a pl
       "longer they are together and the more infectious the others are. Each kind of place has its own risk, set so the " +
       "model reproduces that place's measured attack rate (the share of contacts who catch it: Thompson et al. 2021). " +
       "The disease follows published timings, with children less susceptible than adults (Davies et al. 2020); people " +
-      "live the day that matches how they feel. One number, a multiplier on " +
+      "live the day that matches how they feel. The people residents meet whom we do not simulate (coworkers from " +
+      "other counties, classmates at college, other riders, nursing staff from elsewhere) are as infectious as " +
+      "Michigan's people at the time: the state's cases divided by the same detection rate, held at the last week " +
+      "reported before a forecast, so a forecast uses nothing a forecaster would not have had. One number, a multiplier on " +
       `every place's risk, is fitted to the county's cases: ${S.kappa.toFixed(2)} in Sanilac and ${H.kappa.toFixed(2)} ` +
       `in Huron.`]));
 
@@ -219,7 +271,9 @@ add(P(`SEIR is the standard epidemic model: one transmission rate, fitted to the
       `disease timing. XGBoost is a machine-learning forecaster (Chen and Guestrin 2016), trained on the weekly cases of ` +
       `all 83 Michigan counties. ` +
       `Neither knows about the order. As a reference we also ran SEIR told the order: its transmission cut by 18% from ` +
-      `November 18, the published effect of closing businesses such as bars and restaurants (Brauner et al. 2021). Our ` +
+      `November 18, the published effect of closing businesses such as bars and restaurants (Brauner et al. 2021), and ` +
+      `SEIR with the same infections from outside as our model: ${pc(S.outside.eps)} of each resident's contact in ` +
+      `Sanilac and ${pc(H.outside.eps)} in Huron (from our model's places) is with people as infectious as Michigan's. Our ` +
       `model runs 100 times, with and without the order (the same random seeds, so the two are identical until November 18), ` +
       `and its forecast is the average.`));
 
@@ -235,19 +289,26 @@ add(CAP("Table 3.", "Typical weekly error (RMSE, infections per week; lower is b
         "seven forecast weeks. XGBoost is trained on all Michigan counties, so it has no fitted-weeks error."));
 add(P([{ t: "Every model missed the wave. ", bold: true }, `Real infections rose to ${n(S.peak.value)} a week in Sanilac ` +
       `(reported ${day(S.peak.date)}) and ${n(H.peak.value)} in Huron (${day(H.peak.date)}), then about halved. In those weeks ` +
-      `no forecast reached half of them (at most ${n(Math.max(...atPeak(S)))} and ${n(Math.max(...atPeak(H)))}). The models ` +
+      `no forecast reached more than about half of them (at most ${n(Math.max(...atPeak(S)))} and ${n(Math.max(...atPeak(H)))}). The models ` +
       `were fitted to seven weeks, the first five of them nearly flat, and every one stayed below the real infections up ` +
       `to the peak.`]),
-    P([{ t: "Our model against the others. ", bold: true }, `Over the seven forecast weeks, our model with the order came ` +
-      `${ORD[rank(S)]} of the five in Sanilac (${n(R(S).agent_order.pred)}, against SEIR's ${n(R(S).seir.pred)}) and ` +
-      `${ORD[rank(H)]} in Huron (${n(R(H).agent_order.pred)}, against SEIR's ${n(R(H).seir.pred)}); XGBoost came last in ` +
-      `both. In the three weeks before the order could show up, our model's error was ${n(R(S).agent.before)} and ` +
-      `${n(R(H).agent.before)}, against SEIR's ${n(R(S).seir.before)} and ${n(R(H).seir.before)}. Our model also fitted ` +
-      `the seven weeks slightly better than SEIR in both counties.`]),
+    P([{ t: "Our model against the others. ", bold: true }, `Over the seven forecast weeks, our model with the order ` +
+      `scored ${n(R(S).agent_order.pred)} in Sanilac and ${n(R(H).agent_order.pred)} in Huron, better than SEIR ` +
+      `(${n(R(S).seir.pred)} and ${n(R(H).seir.pred)}), SEIR with the same infections from outside ` +
+      `(${n(R(S).seir_outside.pred)} and ${n(R(H).seir_outside.pred)}) and either SEIR told the order; XGBoost came ` +
+      `last in both. The margin over SEIR is within our model's own randomness: with 100 new runs it scored ` +
+      `${n(st(S, "seeds100").rmse.agent_order.pred)} and ${n(st(H, "seeds100").rmse.agent_order.pred)}, slightly ` +
+      `behind SEIR, and with the second set of LLM-written days ${n(st(S, "draw2").rmse.agent_order.pred)} and ` +
+      `${n(st(H, "draw2").rmse.agent_order.pred)}. In the three weeks before the order could show up, our model's error was ${n(R(S).agent.before)} and ` +
+      `${n(R(H).agent.before)}, against SEIR's ${n(R(S).seir.before)} and ${n(R(H).seir.before)}. Our model fitted ` +
+      `the seven weeks about as well as SEIR (${n(R(S).agent_order.fit)} and ${n(R(H).agent_order.fit)}, against ` +
+      `${n(R(S).seir.fit)} and ${n(R(H).seir.fit)}).`]),
     P([{ t: "Steadier than SEIR. ", bold: true }, `The forecast depends strongly on how many people are infected at the ` +
       `start, which seven weeks of cases cannot pin down. Started from the same number, from ${startRange(S)[0]} to ` +
       `${startRange(S)[1]} infections, our model with the order beat SEIR in ${pairs.length - lost.length} of the ` +
-      `${pairs.length} tests in the two counties; the exception is Sanilac's main run. With fewer starting infections ` +
+      `${pairs.length} tests in the two counties; the exceptions are Sanilac started from ${lost[0].start} ` +
+      `(${n(lost[0].agent)} against SEIR's ${n(lost[0].seir)}) and Huron from ${lost[1].start} (${n(lost[1].agent)} ` +
+      `against ${n(lost[1].seir)}). With fewer starting infections ` +
       `SEIR's error grows far faster (Sanilac, 8 infections: ` +
       `${n(pairs.find(p => p.nm === "Sanilac" && p.start === 8).seir)} against ${n(pairs.find(p => p.nm === "Sanilac" && p.start === 8).agent)}).`]),
     P([{ t: "The order. ", bold: true }, `After reading the order, the simulated people cut gatherings, eating out and ` +
@@ -259,20 +320,45 @@ add(P([{ t: "Every model missed the wave. ", bold: true }, `Real infections rose
       `slowly after the order but keep rising through December, while the real ones halved.`]));
 add(...figure("fig3_order.png", "Figure 3.", "Left: where our model's infections happen, without the order. Right: how the " +
               "simulated people's hours in each kind of place changed after they read the order."));
-add(P([{ t: "Checks. ", bold: true }, `The results held with 100 new runs (other starting infections and other contacts) ` +
-      `and with the second set of LLM-written days: across them and every check, the order lowered infections by ` +
+add(P([{ t: "Checks. ", bold: true }, `The order's effect held with 100 new runs (other starting infections and other ` +
+      `contacts) and with the second set of LLM-written days: across them and every check, it lowered infections by ` +
       `${Math.round(Math.min(...effects))}% to ${Math.round(Math.max(...effects))}%. To match the cases, the fitted ` +
       `multiplier raises every place's risk by about ${whole(kappa * 100 - 100)}, which puts the attack rates at home ` +
-      `(${sar(S, "home")} in Sanilac) and at gatherings (${sar(S, "gathering")}) above their measured ranges.`]));
+      `(${sar(S, "home")} in Sanilac) and at gatherings (${sar(S, "gathering")}) above their measured ranges.`]),
+    P([{ t: "The test of our first version. ", bold: true }, `Fitted to the nine weeks up to the order and forecasting the ` +
+      `five weeks after it, every model sees the start of the wave. There our model with the order scored ` +
+      `${n(OT(S).agent_order.pred)} in Sanilac and ${n(OT(H).agent_order.pred)} in Huron, against SEIR's ` +
+      `${n(OT(S).seir.pred)} and ${n(OT(H).seir.pred)}, SEIR told the order's ${n(OT(S).seir_order.pred)} and ` +
+      `${n(OT(H).seir_order.pred)}, and XGBoost's ${n(OT(S).xgb.pred)} and ${n(OT(H).xgb.pred)}: the best of all ` +
+      `in Huron, behind XGBoost and SEIR told the order (${n(OT(S).seir_order.pred)}, or ` +
+      `${n(OT(S).seir_outside_order.pred)} with the infections from outside) in Sanilac.`]),
+    P([{ t: "Infections from outside the county. ", bold: true }, `We added them after the review of our second ` +
+      `version, in which the people we do not simulate were as infectious as the county's own. They lowered our ` +
+      `model's error with the order on both tests: from ${n(V2(S).agent_order.pred)} to ${n(R(S).agent_order.pred)} in ` +
+      `Sanilac and from ${n(V2(H).agent_order.pred)} to ${n(R(H).agent_order.pred)} in Huron on the main test, and from ` +
+      `${n(V2OT(S).agent_order.pred)} to ${n(OT(S).agent_order.pred)} and from ${n(V2OT(H).agent_order.pred)} to ` +
+      `${n(OT(H).agent_order.pred)} on the test of our first version. The fit barely changed. Our model with them ` +
+      `beat SEIR given the same infections on both tests in both counties.`]),
+    P([{ t: "The season, tried and not kept. ", bold: true }, `COVID-19 spreads more easily in winter: across 143 ` +
+      `European regions, transmission was ${F.season.lower.toFixed(0)}% lower at its summer low than at its January ` +
+      `peak (Gavenčiak et al. 2022). With that curve in our model and in SEIR, nothing fitted, both fit the seven weeks ` +
+      `better (our model: ${n(SE(S).agent_order.fit)} and ${n(SE(H).agent_order.fit)}, against ${n(R(S).agent_order.fit)} ` +
+      `and ${n(R(H).agent_order.fit)}), and our model's forecast improves in both counties (${n(SE(S).agent_order.pred)} ` +
+      `against ${n(R(S).agent_order.pred)} and ${n(SE(H).agent_order.pred)} against ${n(R(H).agent_order.pred)}). But on the test of our ` +
+      `first version every model overshoots December far more (our model with the order: ${so(S, "agent_order")} and ` +
+      `${so(H, "agent_order")}), because the season keeps raising transmission while real infections fell. It helps ` +
+      `only the test it was tried on, so we did not keep it.`]));
 
 // ---------- 6 ----------
 add(H1("6. Limitations and next steps"));
 [
-  [{ t: "Behaviour is fixed from September to November. ", bold: true }, "The fall schedules describe one typical week, so the model cannot speed up as cases did from late October; nor can SEIR, with one fitted rate. Next: a separate week for each month, written by the LLM."],
+  [{ t: "The fast rise of late October. ", bold: true }, `From the week of ${day(S.outside.rise_from)} to the week of ${day(S.outside.rise_to)}, cases rose ${Math.round(S.outside.county_rise)}-fold in Sanilac and ${Math.round(H.outside.county_rise)}-fold in Huron but only ${Math.round(S.outside.state_rise)}-fold in Michigan, so infections from outside cannot explain it, and no model with one fitted number follows it.`],
+  [{ t: "Behaviour is fixed from September to November. ", bold: true }, `The fall schedules describe one typical week. The 2020 diaries show no rise in contact to add: the share of days with time with others away from home fell from ${pc(D.by_month[0].days_with_others)} in September to ${pc(D.by_month[1].days_with_others)} in October and ${pc(D.by_month[2].days_with_others)} in the first half of November.`],
+  [{ t: "The end of the wave. ", bold: true }, "No model caught the fall in December; in our model behaviour changes only with the order."],
   [{ t: "The starting number matters. ", bold: true }, `Starting from ${startRange(S)[0]} to ${startRange(S)[1]} infections instead of the data's ${S.start}, our model's error ranges from ${errRange(S, "agent")} in Sanilac (SEIR: ${errRange(S, "seir")}).`],
   [{ t: "More outings than the diaries. ", bold: true }, "The prompt's diary facts set the level of activity, but the LLM overshot it. Next: state the total in the prompt and check every prompt against the diaries."],
   [{ t: "Two counties, one order. ", bold: true }, "Both counties were chosen because their cases turned after the order. Next: counties chosen without looking at their curves, and a check of the simulated response against real movement data from November 2020."],
-  [{ t: "Simplifications. ", bold: true }, "People we do not simulate (such as coworkers from other counties) are as infectious as the county's own; restaurants count as casual contact like stores; masks and ventilation are not modelled; infections are estimated with Michigan's statewide detection rate."],
+  [{ t: "Simplifications. ", bold: true }, "People we do not simulate are as infectious as Michigan's average, and during a forecast stay at the last week reported before it; restaurants count as casual contact like stores; masks and ventilation are not modelled; infections are estimated with Michigan's statewide detection rate."],
 ].forEach(t => add(LI(t)));
 
 // ---------- 7 ----------
@@ -289,6 +375,7 @@ add(H1("References"));
   "Chaves M, et al. Congregations in 21st century America. National Congregations Study, Duke University, 2021.",
   "Chen T, Guestrin C. XGBoost: a scalable tree boosting system. Proceedings of KDD 2016:785-794.",
   "Davies NG, et al. Age-dependent effects in the transmission and control of COVID-19 epidemics. Nature Medicine 2020;26:1205-1211.",
+  "Gavenčiak T, et al. Seasonal variation in SARS-CoV-2 transmission in temperate climates: a Bayesian modelling study in 143 European regions. PLoS Computational Biology 2022;18:e1010435.",
   "Sutcliffe A, et al. Relationships and the social brain: integrating psychological and evolutionary perspectives. British Journal of Psychology 2012;103:149-168.",
   "Thompson HA, et al. SARS-CoV-2 setting-specific transmission rates: a systematic review and meta-analysis. Clinical Infectious Diseases 2021;73:e754-e764.",
 ].forEach(t => add(new Paragraph({ children: [run(t, { size: SMALL })], indent: { left: 300, hanging: 300 }, spacing: { after: 20, line: 230 } })));

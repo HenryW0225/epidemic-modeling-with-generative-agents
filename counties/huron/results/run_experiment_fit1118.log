@@ -1,0 +1,24 @@
+reported weeks 2020-09-16 .. 2020-12-16 (14), fit on first 9; infections simulated from 2020-09-06 (10-day reporting delay), change on day 73
+already immune 1.98%  (207 reported cases before Sep 16 / detection 33%)
+infected at the start 36  (the data's estimate for the first fitted week), both models
+SEIR fitted: transmission rate 0.2158 per day (R0 1.46)  fit RMSE 66.1   latent 3 d, infectious 6.76 d   
+outside the county: Michigan infectious 0.170% on day 0, 1.840% on the last day (held from the last week reported before Nov 18); at work x0.63, at school x0.55; SEIR's share of contact with them 0.058
+SEIR with them fitted: transmission rate 0.2111 per day  fit RMSE 63.5   
+ABM  coarse 0: multiplier 1.41  fit RMSE 106.9 (20 runs)   grid 0.5-5.66
+ABM  fine 0: multiplier 1.6768  fit RMSE 62.0 (100 runs)   grid 1.1857-1.6768   (at the edge: moving the grid)
+ABM  fine 1: multiplier 1.6768  fit RMSE 62.0 (100 runs)   grid 1.41-1.9941
+ABM  final 0: multiplier 1.7259  fit RMSE 59.2 (100 runs)   grid 1.6291-1.7259   (at the edge: moving the grid)
+ABM  final 1: multiplier 1.7259  fit RMSE 59.2 (100 runs)   grid 1.6768-1.7765
+ABM  fitted: multiplier 1.7259  fit RMSE 59.2   
+ABM  runs that died out before the last fitted week (dropped): 0 of 100
+
+RMSE, infections per week            9 fitted weeks   5 predicted weeks
+  SEIR                                            66               252
+  agent model, no change                          59               213
+  agent model, Nov 18 schedules                   59               162
+  (ref) SEIR told the order, 18% cut              66               180
+  (ref) SEIR, infections from outside             63               237
+  (ref) the same, told the order                  63               172
+versions identical in the first 10 weeks, before the change can reach reported cases: True
+effect of the order on infections over the 5 predicted weeks: agent model -11.4% (lower in 98% of the 100 kept runs); SEIR told an 18% cut in transmission -28.2%
+saved /root/epi/counties/huron/results/run_experiment_outside_fit1118.npz   [26 min]

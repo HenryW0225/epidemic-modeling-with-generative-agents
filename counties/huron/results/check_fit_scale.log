@@ -2,11 +2,11 @@ Huron: fitting criterion (start 36 from the data; fit and forecast errors on the
 criterion       model                     fitted   fit  forecast  forecast, Nov 18  order effect  runs
 least squares   SEIR                      0.1903    38       358
 least squares   SEIR told the order       0.1903    38       396
-least squares   agent model               1.5376    36       336               355        -10.1%   100
+least squares   agent model               1.4938    35       308               329         -9.5%   100
    ABM  coarse 0: multiplier 1.41  fit RMSE 0.6 (20 runs)   grid 0.5-5.66
-   ABM  fine 0: multiplier 1.41  fit RMSE 0.6 (100 runs)   grid 1.1857-1.6768
-   ABM  final 0: multiplier 1.4513  fit RMSE 0.6 (100 runs)   grid 1.3699-1.4513   (at the edge: moving the grid)
-   ABM  final 1: multiplier 1.4513  fit RMSE 0.6 (100 runs)   grid 1.41-1.4938
+   ABM  fine 0: multiplier 1.293  fit RMSE 0.5 (100 runs)   grid 1.1857-1.6768
+   ABM  final 0: multiplier 1.2562  fit RMSE 0.5 (100 runs)   grid 1.2562-1.3309   (at the edge: moving the grid)
+   ABM  final 1: multiplier 1.2562  fit RMSE 0.5 (100 runs)   grid 1.2204-1.293
 log scale       SEIR                      0.1723    44       460
 log scale       SEIR told the order       0.1723    44       475
-log scale       agent model               1.4513    40       412               423         -8.7%   100
+log scale       agent model               1.2562    43       424               432         -7.4%   100

@@ -40,8 +40,8 @@ def fig1(R):
               "Huron) from census records, in real homes, jobs, schools, stores and clinics"),
              ("Days written by an LLM", "For every resident, a language model writes 15 days: for fall 2020, and again "
               "after reading Michigan's November 18 order"),
-             ("Simulation", "Every half hour, people in the same place can infect each other; each kind of place has "
-              "its measured risk"),
+             ("Simulation", "Every half hour, people in the same place can infect each other at that place's measured "
+              "risk; people from elsewhere are as infectious as Michigan's"),
              ("Fit and forecast", "One number fitted to the cases of Sep 16 - Nov 3, then a forecast of Nov 4 - Dec 22, "
               "against SEIR and XGBoost")]
     w, gap = 21.8, 4.4

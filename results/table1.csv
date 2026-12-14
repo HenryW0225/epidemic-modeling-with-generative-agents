@@ -1,6 +1,6 @@
 model,Sanilac fitted 7 weeks,Sanilac forecast 7 weeks,Huron fitted 7 weeks,Huron forecast 7 weeks
-"agent model, Nov 18 schedules",51,308,36,355
-"agent model, fall schedules throughout",51,297,36,336
+"agent model, Nov 18 schedules",52,262,35,329
+"agent model, fall schedules throughout",52,252,35,308
 SEIR,52,279,38,358
 XGBoost,,429,,422
 reference: SEIR told the order (18% cut),52,304,38,396

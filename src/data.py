@@ -9,7 +9,7 @@ t - 4: both count the people infected before about day t - 14. Nothing in this f
 The rates use every survey round, including those published after the forecast starts: the same
 for every model (the data as finally published, not as known at the time).
 """
-import csv, datetime as dt
+import csv, datetime as dt, os
 import numpy as np
 from county import COUNTY, POP, SHARED     # the county's name and 2020 Census population (county.py)
 
@@ -22,6 +22,11 @@ FIT_END = MANDATE - dt.timedelta(days=14)   # the forecast starts two weeks befo
                                    # on the 7 weeks Sep 16 - Nov 3 and forecasts the 7 weeks Nov 4 - Dec 22, so the
                                    # first weeks of the forecast test the fall schedules alone (with the 10-day reporting
                                    # delay, the order shows in reported cases from about Nov 28)
+# a check with another fitting window (FIT_END=2020-11-18: version 1's test, fitted on the 9 weeks up to the order and
+# forecasting the 5 after it); its results are saved with a tag of their own, so the main results are never overwritten
+FIT_TAG = ""
+if os.environ.get("FIT_END"):
+    FIT_END = dt.date.fromisoformat(os.environ["FIT_END"]); FIT_TAG = f"_fit{FIT_END:%m%d}"
 # Days from infection to a reported case: about 5 to symptoms (Lauer et al. 2020, median 5.1; the
 # model's own latent + presymptomatic stages), a median 3-4 from symptoms to a test (CDC MMWR 2020:
 # 4 days from onset to specimen collection for health care personnel; outpatients felt unwell for
